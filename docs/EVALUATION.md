@@ -49,26 +49,30 @@ Format kolom metrik: `jarak (km) / overload (porsi) / tidak aman (porsi) / risik
 
 ## 3. Ringkasan Agregat (24 Skenario)
 
+> **Catatan metodologi:**
+> - **Bukti utama independen** adalah **`Utama-KM`** (SA dari titik awal k-means saja). Varian **`Utama (multi-start)`** yang dipakai di aplikasi `ScenarioRunner` memulai SA dari rute `B1` dan `B3` selain k-means, sehingga **tidak independen** dan secara konstruksi tidak mungkin kalah dari `B1` atau `B3` (skor `0 kalah` pada `Utama` bukan bukti eksperimen).
+> - **Rata-rata biaya** di seluruh 24 skenario sangat didominasi oleh **5 skenario stres** yang memicu penalti porsi tidak aman (`100000 × unsafe/total`), sehingga angka rata-rata harus dibaca bersama skor menang/seri/kalah per skenario.
+
 | Metode | Rata-rata Biaya | Rata-rata Jarak (km) | Total Overload (porsi) | Total Tidak Aman (porsi) | Total Risiko Tinggi (porsi) | Rata-rata Waktu (ms) |
 |---|---:|---:|---:|---:|---:|---:|
-| **Utama (multi-start)** | **4486.42** | 40.89 | 15314 | **2845** | **7141** | 182.0 |
-| **Utama-KM (independen)** | **4514.16** | 42.30 | 15309 | **2845** | **7286** | 60.9 |
+| **Utama-KM (independen — bukti utama)** | **4514.16** | 42.30 | 15309 | **2845** | **7286** | 60.9 |
+| **Utama (multi-start, tidak independen)** | 4486.42 | 40.89 | 15314 | 2845 | 7141 | 182.0 |
 | **B1 Greedy** | 14648.77 | 45.31 | 15015 | 9110 | 29800 | 0.1 |
 | **B2 SA Jarak** | 19075.92 | **34.15** | 34610 | 11896 | 36534 | 12.0 |
 | **B3 Rute→Jadwal** | 13806.67 | 39.30 | **13940** | 9694 | 21324 | 13.3 |
 
-Skor menang / seri / kalah berdasarkan biaya total (24 skenario):
-- `Utama` vs `B1`: **22 menang, 2 seri, 0 kalah** (`Utama-KM`: 22 / 2 / 0)
-- `Utama` vs `B2`: **21 menang, 3 seri, 0 kalah** (`Utama-KM`: 21 / 2 / 1 — kalah tipis 0.2 km pada `S10-seed77`)
-- `Utama` vs `B3`: **18 menang, 6 seri, 0 kalah** (`Utama-KM`: 16 / 8 / 0)
+Skor menang / seri / kalah berdasarkan biaya total per skenario (24 skenario), dengan **`Utama-KM` sebagai bukti utama independen**:
+- `Utama-KM` vs `B1`: **22 menang, 2 seri, 0 kalah** *(referensi non-independen `Utama`: 22 / 2 / 0)*
+- `Utama-KM` vs `B2`: **21 menang, 2 seri, 1 kalah** — kalah tipis 0.2 km pada `S10-seed77` *(referensi `Utama`: 21 / 3 / 0)*
+- `Utama-KM` vs `B3`: **16 menang, 8 seri, 0 kalah** *(referensi non-independen `Utama`: 18 / 6 / 0)*
 
 ## 4. Kesimpulan Uji Hipotesis H1–H4
 
-- **H1 (Biaya total gabungan metode utama lebih rendah dari B1, B2, B3): TERBUKTI.**
-  Rata-rata biaya `Utama` (`4486.42`) dan `Utama-KM` (`4514.16`) jauh lebih rendah daripada `B3` (`13806.67`), `B1` (`14648.77`), dan `B2` (`19075.92`). Pada dataset nyata 6 sekolah dengan kapasitas cukup (`R1`, `R2`, `R4`), `Utama`, `B1`, dan `B3` cenderung seri karena ruang solusi sangat kecil; perbedaan muncul saat kapasitas ketat (`R3`) atau skala ≥ 10 sekolah.
+- **H1 (Biaya total gabungan metode utama lebih rendah dari B1, B2, B3): TERBUKTI (berdasarkan uji independen `Utama-KM`).**
+  Menggunakan varian independen `Utama-KM` sebagai bukti utama, rata-rata biaya **`4514.16`** jauh lebih rendah daripada `B3` (`13806.67`), `B1` (`14648.77`), dan `B2` (`19075.92`), dengan skor menang/seri/kalah **22/2/0 vs B1**, **21/2/1 vs B2**, dan **16/8/0 vs B3** (tanpa bergantung pada seeding dari baseline). Sebagai catatan, rata-rata biaya agregat sangat dipengaruhi 5 skenario stres yang membawa penalti `100000`, namun pola kemenangan `Utama-KM` tetap konsisten per skenario pada skala ≥ 10 sekolah maupun skenario kapasitas ketat (`R3`). Pada dataset nyata 6 sekolah dengan kapasitas cukup (`R1`, `R2`, `R4`), `Utama-KM`, `B1`, dan `B3` seri karena ruang solusi kecil. Varian `Utama` (multi-start, `4486.42`, skor 18/6/0 vs B3) dicatat sebagai implementasi aplikasi yang tidak independen karena di-seed dari `B1` dan `B3`.
 - **H2 (Metode utama menurunkan porsi tidak aman dan risiko tinggi BN): TERBUKTI pada skenario berisiko.**
-  Total porsi tidak aman turun **~70.7%** vs B3 (`2845` vs `9694`) dan **~76.1%** vs B2 (`2845` vs `11896`), sementara total porsi risiko tinggi turun **~66.5%** vs B3 (`7141` vs `21324`). Catatan penting: pada 19 skenario dengan rentang jam sajian sempit (`11:00–12:00`), `unsafePortions` bernilai `0` untuk semua metode; keunggulan risiko di skenario standar terlihat pada `highRiskPortions` saat menu telur/santan + suhu ruang/hangat + macet, sedangkan `unsafePortions` baru terpicu pada 5 skenario stres dengan rentang jam sajian lebar.
+  Pada varian independen `Utama-KM` (identik untuk `unsafePortions` dengan `Utama`), total porsi tidak aman turun **~70.7%** vs B3 (`2845` vs `9694`) dan **~76.1%** vs B2 (`2845` vs `11896`), sementara total porsi risiko tinggi `Utama-KM` turun **~65.8%** vs B3 (`7286` vs `21324`; `Utama` `7141` atau ~66.5%). Catatan penting: pada 19 skenario dengan rentang jam sajian sempit (`11:00–12:00`), `unsafePortions` bernilai `0` untuk semua metode; keunggulan risiko di skenario standar terlihat pada `highRiskPortions` saat menu telur/santan + suhu ruang/hangat + macet, sedangkan `unsafePortions` baru terpicu pada 5 skenario stres dengan rentang jam sajian lebar.
 - **H3 (Metode utama mengendalikan pelanggaran kapasitas): TERBUKTI SEBAGIAN.**
-  `Utama` memangkas total overload **55.8%** dibanding `B2` (`15314` vs `34610`) dan menyamai `B3` pada hampir seluruh skenario non-stres. Namun, total overload `Utama` sedikit lebih tinggi daripada `B3` (`13940`) dan `B1` (`15015`) karena pada skenario stres (`Stress15-s42`, `Stress20-s42`, `R3`) fungsi biaya eksak sengaja menukar sedikit penalti overload (`5000 × overload/total`) untuk menghindari penalti porsi tidak aman (`100000 × unsafe/total`) atau risiko tinggi (`20000 × highRisk/total`) yang bobotnya jauh lebih besar.
+  `Utama-KM` (`15309`) dan `Utama` (`15314`) memangkas total overload **55.8%** dibanding `B2` (`34610`) dan menyamai `B3` pada hampir seluruh skenario non-stres. Namun, total overload-nya sedikit lebih tinggi daripada `B3` (`13940`) dan `B1` (`15015`) karena pada skenario stres (`Stress15-s42`, `Stress20-s42`, `R3`) fungsi biaya eksak sengaja menukar sedikit penalti overload (`5000 × overload/total`) untuk menghindari penalti porsi tidak aman (`100000 × unsafe/total`) atau risiko tinggi (`20000 × highRisk/total`) yang bobotnya jauh lebih besar.
 - **H4 (Efisiensi jarak tempuh & waktu komputasi): TIDAK SEPENUHNYA TERBUKTI (trade-off wajar).**
-  `Utama` lebih pendek **9.8%** dibanding `B1` (`40.89 km` vs `45.31 km`), tetapi lebih panjang **4.0%** dibanding `B3` (`39.30 km`) dan **19.7%** dibanding `B2` (`34.15 km`) karena rute disesuaikan agar waktu simpan makanan aman dan kapasitas terpenuhi. Waktu komputasi rata-rata `Utama` (`182.0 ms` untuk multi-start, `60.9 ms` untuk k-means only) lebih lambat daripada B1/B2/B3 (`0.1–13.3 ms`), namun masih di bawah 260 ms pada skala 20 sekolah sehingga tetap responsif untuk thread UI saat ini.
+  `Utama-KM` (`42.30 km`) dan `Utama` (`40.89 km`) lebih pendek dibanding `B1` (`45.31 km`), tetapi lebih panjang dibanding `B3` (`39.30 km`) dan `B2` (`34.15 km`) karena rute disesuaikan agar waktu simpan makanan aman dan kapasitas terpenuhi. Waktu komputasi rata-rata `Utama-KM` (`60.9 ms`) dan `Utama` multi-start (`182.0 ms`) lebih lambat daripada B1/B2/B3 (`0.1–13.3 ms`), namun masih di bawah 260 ms pada skala 20 sekolah sehingga tetap responsif untuk thread UI saat ini.
