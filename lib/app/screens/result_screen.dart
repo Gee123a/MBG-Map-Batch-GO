@@ -64,6 +64,21 @@ class _ResultContent extends StatelessWidget {
           '${data.dataset.schools.length} sekolah ($sourceLabel)',
           style: theme.textTheme.titleSmall,
         ),
+        const SizedBox(height: 4),
+        Text(
+          'Total porsi ${data.totalPortions}, '
+          'kapasitas total ${data.totalCapacity}',
+          style: theme.textTheme.bodySmall,
+        ),
+        if (data.isOverCapacity) ...[
+          const SizedBox(height: 4),
+          Text(
+            'Kapasitas total lebih kecil dari total porsi. '
+            'Semua metode akan kelebihan muatan.',
+            key: const ValueKey('capacity-warning'),
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
+        ],
         const SizedBox(height: 12),
         Text('Tabel banding', style: theme.textTheme.titleMedium),
         const SizedBox(height: 4),
@@ -173,7 +188,7 @@ class _VehicleSchedule extends StatelessWidget {
                       DataCell(Text(formatMinuteOfDay(s.arrivalMin))),
                       DataCell(Text(formatMinuteOfDay(s.serveTimeMin))),
                       DataCell(Text(s.foodAgeMin.round().toString())),
-                      DataCell(Text(_statusLabel(s))),
+                      DataCell(Text(scheduleStatusLabel(s))),
                     ],
                   ),
               ],
@@ -184,9 +199,15 @@ class _VehicleSchedule extends StatelessWidget {
     );
   }
 
-  static String _statusLabel(ScheduledStop s) {
-    if (s.isUnsafe) return 'Tidak aman';
-    if (s.isLate) return 'Terlambat';
-    return 'Aman';
-  }
+}
+
+/// Label status satu pemberhentian. Bisa dua sekaligus: tidak aman dan terlambat.
+String scheduleStatusLabel(ScheduledStop s) {
+  final parts = [
+    if (s.isUnsafe) 'Tidak aman',
+    if (s.isLate) 'terlambat',
+  ];
+  if (parts.isEmpty) return 'Aman';
+  final text = parts.join(', ');
+  return text[0].toUpperCase() + text.substring(1);
 }

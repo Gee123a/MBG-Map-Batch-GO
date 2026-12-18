@@ -55,11 +55,16 @@ class InputSelection {
 
 /// Aturan validasi isian angka di layar Input. Mengembalikan pesan error,
 /// atau null jika valid.
+/// Batas atas jumlah kendaraan. Sama dengan jumlah sekolah sintetis terbesar,
+/// supaya B1 dan B2 tidak membuat ribuan rute kosong.
+const int kMaxVehicles = 20;
+
 class InputValidation {
   const InputValidation._();
 
   static String? vehicleCount(int? value) {
     if (value == null || value < 1) return 'Minimal 1 kendaraan';
+    if (value > kMaxVehicles) return 'Maksimal $kMaxVehicles kendaraan';
     return null;
   }
 

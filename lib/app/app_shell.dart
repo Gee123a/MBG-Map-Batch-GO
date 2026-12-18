@@ -20,13 +20,20 @@ class _AppShellState extends State<AppShell> {
   /// Satu future dipakai bersama oleh layar Peta dan Hasil supaya skenario
   /// hanya dijalankan sekali.
   Future<ScenarioRun>? _run;
+  bool _running = false;
   int _index = 0;
 
   void _onSubmit(InputSelection selection) {
+    final future = ScenarioRunner.run(selection);
     setState(() {
-      _run = ScenarioRunner.run(selection);
+      _run = future;
+      _running = true;
       _index = 1;
     });
+    void done() {
+      if (mounted) setState(() => _running = false);
+    }
+    future.then((_) => done(), onError: (Object _) => done());
   }
 
   @override
@@ -35,7 +42,7 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(
         index: _index,
         children: [
-          InputScreen(onSubmit: _onSubmit),
+          InputScreen(onSubmit: _onSubmit, busy: _running),
           MapScreen(run: _run),
           ResultScreen(run: _run),
         ],

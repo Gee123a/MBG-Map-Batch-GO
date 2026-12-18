@@ -6,9 +6,12 @@ import '../input_selection.dart';
 /// Layar Input: pilih data sekolah, kendaraan, kondisi jalan, menu, suhu,
 /// dan metode. Tekan "Jalankan" untuk mengirim [InputSelection] ke [onSubmit].
 class InputScreen extends StatefulWidget {
-  const InputScreen({super.key, this.onSubmit});
+  const InputScreen({super.key, this.onSubmit, this.busy = false});
 
   final ValueChanged<InputSelection>? onSubmit;
+
+  /// True saat skenario sebelumnya masih berjalan. Tombol dinonaktifkan.
+  final bool busy;
 
   @override
   State<InputScreen> createState() => _InputScreenState();
@@ -122,14 +125,18 @@ class _InputScreenState extends State<InputScreen> {
             isExpanded: true,
             items: [
               for (final m in MethodChoice.values)
-                DropdownMenuItem(value: m, child: Text(m.label)),
+                DropdownMenuItem(
+                  value: m,
+                  enabled: m.isAvailable,
+                  child: Text(m.label),
+                ),
             ],
             onChanged: (v) => setState(() => _method = v ?? _method),
           ),
           const SizedBox(height: 24),
           FilledButton(
-            onPressed: _submit,
-            child: const Text('Jalankan'),
+            onPressed: widget.busy ? null : _submit,
+            child: Text(widget.busy ? 'Sedang berjalan...' : 'Jalankan'),
           ),
         ],
       ),

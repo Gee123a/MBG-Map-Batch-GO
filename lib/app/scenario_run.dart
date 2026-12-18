@@ -36,6 +36,17 @@ class ScenarioRun {
 
   /// True jika data yang dipakai hasil generator, bukan data nyata.
   bool get isSynthetic => selection.dataset.syntheticCount != null;
+
+  /// Total porsi semua sekolah dalam dataset.
+  int get totalPortions =>
+      dataset.schools.fold(0, (sum, s) => sum + s.portionCount);
+
+  /// Total kapasitas seluruh kendaraan (jumlah kendaraan x kapasitas).
+  int get totalCapacity =>
+      selection.config.vehicleCount * selection.config.vehicleCapacity;
+
+  /// True jika total kapasitas tidak cukup untuk semua porsi.
+  bool get isOverCapacity => totalCapacity < totalPortions;
 }
 
 /// Menjalankan B1, B2, dan B3 untuk satu pilihan Input.
