@@ -134,4 +134,52 @@ void main() {
       }
     });
   });
+
+  group('KMeansClusterer', () {
+    for (final count in [10, 15, 20]) {
+      test('clusters $count synthetic schools into k=3 non-empty groups', () {
+        final schools = SyntheticSchoolGenerator.generate(
+          count: count,
+          depotLat: depotLat,
+          depotLng: depotLng,
+          radiusKm: 6.0,
+          seed: 77,
+        );
+
+        final clusters = KMeansClusterer.cluster(schools: schools, k: 3, seed: 42);
+        expect(clusters.length, 3);
+
+        final flattenedIds = <String>{};
+        for (final cluster in clusters) {
+          expect(cluster, isNotEmpty);
+          for (final s in cluster) {
+            flattenedIds.add(s.id);
+          }
+        }
+        expect(flattenedIds.length, count);
+      });
+    }
+
+    test('is deterministic for same seed and handles edge cases', () {
+      final schools = SyntheticSchoolGenerator.generate(
+        count: 10,
+        depotLat: depotLat,
+        depotLng: depotLng,
+        seed: 99,
+      );
+
+      final run1 = KMeansClusterer.cluster(schools: schools, k: 2, seed: 11);
+      final run2 = KMeansClusterer.cluster(schools: schools, k: 2, seed: 11);
+      expect(
+        run1.map((c) => c.map((s) => s.id).toList()).toList(),
+        run2.map((c) => c.map((s) => s.id).toList()).toList(),
+      );
+
+      expect(KMeansClusterer.cluster(schools: const [], k: 3), isEmpty);
+      expect(
+        () => KMeansClusterer.cluster(schools: schools, k: 0),
+        throwsArgumentError,
+      );
+    });
+  });
 }
