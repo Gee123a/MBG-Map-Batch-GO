@@ -1,4 +1,5 @@
 export 'data_loader.dart';
+export 'geo_utils.dart';
 export 'kmeans_clusterer.dart';
 export 'scenario_config.dart';
 export 'school.dart';

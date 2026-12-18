@@ -1,3 +1,6 @@
+import 'geo_utils.dart';
+import 'school.dart';
+
 /// Traffic multiplier from the proposal when traffic jam mode is active.
 const double kTrafficJamFactor = 1.5;
 
@@ -92,5 +95,51 @@ class TravelMatrix {
       'durations_min': durationsMin,
       'distances_km': distancesKm,
     };
+  }
+
+  /// Builds a travel matrix from Haversine distances using [roadFactor] (`1.3`)
+  /// and [avgSpeedKmh] (`25.0`), suitable for synthetic school scenarios.
+  factory TravelMatrix.fromHaversine({
+    required School depot,
+    required List<School> schools,
+    double roadFactor = 1.3,
+    double avgSpeedKmh = 25.0,
+  }) {
+    if (roadFactor <= 0) {
+      throw ArgumentError.value(roadFactor, 'roadFactor', 'Must be positive');
+    }
+    if (avgSpeedKmh <= 0) {
+      throw ArgumentError.value(avgSpeedKmh, 'avgSpeedKmh', 'Must be positive');
+    }
+
+    final locations = <School>[depot, ...schools];
+    final n = locations.length;
+    final ids = locations.map((s) => s.id).toList();
+    final distances = List.generate(n, (_) => List<double>.filled(n, 0.0));
+    final durations = List.generate(n, (_) => List<double>.filled(n, 0.0));
+
+    for (var i = 0; i < n; i++) {
+      for (var j = 0; j < n; j++) {
+        if (i == j) continue;
+        final km =
+            haversineKm(
+              locations[i].lat,
+              locations[i].lng,
+              locations[j].lat,
+              locations[j].lng,
+            ) *
+            roadFactor;
+        final roundedKm = double.parse(km.toStringAsFixed(3));
+        final mins = (roundedKm / avgSpeedKmh) * 60.0;
+        distances[i][j] = roundedKm;
+        durations[i][j] = double.parse(mins.toStringAsFixed(2));
+      }
+    }
+
+    return TravelMatrix(
+      locationIds: ids,
+      durationsMin: durations,
+      distancesKm: distances,
+    );
   }
 }

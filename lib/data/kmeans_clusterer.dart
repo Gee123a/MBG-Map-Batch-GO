@@ -1,15 +1,16 @@
 import 'dart:math';
 
+import 'geo_utils.dart';
 import 'school.dart';
-import 'synthetic_school_generator.dart';
 
 /// Clusters schools geographically into `k` groups (typically matching vehicle
 /// count) using k-means over `(lat, lng)` with Haversine distance.
 class KMeansClusterer {
   /// Partitions [schools] into `min(k, schools.length)` non-empty clusters.
   ///
-  /// Uses a deterministic [seed] for initial centroid selection and re-seeds
-  /// any empty cluster to the school farthest from its assigned centroid.
+  /// Uses a deterministic [seed] for initial centroid selection, avoids
+  /// duplicate centroids when re-seeding empty clusters, and guarantees
+  /// `min(k, schools.length)` non-empty clusters even for identical coordinates.
   static List<List<School>> cluster({
     required List<School> schools,
     required int k,
@@ -41,7 +42,7 @@ class KMeansClusterer {
         var bestCluster = 0;
         var bestDist = double.infinity;
         for (var c = 0; c < effectiveK; c++) {
-          final dist = SyntheticSchoolGenerator.haversineKm(
+          final dist = haversineKm(
             s.lat,
             s.lng,
             centroids[c].lat,
@@ -68,11 +69,17 @@ class KMeansClusterer {
         buckets[assignments[i]].add(schools[i]);
       }
 
+      final usedReseedIndices = <int>{};
       for (var c = 0; c < effectiveK; c++) {
         if (buckets[c].isEmpty) {
-          // Re-seed empty cluster to the farthest school from its centroid.
-          final farthest = _findFarthestSchool(schools, assignments, centroids);
-          centroids[c] = (lat: farthest.lat, lng: farthest.lng);
+          final idx = _findFarthestUnusedSchoolIndex(
+            schools,
+            assignments,
+            centroids,
+            usedReseedIndices,
+          );
+          usedReseedIndices.add(idx);
+          centroids[c] = (lat: schools[idx].lat, lng: schools[idx].lng);
         } else {
           final meanLat =
               buckets[c].fold<double>(0.0, (sum, s) => sum + s.lat) /
@@ -89,7 +96,16 @@ class KMeansClusterer {
     for (var i = 0; i < schools.length; i++) {
       finalBuckets[assignments[i]].add(schools[i]);
     }
-    return finalBuckets.where((b) => b.isNotEmpty).toList();
+
+    // Guarantee effectiveK non-empty clusters even if all coordinates are identical.
+    for (var c = 0; c < effectiveK; c++) {
+      if (finalBuckets[c].isEmpty) {
+        final donorIndex = _largestBucketIndex(finalBuckets);
+        finalBuckets[c].add(finalBuckets[donorIndex].removeLast());
+      }
+    }
+
+    return finalBuckets;
   }
 
   static List<({double lat, double lng})> _initCentroids(
@@ -104,16 +120,18 @@ class KMeansClusterer {
     ];
   }
 
-  static School _findFarthestSchool(
+  static int _findFarthestUnusedSchoolIndex(
     List<School> schools,
     List<int> assignments,
     List<({double lat, double lng})> centroids,
+    Set<int> usedIndices,
   ) {
-    var farthest = schools.first;
+    var bestIdx = 0;
     var maxDist = -1.0;
     for (var i = 0; i < schools.length; i++) {
+      if (usedIndices.contains(i)) continue;
       final c = centroids[assignments[i]];
-      final dist = SyntheticSchoolGenerator.haversineKm(
+      final dist = haversineKm(
         schools[i].lat,
         schools[i].lng,
         c.lat,
@@ -121,9 +139,19 @@ class KMeansClusterer {
       );
       if (dist > maxDist) {
         maxDist = dist;
-        farthest = schools[i];
+        bestIdx = i;
       }
     }
-    return farthest;
+    return bestIdx;
+  }
+
+  static int _largestBucketIndex(List<List<School>> buckets) {
+    var bestIdx = 0;
+    for (var i = 1; i < buckets.length; i++) {
+      if (buckets[i].length > buckets[bestIdx].length) {
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
   }
 }

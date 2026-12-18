@@ -1,11 +1,11 @@
 import 'dart:math';
 
+import 'geo_utils.dart' as geo;
 import 'school.dart';
 
 /// Generates synthetic school scenarios (10, 15, or 20 schools) within [radiusKm]
 /// of a depot, all labeled with `isSynthetic: true`.
 class SyntheticSchoolGenerator {
-  static const double _earthRadiusKm = 6371.0;
 
   /// Generates [count] synthetic schools around ([depotLat], [depotLng]) within
   /// [radiusKm] (default 6.0 km per proposal), using [seed] for reproducibility.
@@ -29,7 +29,7 @@ class SyntheticSchoolGenerator {
     final rng = Random(seed);
     final schools = <School>[];
     final latRad = depotLat * pi / 180.0;
-    final kmPerDegLat = (_earthRadiusKm * pi) / 180.0;
+    final kmPerDegLat = (geo.kEarthRadiusKm * pi) / 180.0;
     final kmPerDegLng = kmPerDegLat * cos(latRad);
 
     for (var i = 1; i <= count; i++) {
@@ -64,16 +64,5 @@ class SyntheticSchoolGenerator {
     double lng1,
     double lat2,
     double lng2,
-  ) {
-    final dLat = (lat2 - lat1) * pi / 180.0;
-    final dLng = (lng2 - lng1) * pi / 180.0;
-    final a =
-        sin(dLat / 2) * sin(dLat / 2) +
-        cos(lat1 * pi / 180.0) *
-            cos(lat2 * pi / 180.0) *
-            sin(dLng / 2) *
-            sin(dLng / 2);
-    final c = 2 * atan2(sqrt(a), sqrt(1 - a));
-    return _earthRadiusKm * c;
-  }
+  ) => geo.haversineKm(lat1, lng1, lat2, lng2);
 }

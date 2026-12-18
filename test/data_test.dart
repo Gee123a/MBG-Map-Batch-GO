@@ -181,5 +181,76 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('identical coordinates still produce k non-empty clusters', () {
+      final identicalSchools = List.generate(
+        6,
+        (i) => School(
+          id: 'dup_$i',
+          name: 'Dup $i',
+          lat: depotLat,
+          lng: depotLng,
+          portionCount: 150,
+          serveTimeMin: 660,
+          isSynthetic: true,
+        ),
+      );
+
+      final clusters = KMeansClusterer.cluster(
+        schools: identicalSchools,
+        k: 3,
+        seed: 7,
+      );
+      expect(clusters.length, 3);
+      for (final c in clusters) {
+        expect(c, isNotEmpty);
+      }
+      expect(clusters.expand((c) => c).length, 6);
+    });
+  });
+
+  group('TravelMatrix.fromHaversine (synthetic scenarios)', () {
+    const depot = School(
+      id: kDepotId,
+      name: 'Depot',
+      lat: depotLat,
+      lng: depotLng,
+      portionCount: 0,
+      serveTimeMin: 0,
+      isSynthetic: false,
+    );
+
+    for (final count in [10, 15, 20]) {
+      test('builds complete matrix for $count synthetic schools', () {
+        final schools = SyntheticSchoolGenerator.generate(
+          count: count,
+          depotLat: depotLat,
+          depotLng: depotLng,
+          seed: 55,
+        );
+        final matrix = TravelMatrix.fromHaversine(
+          depot: depot,
+          schools: schools,
+        );
+        final ids = [depot.id, ...schools.map((s) => s.id)];
+        expect(matrix.size, count + 1);
+
+        for (final from in ids) {
+          for (final to in ids) {
+            expect(matrix.hasPair(from, to), isTrue);
+            final dur = matrix.durationMin(from, to);
+            final jam = matrix.durationMin(from, to, isTrafficJam: true);
+            expect(jam, closeTo(dur * kTrafficJamFactor, 1e-9));
+            if (from == to) {
+              expect(dur, 0.0);
+              expect(matrix.distanceKm(from, to), 0.0);
+            } else {
+              expect(dur, greaterThan(0.0));
+              expect(matrix.distanceKm(from, to), greaterThan(0.0));
+            }
+          }
+        }
+      });
+    }
   });
 }
