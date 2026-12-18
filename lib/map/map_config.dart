@@ -9,6 +9,7 @@ class MapConfig {
       'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
   /// Application package ID sent in the User-Agent header for OSM tile requests.
+  // TODO: confirm final applicationId / userAgentPackageName with coordinator.
   static const String userAgentPackageName = 'com.team6.mbg_map_batch_go';
 
   /// Required OpenStreetMap attribution text.
