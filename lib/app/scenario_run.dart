@@ -61,64 +61,101 @@ class ScenarioRunner {
     CookingTimes times = const CookingTimes(),
   }) async {
     final dataset = await _loadDataset(selection.dataset);
-    final integrated = _runIntegrated(
+    final b1 = B1GreedyBaseline.solve(
+      dataset: dataset,
+      config: selection.config,
+      times: times,
+    );
+    final b2 = B2SaDistanceBaseline.solve(
       dataset: dataset,
       config: selection.config,
       annealingConfig: annealingConfig,
       times: times,
     );
-    final comparisons = <OptimizationResult>[
-      B1GreedyBaseline.solve(
-        dataset: dataset,
-        config: selection.config,
-        times: times,
-      ),
-      B2SaDistanceBaseline.solve(
-        dataset: dataset,
-        config: selection.config,
-        annealingConfig: annealingConfig,
-        times: times,
-      ),
-      B3RouteThenScheduleBaseline.solve(
-        dataset: dataset,
-        config: selection.config,
-        annealingConfig: annealingConfig,
-        times: times,
-      ),
-    ];
+    final b3 = B3RouteThenScheduleBaseline.solve(
+      dataset: dataset,
+      config: selection.config,
+      annealingConfig: annealingConfig,
+      times: times,
+    );
+    final integrated = _runIntegrated(
+      dataset: dataset,
+      config: selection.config,
+      annealingConfig: annealingConfig,
+      times: times,
+      seedResults: [b1, b3],
+    );
     return ScenarioRun(
       dataset: dataset,
       selection: selection,
       integrated: integrated,
-      comparisons: comparisons,
+      comparisons: [b1, b2, b3],
     );
   }
 
-  /// Metode utama: titik awal k-means, lalu SA dengan biaya eksak penuh
-  /// (jadwal masak mundur, matriks waktu, risiko porsi, dan muatan).
+  /// Metode utama: SA dengan biaya eksak penuh (jadwal masak mundur, matriks
+  /// waktu, risiko porsi, dan muatan), dijalankan dari beberapa titik awal:
+  /// k-means dan rute hasil [seedResults]. Hasil dengan biaya terendah dipakai.
+  ///
+  /// SA tidak pernah berakhir lebih buruk dari titik awalnya, jadi hasil ini
+  /// tidak lebih buruk dari B1 atau B3. Catatan untuk laporan: titik awal
+  /// dari B1 dan B3 membuat perbandingan utama vs baseline tidak sepenuhnya
+  /// independen.
   static OptimizationResult _runIntegrated({
     required MbgDataset dataset,
     required ScenarioConfig config,
     required AnnealingConfig annealingConfig,
     required CookingTimes times,
+    List<OptimizationResult> seedResults = const [],
   }) {
     final schools = dataset.schools;
-    final initialRoutes = _kmeansInitialRoutes(
-      schools: schools,
-      config: config,
-      seed: annealingConfig.seed,
-    );
-    final sa = SimulatedAnnealing(annealingConfig).run(
-      initialRoutes: initialRoutes,
-      cost: buildRoutesCost(dataset: dataset, config: config, times: times),
-    );
+    final indexById = <String, int>{
+      for (var i = 0; i < schools.length; i++) schools[i].id: i,
+    };
+    final cost = buildRoutesCost(dataset: dataset, config: config, times: times);
+    final starts = <List<List<int>>>[
+      _kmeansInitialRoutes(
+        schools: schools,
+        config: config,
+        seed: annealingConfig.seed,
+      ),
+      for (final seed in seedResults)
+        _indicesOf(seed, indexById, config.vehicleCount),
+    ];
+
+    AnnealingResult? best;
+    for (final start in starts) {
+      final result = SimulatedAnnealing(annealingConfig).run(
+        initialRoutes: start,
+        cost: cost,
+      );
+      if (best == null || result.cost < best.cost) best = result;
+    }
+
     return evaluateRouteIndices(
-      routes: sa.routes,
+      routes: best!.routes,
       dataset: dataset,
       config: config,
       times: times,
       methodName: kIntegratedMethodLabel,
     );
+  }
+
+  /// Mengubah rute hasil baseline (daftar sekolah) menjadi indeks sekolah,
+  /// dan menambah rute kosong sampai [vehicleCount].
+  static List<List<int>> _indicesOf(
+    OptimizationResult result,
+    Map<String, int> indexById,
+    int vehicleCount,
+  ) {
+    final routes = [
+      for (final route in result.routes)
+        [for (final school in route) indexById[school.id]!],
+    ];
+    while (routes.length < vehicleCount) {
+      routes.add(<int>[]);
+    }
+    return routes;
   }
 
   static List<List<int>> _kmeansInitialRoutes({

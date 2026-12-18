@@ -43,6 +43,22 @@ void main() {
     }
   });
 
+  test('integrated is never worse than B1 or B3 (multi-start includes their routes)', () async {
+    for (final choice in [DatasetChoice.real6, DatasetChoice.synthetic10]) {
+      final run = await ScenarioRunner.run(
+        _selection(choice, MethodChoice.integrated),
+        annealingConfig: _fastSa,
+      );
+      final b1 = run.comparisons[0].costBreakdown.totalCost;
+      final b3 = run.comparisons[2].costBreakdown.totalCost;
+      expect(
+        run.integrated.costBreakdown.totalCost,
+        lessThanOrEqualTo(b1 < b3 ? b1 + 1e-6 : b3 + 1e-6),
+        reason: 'dataset ${choice.name}',
+      );
+    }
+  });
+
   test('synthetic dataset has the requested school count and is labeled', () async {
     final run = await ScenarioRunner.run(
       _selection(DatasetChoice.synthetic10, MethodChoice.b2SaDistance),
