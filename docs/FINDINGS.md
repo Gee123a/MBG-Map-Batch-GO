@@ -139,6 +139,29 @@ Keputusan: kendaraan acuan model adalah **Daihatsu Gran Max Box**, berdasarkan p
 
 ---
 
+### 5.7 Pencarian lanjutan: dimensi box dan insulasi (18 Des 2026)
+
+Hasil ini menggantikan klaim sebelumnya bila bertentangan. Label tetap [P] primer, [S] sekunder, [E] estimasi.
+
+| Klaim | Label | Hasil verifikasi |
+|---|---|---|
+| Ruang dalam Gran Max `2.370 × 1.550 × 1.285 mm` (`daya-daihatsu.com`) | [S], **tidak terverifikasi** | Pencarian hanya menemukan tabel di blog 2009 dengan angka 2370/1550/1285, tanpa kepastian varian. Sumber resmi Daihatsu Indonesia (`daihatsu.co.id`) menyebut **bak pickup 2.350 × 1.585 mm, tinggi bak 300–360 mm**. Itu bak pickup, bukan box. |
+| Box karoseri MBG `222–250 × 145–165 × 120–165 cm` | [S] | Ftnews, Ultima Karoseri. Vendor tidak konsisten dan belum diverifikasi. |
+| Konstruksi box distribusi: aluminium solid, lantai plat SPHC 1,5–1,8 mm, rak besi/stainless atau PVC food grade | [P] (sebagian) | Juknis hal. 177–178 (tabel spesifikasi "Contoh Spesifikasi Kendaraan Distribusi MBG (Box Aluminium)"). Tidak ada baris insulasi. |
+| Insulasi PU injection (Julang Karya), panel sandwich (InovaKit, Mitra Inovakit) | [S] | Klaim pemasaran. Tidak ada nilai U, ketebalan, atau uji suhu yang bisa dicek. |
+| Panel PU 40–45 kg/m³ tebal 50–60 mm | [S], belum diverifikasi | Hanya dari klaim vendor. |
+| Dampak panel 50–60 mm terhadap ruang dalam: −10 sampai −12 cm per dimensi | [E] | Hitungan dari ketebalan panel; kira-kira −12 sampai −15% volume. |
+| Syarat pengadaan e-Katalog/Inaproc (SRUT, SKRB, garansi ≥ 1 tahun) | [S], belum diverifikasi | Belum ada sumber yang dibuka. |
+
+**Kapasitas Gran Max, dibagi menurut dimensi box yang terverifikasi:**
+- Box standar tinggi 129 cm (klaim 237 × 155 × 129 cm, belum terverifikasi): **~730–820 tray** [E].
+- Box karoseri tinggi 165 cm (250 × 165 × 165 cm, vendor): **~1.100–1.180 tray** [E].
+- Tinggi box menentukan kapasitas. Angka 1.100 di kode hanya cocok dengan box tinggi sekitar 165 cm.
+
+**Status bukti:** belum ada dimensi box Gran Max yang terverifikasi dari sumber primer. Insulasi box SPPG belum ditemukan dalam regulasi. Penilaian kapasitas dan termal tetap bergantung pada konfirmasi karoseri.
+
+---
+
 ## Sumber Rujukan
 
 - Juknis BGN Penyelenggaraan MBG (PDF, 286 hal.): <https://cdn-web.bgn.go.id/juknis/01KFZQGR85YKY1HRMNDK4RRM1P.pdf>
