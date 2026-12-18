@@ -98,5 +98,37 @@ void main() {
           greaterThan(midAmbientEgg.highRiskProbability));
       expect(oldAmbientEgg.isUnsafe, isTrue);
     });
+
+    test('riskLabel uses argmax over (low, medium, high) for threeToFourHours warm normal', () {
+      final res = PortionRiskBn.evaluate(
+        foodAgeMinutes: 200.0,
+        menuType: MenuType.normal,
+        temperatureLevel: TemperatureLevel.warm,
+      );
+      expect(res.isUnsafe, isFalse);
+      expect(res.isHighRisk, isFalse); // 0.3545 < 0.5
+      expect(res.highRiskProbability, greaterThan(res.lowRiskProbability));
+      expect(res.highRiskProbability, greaterThan(res.mediumRiskProbability));
+      expect(res.riskLabel, 'High');
+    });
+
+    test('clamps negative foodAgeMinutes to 0 and handles bucket boundaries 120/180', () {
+      final negative = PortionRiskBn.evaluate(
+        foodAgeMinutes: -15.0,
+        menuType: MenuType.normal,
+        temperatureLevel: TemperatureLevel.hot,
+      );
+      expect(negative.foodAgeMinutes, 0.0);
+      expect(negative.ageBucket, FoodAgeBucket.under2Hours);
+
+      expect(
+        PortionRiskBn.bucketForAge(120.0),
+        FoodAgeBucket.twoToThreeHours,
+      );
+      expect(
+        PortionRiskBn.bucketForAge(180.0),
+        FoodAgeBucket.threeToFourHours,
+      );
+    });
   });
 }

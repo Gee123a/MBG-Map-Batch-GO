@@ -39,6 +39,12 @@ class VehicleRouteCostInput {
 }
 
 /// Detailed breakdown of the exact MBG objective cost.
+///
+/// Note: [unsafePortions] and [highRiskPortions] are additive (a stop that is
+/// both unsafe and high risk is counted in both), while [safePortions] only
+/// counts stops that are neither unsafe nor high risk. Consequently,
+/// `unsafePortions + highRiskPortions + safePortions` may exceed
+/// [totalPortions].
 class CostBreakdown {
   const CostBreakdown({
     required this.totalCost,

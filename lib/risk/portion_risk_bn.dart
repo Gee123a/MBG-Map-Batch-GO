@@ -41,7 +41,11 @@ class PortionRiskAssessment {
 
   String get riskLabel {
     if (isUnsafe) return 'Unsafe';
-    if (isHighRisk) return 'High';
+    if (isHighRisk ||
+        (highRiskProbability >= mediumRiskProbability &&
+            highRiskProbability >= lowRiskProbability)) {
+      return 'High';
+    }
     if (mediumRiskProbability >= lowRiskProbability) return 'Medium';
     return 'Low';
   }

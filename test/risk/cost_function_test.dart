@@ -187,4 +187,72 @@ void main() {
     expect(result.totalPortions, 0);
     expect(result.safePortionPercent, 100.0);
   });
+
+  test('computes overload per vehicle without netting under-capacity vehicles and applies additive unsafe+highRisk penalties', () {
+    // K1: 600 portions (capacity 500 => 100 overload), stop is both unsafe (250 min) and highRisk
+    // K2: 200 portions (capacity 500 => 0 overload, does NOT offset K1's 100 overload), stop is safe
+    const bigSchool = School(
+      id: 'big',
+      name: 'Big School',
+      lat: -7.32,
+      lng: 112.74,
+      portionCount: 600,
+      serveTimeMin: 720,
+      isSynthetic: false,
+    );
+    const smallSchool = School(
+      id: 'small',
+      name: 'Small School',
+      lat: -7.33,
+      lng: 112.73,
+      portionCount: 200,
+      serveTimeMin: 720,
+      isSynthetic: false,
+    );
+
+    final result = MbgCostFunction.evaluate(
+      routes: const [
+        VehicleRouteCostInput(
+          vehicleLabel: 'K1',
+          distanceKm: 5.0,
+          stops: [
+            StopEvaluationInput(
+              school: bigSchool,
+              arrivalTimeMin: 700,
+              foodAgeMinutes: 250, // > 240 => unsafe AND highRisk for ambient+egg
+            ),
+          ],
+        ),
+        VehicleRouteCostInput(
+          vehicleLabel: 'K2',
+          distanceKm: 3.0,
+          stops: [
+            StopEvaluationInput(
+              school: smallSchool,
+              arrivalTimeMin: 700,
+              foodAgeMinutes: 60, // safe
+            ),
+          ],
+        ),
+      ],
+      vehicleCapacity: 500,
+      menuType: MenuType.eggOrCoconutMilk,
+      temperatureLevel: TemperatureLevel.ambient,
+    );
+
+    const expectedUnsafe = 100000.0 * (600.0 / 800.0);
+    const expectedHighRisk = 20000.0 * (600.0 / 800.0);
+    const expectedOverload = 5000.0 * (100.0 / 800.0);
+
+    expect(result.totalPortions, 800);
+    expect(result.unsafePortions, 600);
+    expect(result.highRiskPortions, 600);
+    expect(result.overloadPortions, 100);
+    expect(result.overloadVehicleCount, 1);
+    expect(result.safePortions, 200);
+    expect(
+      result.totalCost,
+      closeTo(expectedUnsafe + expectedHighRisk + expectedOverload + 8.0, 1e-9),
+    );
+  });
 }
