@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mbg_map_batch_go/baselines/baselines.dart';
 import 'package:mbg_map_batch_go/data/data.dart';
 import 'package:mbg_map_batch_go/scheduling/scheduling.dart';
 
@@ -44,6 +45,11 @@ class ResultScreen extends StatelessWidget {
   }
 }
 
+/// Jumlah kendaraan yang punya minimal satu sekolah. Kendaraan kosong tidak
+/// punya rute dan tidak dihitung.
+int vehiclesUsed(OptimizationResult result) =>
+    result.routes.where((route) => route.isNotEmpty).length;
+
 class _ResultContent extends StatelessWidget {
   const _ResultContent({required this.data});
 
@@ -87,6 +93,7 @@ class _ResultContent extends StatelessWidget {
           child: DataTable(
             columns: const [
               DataColumn(label: Text('Metode')),
+              DataColumn(label: Text('Kendaraan'), numeric: true),
               DataColumn(label: Text('Biaya'), numeric: true),
               DataColumn(label: Text('Tidak aman'), numeric: true),
               DataColumn(label: Text('Risiko tinggi'), numeric: true),
@@ -95,11 +102,17 @@ class _ResultContent extends StatelessWidget {
               DataColumn(label: Text('Aman %'), numeric: true),
             ],
             rows: [
-              for (final r in [data.integrated, ...data.comparisons])
+              for (final (row, r) in [data.integrated, ...data.comparisons].indexed)
                 DataRow(
                   selected: identical(r, selected),
                   cells: [
                     DataCell(Text(r.methodName)),
+                    DataCell(
+                      Text(
+                        '${vehiclesUsed(r)}/${data.selection.config.vehicleCount}',
+                        key: ValueKey('vehicles-used-$row'),
+                      ),
+                    ),
                     DataCell(Text(r.costBreakdown.totalCost.toStringAsFixed(1))),
                     DataCell(Text('${r.costBreakdown.unsafePortions}')),
                     DataCell(Text('${r.costBreakdown.highRiskPortions}')),

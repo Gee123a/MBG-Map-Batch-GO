@@ -74,6 +74,23 @@ void main() {
     expect(find.byKey(const ValueKey('capacity-warning')), findsNothing);
   });
 
+  testWidgets('comparison table shows vehicles used out of vehicles requested',
+      (tester) async {
+    final run = _run();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: ResultScreen(run: Future.value(run))),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final used = vehiclesUsed(run.integrated);
+    expect(used, inInclusiveRange(0, 2));
+    expect(find.byKey(const ValueKey('vehicles-used-0')), findsOneWidget);
+    expect(find.text('$used/2'), findsWidgets);
+    expect(find.text('Kendaraan'), findsOneWidget);
+  });
+
   testWidgets('result screen warns when total capacity is below total portions',
       (tester) async {
     await tester.pumpWidget(
