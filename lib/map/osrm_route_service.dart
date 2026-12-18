@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:mbg_map_batch_go/data/school.dart';
@@ -69,7 +70,9 @@ class OsrmRouteService {
       final response = await _client
           .get(
             uri,
-            headers: const {'User-Agent': MapConfig.userAgentPackageName},
+            headers: kIsWeb
+                ? null
+                : const {'User-Agent': MapConfig.userAgentPackageName},
           )
           .timeout(timeout);
       if (response.statusCode != 200) return null;
