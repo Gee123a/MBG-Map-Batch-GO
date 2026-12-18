@@ -35,7 +35,7 @@ Timeline from the proposal (2.3). Each step lists its owner and what it needs fi
 
 ### Baseline split (4–6 Jan)
 
-Proposed by the coordinator (Ivan) on 2026-12-18. Wesley and Nicholas have not confirmed yet.
+Set by the coordinator (Ivan) on 2026-12-18. Wesley and Nicholas agreed, relayed by Ivan.
 
 | Baseline | Owner | Why |
 |---|---|---|
