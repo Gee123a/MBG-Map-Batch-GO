@@ -7,6 +7,7 @@ import 'package:mbg_map_batch_go/app/screens/input_screen.dart';
 import 'package:mbg_map_batch_go/app/screens/result_screen.dart';
 import 'package:mbg_map_batch_go/baselines/baselines.dart';
 import 'package:mbg_map_batch_go/data/data.dart';
+import 'package:mbg_map_batch_go/risk/risk.dart';
 import 'package:mbg_map_batch_go/scheduling/scheduling.dart';
 
 /// Gulir ke bagian "Perbandingan metode" lalu buka ExpansionTile-nya.
@@ -168,6 +169,61 @@ void main() {
         Color(0xFF0F766E),
         Color(0xFFDB2777),
       ]);
+    },
+  );
+
+  testWidgets(
+    'warns about a vehicle over capacity even when total capacity is enough',
+    (tester) async {
+      // Hasil uji: satu kendaraan memuat semua sekolah, kendaraan lain kosong.
+      // Total kapasitas (dua kendaraan) cukup, tapi K1 melebihi muatannya.
+      final base = _run();
+      final total = base.totalPortions;
+      final capacity = total ~/ 2 + 1;
+      final run = _run(vehicleCapacity: capacity);
+      final baseCost = base.selectedResult.costBreakdown;
+      final all = [for (final r in base.selectedResult.routes) ...r];
+      final forced = OptimizationResult(
+        methodName: 'Uji kelebihan muatan',
+        routes: [all, const []],
+        schedules: base.selectedResult.schedules,
+        costBreakdown: CostBreakdown(
+          totalCost: baseCost.totalCost,
+          unsafePortions: baseCost.unsafePortions,
+          highRiskPortions: baseCost.highRiskPortions,
+          overloadPortions: total - capacity,
+          unsafeStopCount: baseCost.unsafeStopCount,
+          highRiskStopCount: baseCost.highRiskStopCount,
+          overloadVehicleCount: 1,
+          totalDistanceKm: baseCost.totalDistanceKm,
+          unsafePenalty: baseCost.unsafePenalty,
+          highRiskPenalty: baseCost.highRiskPenalty,
+          overloadPenalty: baseCost.overloadPenalty,
+          safePortions: baseCost.safePortions,
+          totalPortions: baseCost.totalPortions,
+        ),
+      );
+      final forcedRun = ScenarioRun(
+        dataset: run.dataset,
+        selection: run.selection,
+        integrated: forced,
+        comparisons: [forced],
+      );
+
+      expect(forcedRun.totalCapacity, greaterThanOrEqualTo(total));
+      expect(forcedRun.isOverCapacity, isFalse);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ResultScreen(run: Future.value(forcedRun))),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('overload-warning')), findsOneWidget);
+      expect(find.byKey(const ValueKey('capacity-warning')), findsNothing);
+      expect(find.text('Muatan $total/$capacity porsi'), findsOneWidget);
+      expect(find.text('Melebihi kapasitas'), findsWidgets);
     },
   );
 

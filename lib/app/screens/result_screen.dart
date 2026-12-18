@@ -145,6 +145,7 @@ class _ResultContent extends StatelessWidget {
               index: v,
               schools: selected.routes[v],
               schedule: selected.schedules[v],
+              capacity: data.selection.config.vehicleCapacity,
             ),
           ),
         const SizedBox(height: 8),
@@ -276,7 +277,7 @@ class _SummaryCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               const Text(
-                'porsi aman',
+                'porsi aman dari waktu dan risiko',
                 style: TextStyle(fontSize: 14, color: AppPalette.textMuted),
               ),
             ],
@@ -293,8 +294,52 @@ class _SummaryCard extends StatelessWidget {
               _Metric(label: 'Mulai masak paling awal', value: firstCook),
               _Metric(label: 'Total porsi', value: '${data.totalPortions}'),
               _Metric(label: 'Kapasitas total', value: '${data.totalCapacity}'),
+              _Metric(
+                label: 'Porsi melebihi kapasitas',
+                value: '${selected.costBreakdown.overloadPortions}',
+                valueColor: selected.costBreakdown.overloadPortions > 0
+                    ? AppPalette.danger
+                    : null,
+              ),
             ],
           ),
+          if (selected.costBreakdown.overloadPortions > 0) ...[
+            const SizedBox(height: 10),
+            Container(
+              key: const ValueKey('overload-warning'),
+              width: double.infinity,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppPalette.dangerTint,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppPalette.danger),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    size: 18,
+                    color: AppPalette.danger,
+                    semanticLabel: 'Peringatan',
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${selected.costBreakdown.overloadPortions} porsi melebihi '
+                      'kapasitas satu kendaraan. Bagi ulang sekolah atau tambah '
+                      'kendaraan.',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppPalette.text,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (data.isOverCapacity) ...[
             const SizedBox(height: 10),
             Container(
@@ -338,10 +383,11 @@ class _SummaryCard extends StatelessWidget {
 }
 
 class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.value});
+  const _Metric({required this.label, required this.value, this.valueColor});
 
   final String label;
   final String value;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
@@ -357,10 +403,10 @@ class _Metric extends StatelessWidget {
           Text(
             value,
             style: figureStyle(
-              const TextStyle(
+              TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppPalette.text,
+                color: valueColor ?? AppPalette.text,
               ),
             ),
           ),
@@ -561,11 +607,13 @@ class _VehicleCard extends StatelessWidget {
     required this.index,
     required this.schools,
     required this.schedule,
+    required this.capacity,
   });
 
   final int index;
   final List<School> schools;
   final RouteSchedule schedule;
+  final int capacity;
 
   @override
   Widget build(BuildContext context) {
@@ -590,6 +638,7 @@ class _VehicleCard extends StatelessWidget {
     }
 
     final nameById = {for (final s in schools) s.id: s.name};
+    final load = schools.fold<int>(0, (sum, s) => sum + s.portionCount);
     return _Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -608,6 +657,27 @@ class _VehicleCard extends StatelessWidget {
                   ),
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Text(
+                'Muatan $load/$capacity porsi',
+                key: ValueKey('vehicle-load-$index'),
+                style: figureStyle(
+                  const TextStyle(fontSize: 13, color: AppPalette.text),
+                ),
+              ),
+              if (load > capacity)
+                const _StatusPill(
+                  label: 'Melebihi kapasitas',
+                  color: AppPalette.danger,
+                  tint: AppPalette.dangerTint,
+                ),
             ],
           ),
           const SizedBox(height: 8),
