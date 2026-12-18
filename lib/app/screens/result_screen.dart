@@ -109,6 +109,11 @@ const double _wServe = 72;
 const double _wAge = 84;
 const double _wStatus = 170;
 
+// Tinggi baris tetap, supaya kolom Metode yang diam dan kolom angka yang
+// digulir tetap sejajar.
+const double _headerHeight = 40;
+const double _rowHeight = 56;
+
 const _cellPadding = EdgeInsets.symmetric(horizontal: 8, vertical: 10);
 
 class _ResultContent extends StatelessWidget {
@@ -129,10 +134,12 @@ class _ResultContent extends StatelessWidget {
         const SizedBox(height: 6),
         _Card(
           padding: EdgeInsets.zero,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: _ComparisonTable(data: data, selected: selected),
-          ),
+          child: _ComparisonTable(data: data, selected: selected),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Jarak km dihitung dari matriks perkiraan, bukan jarak jalan sebenarnya.',
+          style: TextStyle(fontSize: 12, color: AppPalette.textMuted),
         ),
         const SizedBox(height: 16),
         _SectionTitle('Jadwal masak mundur: ${selected.methodName}'),
@@ -229,21 +236,36 @@ class _SummaryCard extends StatelessWidget {
           if (data.isOverCapacity) ...[
             const SizedBox(height: 10),
             Container(
+              key: const ValueKey('capacity-warning'),
               width: double.infinity,
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: AppPalette.dangerTint,
                 borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppPalette.danger),
               ),
-              child: const Text(
-                'Kapasitas total lebih kecil dari total porsi. '
-                'Semua metode akan kelebihan muatan.',
-                key: ValueKey('capacity-warning'),
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppPalette.danger,
-                ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    size: 18,
+                    color: AppPalette.danger,
+                    semanticLabel: 'Peringatan',
+                  ),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Kapasitas total lebih kecil dari total porsi. '
+                      'Semua metode akan kelebihan muatan.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppPalette.text,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -321,58 +343,154 @@ class _ComparisonTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final vehicleCount = data.selection.config.vehicleCount;
     final rows = [data.integrated, ...data.comparisons];
-    return Table(
+
+    // Kolom Metode dibuat terpisah dan tidak ikut digulir, supaya setiap angka
+    // tetap bisa dikaitkan ke nama metodenya di layar 360dp.
+    final methodColumn = Table(
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      columnWidths: const {
-        0: FixedColumnWidth(_wMethod),
-        1: FixedColumnWidth(_wVehicles),
-        2: FixedColumnWidth(_wCost),
-        3: FixedColumnWidth(_wUnsafe),
-        4: FixedColumnWidth(_wRisk),
-        5: FixedColumnWidth(_wOver),
-        6: FixedColumnWidth(_wKm),
-        7: FixedColumnWidth(_wSafe),
-      },
+      columnWidths: const {0: FixedColumnWidth(_wMethod)},
       children: [
         TableRow(
           children: [
-            _tableHeader('Metode', right: false),
-            _tableHeader('Kendaraan'),
-            _tableHeader('Biaya'),
-            _tableHeader('Tidak aman'),
-            _tableHeader('Risiko tinggi'),
-            _tableHeader('Kelebihan'),
-            _tableHeader('Jarak km'),
-            _tableHeader('Aman %'),
+            _fixedRow(_headerHeight, _tableHeader('Metode', right: false)),
           ],
         ),
-        for (final (row, r) in rows.indexed)
+        for (final r in rows)
           TableRow(
-            decoration: identical(r, selected)
-                ? const BoxDecoration(color: AppPalette.highlight)
-                : null,
+            decoration: _rowDecoration(identical(r, selected)),
             children: [
-              _tableCell(Text(r.methodName, style: _tableBodyStyle), right: false),
-              _tableCell(
-                _tableFigure(
-                  '${vehiclesUsed(r)}/$vehicleCount',
-                  key: ValueKey('vehicles-used-$row'),
-                ),
-              ),
-              _tableCell(_tableFigure(r.costBreakdown.totalCost.toStringAsFixed(1))),
-              _tableCell(_tableFigure('${r.costBreakdown.unsafePortions}')),
-              _tableCell(_tableFigure('${r.costBreakdown.highRiskPortions}')),
-              _tableCell(_tableFigure('${r.costBreakdown.overloadPortions}')),
-              _tableCell(_tableFigure(r.costBreakdown.totalDistanceKm.toStringAsFixed(1))),
-              _tableCell(
-                _tableFigure(r.costBreakdown.safePortionPercent.toStringAsFixed(1)),
+              _fixedRow(
+                _rowHeight,
+                _methodCell(r.methodName, selected: identical(r, selected)),
               ),
             ],
           ),
       ],
     );
+
+    final figureColumns = Table(
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      columnWidths: const {
+        0: FixedColumnWidth(_wVehicles),
+        1: FixedColumnWidth(_wCost),
+        2: FixedColumnWidth(_wUnsafe),
+        3: FixedColumnWidth(_wRisk),
+        4: FixedColumnWidth(_wOver),
+        5: FixedColumnWidth(_wKm),
+        6: FixedColumnWidth(_wSafe),
+      },
+      children: [
+        TableRow(
+          children: [
+            _fixedRow(_headerHeight, _tableHeader('Kendaraan')),
+            _fixedRow(_headerHeight, _tableHeader('Biaya')),
+            _fixedRow(_headerHeight, _tableHeader('Tidak aman')),
+            _fixedRow(_headerHeight, _tableHeader('Risiko tinggi')),
+            _fixedRow(_headerHeight, _tableHeader('Kelebihan')),
+            _fixedRow(_headerHeight, _tableHeader('Jarak km')),
+            _fixedRow(_headerHeight, _tableHeader('Aman %')),
+          ],
+        ),
+        for (final (row, r) in rows.indexed)
+          TableRow(
+            decoration: _rowDecoration(identical(r, selected)),
+            children: [
+              _fixedRow(
+                _rowHeight,
+                _tableCell(
+                  _tableFigure(
+                    '${vehiclesUsed(r)}/$vehicleCount',
+                    key: ValueKey('vehicles-used-$row'),
+                  ),
+                ),
+              ),
+              _fixedRow(
+                _rowHeight,
+                _tableCell(
+                  _tableFigure(r.costBreakdown.totalCost.toStringAsFixed(1)),
+                ),
+              ),
+              _fixedRow(
+                _rowHeight,
+                _tableCell(_tableFigure('${r.costBreakdown.unsafePortions}')),
+              ),
+              _fixedRow(
+                _rowHeight,
+                _tableCell(_tableFigure('${r.costBreakdown.highRiskPortions}')),
+              ),
+              _fixedRow(
+                _rowHeight,
+                _tableCell(_tableFigure('${r.costBreakdown.overloadPortions}')),
+              ),
+              _fixedRow(
+                _rowHeight,
+                _tableCell(
+                  _tableFigure(r.costBreakdown.totalDistanceKm.toStringAsFixed(1)),
+                ),
+              ),
+              _fixedRow(
+                _rowHeight,
+                _tableCell(
+                  _tableFigure(
+                    r.costBreakdown.safePortionPercent.toStringAsFixed(1),
+                  ),
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(width: _wMethod, child: methodColumn),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: figureColumns,
+          ),
+        ),
+      ],
+    );
   }
 
+  /// Baris terpilih: latar sorot, teks tebal, dan ikon centang. Penandanya
+  /// tidak hanya warna (DESIGN §7).
+  static BoxDecoration? _rowDecoration(bool isSelected) => isSelected
+      ? const BoxDecoration(color: AppPalette.highlight)
+      : null;
+
+  static Widget _methodCell(String name, {required bool selected}) => Padding(
+        padding: _cellPadding,
+        child: Row(
+          children: [
+            if (selected)
+              const Padding(
+                padding: EdgeInsets.only(right: 4),
+                child: Icon(
+                  Icons.check,
+                  size: 16,
+                  color: AppPalette.primary,
+                  semanticLabel: 'Dipilih',
+                ),
+              ),
+            Expanded(
+              child: Text(
+                name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: _tableBodyStyle.copyWith(
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  static Widget _fixedRow(double height, Widget child) =>
+      SizedBox(height: height, child: child);
 }
 
 class _VehicleCard extends StatelessWidget {

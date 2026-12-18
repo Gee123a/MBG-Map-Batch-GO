@@ -22,12 +22,13 @@ class AppPalette {
   static const warnTint = Color(0xFFFEF3C7);
   static const dangerTint = Color(0xFFFEE2E2);
 
-  /// Palet kendaraan (urutan tetap): dipakai untuk label K1..Kn.
+  /// Palet kendaraan (urutan tetap, DESIGN §2): dipakai untuk label K1..Kn.
+  /// K2 dan K4 sudah disesuaikan agar lolos kontras 4.5:1 dengan teks putih.
   static const vehicles = [
     Color(0xFF2563EB),
-    Color(0xFFEA580C),
+    Color(0xFFC2410C),
     Color(0xFF7C3AED),
-    Color(0xFF0D9488),
+    Color(0xFF0F766E),
     Color(0xFFDB2777),
   ];
 

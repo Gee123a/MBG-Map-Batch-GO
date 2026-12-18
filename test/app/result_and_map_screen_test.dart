@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mbg_map_batch_go/app/app_palette.dart';
 import 'package:mbg_map_batch_go/app/input_selection.dart';
 import 'package:mbg_map_batch_go/app/scenario_run.dart';
 import 'package:mbg_map_batch_go/app/screens/input_screen.dart';
@@ -121,6 +122,31 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('capacity-warning')), findsOneWidget);
+  });
+
+  testWidgets('selected method row has a check icon, not only a tint',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: ResultScreen(run: Future.value(_run()))),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Fixture memakai satu objek hasil untuk semua baris, jadi semua baris
+    // dianggap terpilih. Yang diuji: penanda centang tampil (bukan hanya warna).
+    expect(find.byIcon(Icons.check), findsWidgets);
+    expect(find.text('B1 Greedy'), findsWidgets);
+  });
+
+  test('vehicle palette matches DESIGN.md section 2 (K2 and K4 contrast fix)', () {
+    expect(AppPalette.vehicles, const [
+      Color(0xFF2563EB),
+      Color(0xFFC2410C),
+      Color(0xFF7C3AED),
+      Color(0xFF0F766E),
+      Color(0xFFDB2777),
+    ]);
   });
 
   test('scheduleStatusLabel shows both unsafe and late together', () {
