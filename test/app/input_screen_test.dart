@@ -15,7 +15,10 @@ Future<void> _tapJalankan(WidgetTester tester) async {
 }
 
 void main() {
-  Future<void> pumpInput(WidgetTester tester, ValueChanged<InputSelection> onSubmit) {
+  Future<void> pumpInput(
+    WidgetTester tester,
+    ValueChanged<InputSelection> onSubmit,
+  ) {
     return tester.pumpWidget(
       MaterialApp(
         home: Scaffold(body: InputScreen(onSubmit: onSubmit)),
@@ -23,7 +26,9 @@ void main() {
     );
   }
 
-  testWidgets('submitting defaults sends the default selection', (tester) async {
+  testWidgets('submitting defaults sends the default selection', (
+    tester,
+  ) async {
     InputSelection? sent;
     await pumpInput(tester, (s) => sent = s);
 
@@ -40,7 +45,9 @@ void main() {
     expect(sent!.config.temperatureLevel, TemperatureLevel.hot);
   });
 
-  testWidgets('invalid capacity shows an error and does not submit', (tester) async {
+  testWidgets('invalid capacity shows an error and does not submit', (
+    tester,
+  ) async {
     InputSelection? sent;
     await pumpInput(tester, (s) => sent = s);
 
@@ -52,7 +59,9 @@ void main() {
     expect(sent, isNull);
   });
 
-  testWidgets('zero vehicles shows an error and does not submit', (tester) async {
+  testWidgets('zero vehicles shows an error and does not submit', (
+    tester,
+  ) async {
     InputSelection? sent;
     await pumpInput(tester, (s) => sent = s);
 
@@ -75,6 +84,9 @@ void main() {
 
     expect(find.text('Skenario'), findsOneWidget);
     expect(find.text('Kendaraan'), findsOneWidget);
+    // Kartu Metode ada di bagian bawah dan belum terbangun; gulir dulu.
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
     expect(find.text('Metode'), findsWidgets);
   });
 

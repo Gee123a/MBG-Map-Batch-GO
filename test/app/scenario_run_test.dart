@@ -24,24 +24,27 @@ const _fastSa = AnnealingConfig(iterations: 2000, seed: 5);
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('runs B1, B2, B3 on the real dataset and serves all 6 schools', () async {
-    final run = await ScenarioRunner.run(
-      _selection(DatasetChoice.real6, MethodChoice.b1Greedy),
-      annealingConfig: _fastSa,
-    );
+  test(
+    'runs B1, B2, B3 on the real dataset and serves all 6 schools',
+    () async {
+      final run = await ScenarioRunner.run(
+        _selection(DatasetChoice.real6, MethodChoice.b1Greedy),
+        annealingConfig: _fastSa,
+      );
 
-    expect(run.comparisons.length, 3);
-    expect(run.comparisons.map((c) => c.methodName).toList(), [
-      B1GreedyBaseline.methodLabel,
-      B2SaDistanceBaseline.methodLabel,
-      B3RouteThenScheduleBaseline.methodLabel,
-    ]);
-    expect(run.isSynthetic, isFalse);
-    for (final c in run.comparisons) {
-      final ids = c.routes.expand((r) => r.map((s) => s.id)).toList();
-      expect(ids.toSet().length, 6);
-    }
-  });
+      expect(run.comparisons.length, 3);
+      expect(run.comparisons.map((c) => c.methodName).toList(), [
+        B1GreedyBaseline.methodLabel,
+        B2SaDistanceBaseline.methodLabel,
+        B3RouteThenScheduleBaseline.methodLabel,
+      ]);
+      expect(run.isSynthetic, isFalse);
+      for (final c in run.comparisons) {
+        final ids = c.routes.expand((r) => r.map((s) => s.id)).toList();
+        expect(ids.toSet().length, 6);
+      }
+    },
+  );
 
   test('integrated is never worse than B1 or B3 (multi-start includes their routes)', () async {
     for (final choice in [DatasetChoice.real6, DatasetChoice.synthetic10]) {
@@ -59,27 +62,35 @@ void main() {
     }
   });
 
-  test('synthetic dataset has the requested school count and is labeled', () async {
-    final run = await ScenarioRunner.run(
-      _selection(DatasetChoice.synthetic10, MethodChoice.b2SaDistance),
-      annealingConfig: _fastSa,
-    );
+  test(
+    'synthetic dataset has the requested school count and is labeled',
+    () async {
+      final run = await ScenarioRunner.run(
+        _selection(DatasetChoice.synthetic10, MethodChoice.b2SaDistance),
+        annealingConfig: _fastSa,
+      );
 
-    expect(run.dataset.schools.length, 10);
-    expect(run.isSynthetic, isTrue);
-    expect(run.selectedResult.methodName, B2SaDistanceBaseline.methodLabel);
-  });
+      expect(run.dataset.schools.length, 10);
+      expect(run.isSynthetic, isTrue);
+      expect(run.selectedResult.methodName, B2SaDistanceBaseline.methodLabel);
+    },
+  );
 
-  test('integrated method runs and is the selected result when chosen', () async {
-    final run = await ScenarioRunner.run(
-      _selection(DatasetChoice.real6, MethodChoice.integrated),
-      annealingConfig: _fastSa,
-    );
-    expect(run.selectedResult.methodName, kIntegratedMethodLabel);
-    expect(identical(run.selectedResult, run.integrated), isTrue);
-    final ids = run.integrated.routes.expand((r) => r.map((s) => s.id)).toList();
-    expect(ids.toSet().length, 6);
-  });
+  test(
+    'integrated method runs and is the selected result when chosen',
+    () async {
+      final run = await ScenarioRunner.run(
+        _selection(DatasetChoice.real6, MethodChoice.integrated),
+        annealingConfig: _fastSa,
+      );
+      expect(run.selectedResult.methodName, kIntegratedMethodLabel);
+      expect(identical(run.selectedResult, run.integrated), isTrue);
+      final ids = run.integrated.routes
+          .expand((r) => r.map((s) => s.id))
+          .toList();
+      expect(ids.toSet().length, 6);
+    },
+  );
 
   test('formatMinuteOfDay formats clock times and negatives', () {
     expect(formatMinuteOfDay(null), '-');

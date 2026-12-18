@@ -33,6 +33,7 @@ class _AppShellState extends State<AppShell> {
     void done() {
       if (mounted) setState(() => _running = false);
     }
+
     future.then((_) => done(), onError: (Object _) => done());
   }
 
@@ -51,14 +52,8 @@ class _AppShellState extends State<AppShell> {
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.edit_note),
-            label: 'Input',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            label: 'Peta',
-          ),
+          NavigationDestination(icon: Icon(Icons.edit_note), label: 'Input'),
+          NavigationDestination(icon: Icon(Icons.map_outlined), label: 'Peta'),
           NavigationDestination(
             icon: Icon(Icons.table_chart_outlined),
             label: 'Hasil',

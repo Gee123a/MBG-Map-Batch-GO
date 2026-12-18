@@ -8,7 +8,9 @@ void main() {
   }
 
   int currentIndex(WidgetTester tester) {
-    return tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+    return tester
+        .widget<NavigationBar>(find.byType(NavigationBar))
+        .selectedIndex;
   }
 
   testWidgets('starts on the Input screen', (tester) async {
@@ -18,7 +20,9 @@ void main() {
     expect(find.byKey(const ValueKey('screen-input')), findsOneWidget);
   });
 
-  testWidgets('tapping Peta and Hasil switches the visible screen', (tester) async {
+  testWidgets('tapping Peta and Hasil switches the visible screen', (
+    tester,
+  ) async {
     await pumpShell(tester);
 
     await tester.tap(find.text('Peta'));

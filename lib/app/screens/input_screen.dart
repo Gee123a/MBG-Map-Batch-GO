@@ -5,9 +5,9 @@ import '../app_palette.dart';
 import '../input_selection.dart';
 
 InputDecoration _fieldDecoration(String label) => InputDecoration(
-      labelText: label,
-      floatingLabelBehavior: FloatingLabelBehavior.always,
-    );
+  labelText: label,
+  floatingLabelBehavior: FloatingLabelBehavior.always,
+);
 
 /// Layar Input, dibagi tiga kartu (DESIGN.md §4): Skenario, Kendaraan, Metode.
 /// Tekan "Jalankan" untuk mengirim [InputSelection] ke [onSubmit].
@@ -79,36 +79,31 @@ class _InputScreenState extends State<InputScreen> {
                 onChanged: (v) => setState(() => _dataset = v ?? _dataset),
               ),
               const SizedBox(height: 12),
-              DropdownButtonFormField<TemperatureLevel>(
-                initialValue: _temperature,
-                decoration: _fieldDecoration('Suhu makanan'),
-                items: const [
-                  DropdownMenuItem(value: TemperatureLevel.hot, child: Text('Panas')),
-                  DropdownMenuItem(value: TemperatureLevel.warm, child: Text('Hangat')),
-                  DropdownMenuItem(
-                    value: TemperatureLevel.ambient,
-                    child: Text('Suhu ruang'),
-                  ),
+              _ChoiceRow<TemperatureLevel>(
+                label: 'Suhu makanan',
+                value: _temperature,
+                options: const [
+                  (TemperatureLevel.hot, 'Panas'),
+                  (TemperatureLevel.warm, 'Hangat'),
+                  (TemperatureLevel.ambient, 'Suhu ruang'),
                 ],
-                onChanged: (v) => setState(() => _temperature = v ?? _temperature),
+                onChanged: (v) => setState(() => _temperature = v),
               ),
               const SizedBox(height: 12),
-              DropdownButtonFormField<MenuType>(
-                initialValue: _menuType,
-                decoration: _fieldDecoration('Jenis menu'),
-                items: const [
-                  DropdownMenuItem(value: MenuType.normal, child: Text('Normal')),
-                  DropdownMenuItem(
-                    value: MenuType.eggOrCoconutMilk,
-                    child: Text('Telur atau santan'),
-                  ),
+              _ChoiceRow<MenuType>(
+                label: 'Jenis menu',
+                value: _menuType,
+                options: const [
+                  (MenuType.normal, 'Normal'),
+                  (MenuType.eggOrCoconutMilk, 'Telur atau santan'),
                 ],
-                onChanged: (v) => setState(() => _menuType = v ?? _menuType),
+                onChanged: (v) => setState(() => _menuType = v),
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Kondisi jalan macet'),
+              const SizedBox(height: 12),
+              _ChoiceRow<bool>(
+                label: 'Kondisi jalan',
                 value: _isTrafficJam,
+                options: const [(false, 'Lancar'), (true, 'Macet')],
                 onChanged: (v) => setState(() => _isTrafficJam = v),
               ),
             ],
@@ -129,8 +124,9 @@ class _InputScreenState extends State<InputScreen> {
                 controller: _capacityController,
                 decoration: _fieldDecoration('Kapasitas per kendaraan (porsi)'),
                 keyboardType: TextInputType.number,
-                validator: (v) =>
-                    InputValidation.vehicleCapacity(int.tryParse(v?.trim() ?? '')),
+                validator: (v) => InputValidation.vehicleCapacity(
+                  int.tryParse(v?.trim() ?? ''),
+                ),
               ),
             ],
           ),
@@ -162,6 +158,61 @@ class _InputScreenState extends State<InputScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Pilihan 2–3 opsi sebagai chip (DESIGN.md §4). Label di atas, pilihan aktif
+/// diberi centang dan tepi `primary`, tidak hanya warna.
+class _ChoiceRow<T> extends StatelessWidget {
+  const _ChoiceRow({
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+  });
+
+  final String label;
+  final T value;
+  final List<(T, String)> options;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: AppPalette.textMuted),
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (optionValue, text) in options)
+              ChoiceChip(
+                label: Text(text),
+                selected: optionValue == value,
+                showCheckmark: true,
+                checkmarkColor: AppPalette.primary,
+                selectedColor: AppPalette.highlight,
+                backgroundColor: AppPalette.card,
+                labelStyle: const TextStyle(
+                  color: AppPalette.text,
+                  fontSize: 14,
+                ),
+                side: BorderSide(
+                  color: optionValue == value
+                      ? AppPalette.primary
+                      : AppPalette.border,
+                ),
+                onSelected: (_) => onChanged(optionValue),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

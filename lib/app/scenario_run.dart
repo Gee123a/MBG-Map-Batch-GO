@@ -30,11 +30,11 @@ class ScenarioRun {
 
   /// Hasil untuk metode yang dipilih di layar Input.
   OptimizationResult get selectedResult => switch (selection.method) {
-        MethodChoice.integrated => integrated,
-        MethodChoice.b1Greedy => comparisons[0],
-        MethodChoice.b2SaDistance => comparisons[1],
-        MethodChoice.b3RouteThenSchedule => comparisons[2],
-      };
+    MethodChoice.integrated => integrated,
+    MethodChoice.b1Greedy => comparisons[0],
+    MethodChoice.b2SaDistance => comparisons[1],
+    MethodChoice.b3RouteThenSchedule => comparisons[2],
+  };
 
   /// True jika data yang dipakai hasil generator, bukan data nyata.
   bool get isSynthetic => selection.dataset.syntheticCount != null;
@@ -112,7 +112,11 @@ class ScenarioRunner {
     final indexById = <String, int>{
       for (var i = 0; i < schools.length; i++) schools[i].id: i,
     };
-    final cost = buildRoutesCost(dataset: dataset, config: config, times: times);
+    final cost = buildRoutesCost(
+      dataset: dataset,
+      config: config,
+      times: times,
+    );
     final starts = <List<List<int>>>[
       _kmeansInitialRoutes(
         schools: schools,
@@ -125,10 +129,8 @@ class ScenarioRunner {
 
     AnnealingResult? best;
     for (final start in starts) {
-      final result = SimulatedAnnealing(annealingConfig).run(
-        initialRoutes: start,
-        cost: cost,
-      );
+      final result = SimulatedAnnealing(annealingConfig)
+          .run(initialRoutes: start, cost: cost);
       if (best == null || result.cost < best.cost) best = result;
     }
 

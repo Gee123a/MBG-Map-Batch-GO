@@ -9,6 +9,17 @@ import 'package:mbg_map_batch_go/baselines/baselines.dart';
 import 'package:mbg_map_batch_go/data/data.dart';
 import 'package:mbg_map_batch_go/scheduling/scheduling.dart';
 
+/// Gulir ke bagian "Perbandingan metode" lalu buka ExpansionTile-nya.
+Future<void> _openComparison(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.text('Perbandingan metode (evaluasi B1–B3)'),
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.tap(find.text('Perbandingan metode (evaluasi B1–B3)'));
+  await tester.pumpAndSettle();
+}
+
 /// Membuat ScenarioRun kecil tanpa memuat asset. Ketiga "metode" memakai
 /// hasil B1 yang sama, cukup untuk menguji tampilan.
 ScenarioRun _run({
@@ -46,10 +57,7 @@ ScenarioRun _run({
       temperatureLevel: TemperatureLevel.hot,
     ),
   );
-  final b1 = B1GreedyBaseline.solve(
-    dataset: dataset,
-    config: selection.config,
-  );
+  final b1 = B1GreedyBaseline.solve(dataset: dataset, config: selection.config);
   return ScenarioRun(
     dataset: dataset,
     selection: selection,
@@ -59,39 +67,44 @@ ScenarioRun _run({
 }
 
 void main() {
-  testWidgets('result screen shows comparison table and schedule', (tester) async {
+  testWidgets('result screen shows comparison table and schedule', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: ResultScreen(run: Future.value(_run())),
-        ),
+        home: Scaffold(body: ResultScreen(run: Future.value(_run()))),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Tabel banding'), findsOneWidget);
-    expect(find.textContaining('Jadwal masak mundur: B1 Greedy'), findsOneWidget);
+    expect(find.text('Jadwal masak & antar per kendaraan'), findsOneWidget);
+    expect(find.text('Metode: B1 Greedy'), findsOneWidget);
+    expect(find.byKey(const ValueKey('safe-percent')), findsOneWidget);
     expect(find.text('K1'), findsWidgets);
     expect(find.textContaining('Mulai masak'), findsWidgets);
     expect(find.byKey(const ValueKey('capacity-warning')), findsNothing);
   });
 
-  testWidgets('comparison table shows vehicles used out of vehicles requested',
-      (tester) async {
-    final run = _run();
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(body: ResultScreen(run: Future.value(run))),
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'comparison table shows vehicles used out of vehicles requested',
+    (tester) async {
+      final run = _run();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ResultScreen(run: Future.value(run))),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    final used = vehiclesUsed(run.integrated);
-    expect(used, inInclusiveRange(0, 2));
-    expect(find.byKey(const ValueKey('vehicles-used-0')), findsOneWidget);
-    expect(find.text('$used/2'), findsWidgets);
-    expect(find.text('Kendaraan'), findsOneWidget);
-  });
+      final used = vehiclesUsed(run.integrated);
+      expect(used, inInclusiveRange(0, 2));
+      // Tabel banding ada di ExpansionTile yang default tertutup.
+      await _openComparison(tester);
+      expect(find.byKey(const ValueKey('vehicles-used-0')), findsOneWidget);
+      expect(find.text('$used/2'), findsWidgets);
+      expect(find.text('Kendaraan'), findsOneWidget);
+    },
+  );
 
   testWidgets('result screen has no overflow at 360dp width', (tester) async {
     tester.view.physicalSize = const Size(360, 640);
@@ -101,7 +114,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: ResultScreen(run: Future.value(_run(vehicleCapacity: 1)))),
+        home: Scaffold(
+          body: ResultScreen(run: Future.value(_run(vehicleCapacity: 1))),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -110,28 +125,32 @@ void main() {
     expect(find.byKey(const ValueKey('screen-result')), findsOneWidget);
   });
 
-  testWidgets('result screen warns when total capacity is below total portions',
-      (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ResultScreen(run: Future.value(_run(vehicleCapacity: 1))),
+  testWidgets(
+    'result screen warns when total capacity is below total portions',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ResultScreen(run: Future.value(_run(vehicleCapacity: 1))),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('capacity-warning')), findsOneWidget);
-  });
+      expect(find.byKey(const ValueKey('capacity-warning')), findsOneWidget);
+    },
+  );
 
-  testWidgets('selected method row has a check icon, not only a tint',
-      (tester) async {
+  testWidgets('selected method row has a check icon, not only a tint', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(body: ResultScreen(run: Future.value(_run()))),
       ),
     );
     await tester.pumpAndSettle();
+    await _openComparison(tester);
 
     // Fixture memakai satu objek hasil untuk semua baris, jadi semua baris
     // dianggap terpilih. Yang diuji: penanda centang tampil (bukan hanya warna).
@@ -139,18 +158,22 @@ void main() {
     expect(find.text('B1 Greedy'), findsWidgets);
   });
 
-  test('vehicle palette matches DESIGN.md section 2 (K2 and K4 contrast fix)', () {
-    expect(AppPalette.vehicles, const [
-      Color(0xFF2563EB),
-      Color(0xFFC2410C),
-      Color(0xFF7C3AED),
-      Color(0xFF0F766E),
-      Color(0xFFDB2777),
-    ]);
-  });
+  test(
+    'vehicle palette matches DESIGN.md section 2 (K2 and K4 contrast fix)',
+    () {
+      expect(AppPalette.vehicles, const [
+        Color(0xFF2563EB),
+        Color(0xFFC2410C),
+        Color(0xFF7C3AED),
+        Color(0xFF0F766E),
+        Color(0xFFDB2777),
+      ]);
+    },
+  );
 
   test('scheduleStatusLabel shows both unsafe and late together', () {
-    ScheduledStop stop({bool late = false, bool unsafe = false}) => ScheduledStop(
+    ScheduledStop stop({bool late = false, bool unsafe = false}) =>
+        ScheduledStop(
           id: 's',
           arrivalMin: 0,
           serveTimeMin: 0,
@@ -162,7 +185,10 @@ void main() {
     expect(scheduleStatusLabel(stop()), 'Aman');
     expect(scheduleStatusLabel(stop(late: true)), 'Terlambat');
     expect(scheduleStatusLabel(stop(unsafe: true)), 'Tidak aman');
-    expect(scheduleStatusLabel(stop(unsafe: true, late: true)), 'Tidak aman, terlambat');
+    expect(
+      scheduleStatusLabel(stop(unsafe: true, late: true)),
+      'Tidak aman, terlambat',
+    );
   });
 
   test('vehicle count has an upper bound', () {
@@ -170,11 +196,11 @@ void main() {
     expect(InputValidation.vehicleCount(kMaxVehicles + 1), isNotNull);
   });
 
-  testWidgets('input button is disabled while a scenario is running', (tester) async {
+  testWidgets('input button is disabled while a scenario is running', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: InputScreen(busy: true)),
-      ),
+      const MaterialApp(home: Scaffold(body: InputScreen(busy: true))),
     );
     await tester.scrollUntilVisible(
       find.text('Sedang berjalan…'),
