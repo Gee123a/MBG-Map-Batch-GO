@@ -44,12 +44,12 @@ class MapConfig {
   static const double cardRadius = 12.0;
 
   /// Fixed vehicle palette per DESIGN.md §2:
-  /// Blue, Orange, Purple, Teal, Magenta.
+  /// Blue, Orange (AA), Purple, Teal (AA), Magenta.
   static const List<Color> routePalette = [
     Color(0xFF2563EB), // Biru
-    Color(0xFFEA580C), // Oranye
+    Color(0xFFC2410C), // Oranye
     Color(0xFF7C3AED), // Ungu
-    Color(0xFF0D9488), // Teal
+    Color(0xFF0F766E), // Teal
     Color(0xFFDB2777), // Magenta
   ];
 

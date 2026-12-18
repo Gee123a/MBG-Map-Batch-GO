@@ -97,7 +97,7 @@ class MapLegendCard extends StatelessWidget {
                 MapConfig.syntheticDataLabel,
                 style: TextStyle(
                   color: MapConfig.textColor,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -109,7 +109,7 @@ class MapLegendCard extends StatelessWidget {
                   : MapConfig.straightLineDisclaimer,
               style: const TextStyle(
                 color: MapConfig.textMutedColor,
-                fontSize: 11,
+                fontSize: 12,
               ),
             ),
           ],

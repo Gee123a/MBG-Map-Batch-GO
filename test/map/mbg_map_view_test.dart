@@ -332,14 +332,26 @@ void main() {
     await tester.pump();
 
     expect(find.text(MapConfig.syntheticDataLabel), findsOneWidget);
+    final syntheticText =
+        tester.widget<Text>(find.text(MapConfig.syntheticDataLabel));
+    expect(syntheticText.style?.fontSize, 12);
+    final disclaimerText =
+        tester.widget<Text>(find.text(MapConfig.straightLineDisclaimer));
+    expect(disclaimerText.style?.fontSize, 12);
+
+    final markerLayer = tester.widget<MarkerLayer>(find.byType(MarkerLayer));
+    final schoolMarker = markerLayer.markers
+        .firstWhere((m) => m.key == const ValueKey('marker_school_syn_1'));
+    expect(schoolMarker.width, 48);
+    expect(schoolMarker.height, 48);
   });
 
   test('routePalette matches DESIGN.md section 2 fixed vehicle palette', () {
     expect(MapConfig.routePalette, const [
       Color(0xFF2563EB),
-      Color(0xFFEA580C),
+      Color(0xFFC2410C),
       Color(0xFF7C3AED),
-      Color(0xFF0D9488),
+      Color(0xFF0F766E),
       Color(0xFFDB2777),
     ]);
   });

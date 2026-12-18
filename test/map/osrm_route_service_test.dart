@@ -35,6 +35,10 @@ void main() {
       expect(request.url.path, contains('/route/v1/driving/'));
       expect(request.url.queryParameters['overview'], 'full');
       expect(request.url.queryParameters['geometries'], 'geojson');
+      expect(
+        request.headers['User-Agent'],
+        MapConfig.userAgentPackageName,
+      );
 
       return http.Response(
         jsonEncode({
@@ -123,5 +127,32 @@ void main() {
 
     expect(resolved[0].pathPoints?.length, 3);
     expect(resolved[1].pathPoints, isNull);
+    service.close();
+  });
+
+  test('skips OSRM and returns null for synthetic schools', () async {
+    var called = false;
+    final client = MockClient((_) async {
+      called = true;
+      return http.Response('{}', 200);
+    });
+    const syntheticSchool = School(
+      id: 'syn_1',
+      name: 'Synthetic 1',
+      lat: -7.32,
+      lng: 112.74,
+      portionCount: 200,
+      serveTimeMin: 720,
+      isSynthetic: true,
+    );
+
+    final service = OsrmRouteService(client: client);
+    final path = await service.fetchRoadPath(
+      depot: depot,
+      stops: const [syntheticSchool],
+    );
+
+    expect(called, isFalse);
+    expect(path, isNull);
   });
 }

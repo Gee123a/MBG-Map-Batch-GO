@@ -159,18 +159,25 @@ class MbgMapView extends StatelessWidget {
         Marker(
           key: ValueKey('marker_school_${school.id}'),
           point: LatLng(school.lat, school.lng),
-          width: 34,
-          height: 34,
+          width: 48,
+          height: 48,
           child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: onSchoolTap != null ? () => onSchoolTap!(school) : null,
             child: Tooltip(
               message: tooltipMsg,
-              child: stopMeta != null
-                  ? _SequenceBadge(
-                      number: stopMeta.sequenceNumber,
-                      color: stopMeta.color,
-                    )
-                  : const _UnassignedSchoolBadge(),
+              child: Center(
+                child: SizedBox(
+                  width: 34,
+                  height: 34,
+                  child: stopMeta != null
+                      ? _SequenceBadge(
+                          number: stopMeta.sequenceNumber,
+                          color: stopMeta.color,
+                        )
+                      : const _UnassignedSchoolBadge(),
+                ),
+              ),
             ),
           ),
         ),
