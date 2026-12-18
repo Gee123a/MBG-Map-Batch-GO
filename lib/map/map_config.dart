@@ -20,6 +20,10 @@ class MapConfig {
   static const String straightLineDisclaimer =
       'Garis lurus antar titik, bukan rute jalan';
 
+  /// Honest label shown when Live OSRM road geometry is displayed.
+  static const String osrmRoadDisclaimer =
+      'Garis jalan via OSRM (jarak pakai matriks)';
+
   /// Synthetic data label required by DESIGN.md §5.
   static const String syntheticDataLabel = 'Data sintetis';
 

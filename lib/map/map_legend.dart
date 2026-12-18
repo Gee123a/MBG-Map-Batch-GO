@@ -20,6 +20,10 @@ class MapLegendCard extends StatelessWidget {
       for (var i = 0; i < routes.length; i++)
         if (routes[i].stops.isNotEmpty) (i, routes[i]),
     ];
+    final hasOsrmRoad = activeRoutes.isNotEmpty &&
+        activeRoutes.every(
+          (e) => e.$2.pathPoints != null && e.$2.pathPoints!.length >= 2,
+        );
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 210),
@@ -99,9 +103,11 @@ class MapLegendCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 6),
-            const Text(
-              MapConfig.straightLineDisclaimer,
-              style: TextStyle(
+            Text(
+              hasOsrmRoad
+                  ? MapConfig.osrmRoadDisclaimer
+                  : MapConfig.straightLineDisclaimer,
+              style: const TextStyle(
                 color: MapConfig.textMutedColor,
                 fontSize: 11,
               ),

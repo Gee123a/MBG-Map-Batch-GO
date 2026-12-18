@@ -82,10 +82,13 @@ class MbgMapView extends StatelessWidget {
           : route.stops.where((s) => s.id != depot!.id).toList();
       if (validStops.isEmpty) continue;
 
-      final points = <LatLng>[
-        if (depot != null) LatLng(depot!.lat, depot!.lng),
-        ...validStops.map((s) => LatLng(s.lat, s.lng)),
-      ];
+      final customPath = route.pathPoints;
+      final points = (customPath != null && customPath.length >= 2)
+          ? customPath
+          : <LatLng>[
+              if (depot != null) LatLng(depot!.lat, depot!.lng),
+              ...validStops.map((s) => LatLng(s.lat, s.lng)),
+            ];
       if (points.length < 2) continue;
 
       polylines.add(

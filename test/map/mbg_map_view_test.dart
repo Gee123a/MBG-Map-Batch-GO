@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:mbg_map_batch_go/data/school.dart';
 import 'package:mbg_map_batch_go/map/map.dart';
 
@@ -341,5 +342,40 @@ void main() {
       Color(0xFF0D9488),
       Color(0xFFDB2777),
     ]);
+  });
+
+  testWidgets('uses route.pathPoints when provided and updates legend label',
+      (WidgetTester tester) async {
+    const customPath = [
+      LatLng(-7.3335, 112.7355),
+      LatLng(-7.3280, 112.7370),
+      LatLng(-7.3240, 112.7390),
+      LatLng(-7.3204, 112.7407),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MbgMapView(
+            depot: depot,
+            schools: const [schoolA],
+            routes: const [
+              MapVehicleRoute(
+                vehicleLabel: 'K1',
+                stops: [schoolA],
+                pathPoints: customPath,
+              ),
+            ],
+            tileProvider: _FakeTileProvider(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final polylineLayer =
+        tester.widget<PolylineLayer>(find.byType(PolylineLayer));
+    expect(polylineLayer.polylines.single.points, customPath);
+    expect(find.text(MapConfig.osrmRoadDisclaimer), findsOneWidget);
   });
 }
