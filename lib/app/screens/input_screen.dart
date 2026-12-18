@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:mbg_map_batch_go/data/data.dart';
 
+import '../app_palette.dart';
 import '../input_selection.dart';
 
-/// Layar Input: pilih data sekolah, kendaraan, kondisi jalan, menu, suhu,
-/// dan metode. Tekan "Jalankan" untuk mengirim [InputSelection] ke [onSubmit].
+InputDecoration _fieldDecoration(String label) => InputDecoration(
+      labelText: label,
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+    );
+
+/// Layar Input, dibagi tiga kartu (DESIGN.md §4): Skenario, Kendaraan, Metode.
+/// Tekan "Jalankan" untuk mengirim [InputSelection] ke [onSubmit].
 class InputScreen extends StatefulWidget {
   const InputScreen({super.key, this.onSubmit, this.busy = false});
 
@@ -57,84 +63,143 @@ class _InputScreenState extends State<InputScreen> {
       key: _formKey,
       child: ListView(
         key: const ValueKey('screen-input'),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         children: [
-          DropdownButtonFormField<DatasetChoice>(
-            initialValue: _dataset,
-            decoration: const InputDecoration(labelText: 'Data sekolah'),
-            isExpanded: true,
-            items: [
-              for (final c in DatasetChoice.values)
-                DropdownMenuItem(value: c, child: Text(c.label)),
-            ],
-            onChanged: (v) => setState(() => _dataset = v ?? _dataset),
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _vehicleCountController,
-            decoration: const InputDecoration(labelText: 'Jumlah kendaraan'),
-            keyboardType: TextInputType.number,
-            validator: (v) => InputValidation.vehicleCount(int.tryParse(v?.trim() ?? '')),
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _capacityController,
-            decoration: const InputDecoration(
-              labelText: 'Kapasitas per kendaraan (porsi)',
-            ),
-            keyboardType: TextInputType.number,
-            validator: (v) => InputValidation.vehicleCapacity(int.tryParse(v?.trim() ?? '')),
-          ),
-          const SizedBox(height: 12),
-          SwitchListTile(
-            title: const Text('Kondisi jalan macet'),
-            value: _isTrafficJam,
-            onChanged: (v) => setState(() => _isTrafficJam = v),
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<MenuType>(
-            initialValue: _menuType,
-            decoration: const InputDecoration(labelText: 'Jenis menu'),
-            items: const [
-              DropdownMenuItem(value: MenuType.normal, child: Text('Normal')),
-              DropdownMenuItem(
-                value: MenuType.eggOrCoconutMilk,
-                child: Text('Telur atau santan'),
+          _Section(
+            title: 'Skenario',
+            children: [
+              DropdownButtonFormField<DatasetChoice>(
+                initialValue: _dataset,
+                decoration: _fieldDecoration('Data sekolah'),
+                isExpanded: true,
+                items: [
+                  for (final c in DatasetChoice.values)
+                    DropdownMenuItem(value: c, child: Text(c.label)),
+                ],
+                onChanged: (v) => setState(() => _dataset = v ?? _dataset),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<TemperatureLevel>(
+                initialValue: _temperature,
+                decoration: _fieldDecoration('Suhu makanan'),
+                items: const [
+                  DropdownMenuItem(value: TemperatureLevel.hot, child: Text('Panas')),
+                  DropdownMenuItem(value: TemperatureLevel.warm, child: Text('Hangat')),
+                  DropdownMenuItem(
+                    value: TemperatureLevel.ambient,
+                    child: Text('Suhu ruang'),
+                  ),
+                ],
+                onChanged: (v) => setState(() => _temperature = v ?? _temperature),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<MenuType>(
+                initialValue: _menuType,
+                decoration: _fieldDecoration('Jenis menu'),
+                items: const [
+                  DropdownMenuItem(value: MenuType.normal, child: Text('Normal')),
+                  DropdownMenuItem(
+                    value: MenuType.eggOrCoconutMilk,
+                    child: Text('Telur atau santan'),
+                  ),
+                ],
+                onChanged: (v) => setState(() => _menuType = v ?? _menuType),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Kondisi jalan macet'),
+                value: _isTrafficJam,
+                onChanged: (v) => setState(() => _isTrafficJam = v),
               ),
             ],
-            onChanged: (v) => setState(() => _menuType = v ?? _menuType),
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<TemperatureLevel>(
-            initialValue: _temperature,
-            decoration: const InputDecoration(labelText: 'Suhu makanan'),
-            items: const [
-              DropdownMenuItem(value: TemperatureLevel.hot, child: Text('Panas')),
-              DropdownMenuItem(value: TemperatureLevel.warm, child: Text('Hangat')),
-              DropdownMenuItem(
-                value: TemperatureLevel.ambient,
-                child: Text('Suhu ruang'),
+          _Section(
+            title: 'Kendaraan',
+            children: [
+              TextFormField(
+                controller: _vehicleCountController,
+                decoration: _fieldDecoration('Jumlah kendaraan'),
+                keyboardType: TextInputType.number,
+                validator: (v) =>
+                    InputValidation.vehicleCount(int.tryParse(v?.trim() ?? '')),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _capacityController,
+                decoration: _fieldDecoration('Kapasitas per kendaraan (porsi)'),
+                keyboardType: TextInputType.number,
+                validator: (v) =>
+                    InputValidation.vehicleCapacity(int.tryParse(v?.trim() ?? '')),
               ),
             ],
-            onChanged: (v) => setState(() => _temperature = v ?? _temperature),
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<MethodChoice>(
-            initialValue: _method,
-            decoration: const InputDecoration(labelText: 'Metode'),
-            isExpanded: true,
-            items: [
-              for (final m in MethodChoice.values)
-                DropdownMenuItem(value: m, child: Text(m.label)),
+          _Section(
+            title: 'Metode',
+            children: [
+              DropdownButtonFormField<MethodChoice>(
+                initialValue: _method,
+                decoration: _fieldDecoration('Metode'),
+                isExpanded: true,
+                items: [
+                  for (final m in MethodChoice.values)
+                    DropdownMenuItem(value: m, child: Text(m.label)),
+                ],
+                onChanged: (v) => setState(() => _method = v ?? _method),
+              ),
             ],
-            onChanged: (v) => setState(() => _method = v ?? _method),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppPalette.primary,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(48),
+            ),
             onPressed: widget.busy ? null : _submit,
-            child: Text(widget.busy ? 'Sedang berjalan...' : 'Jalankan'),
+            child: Text(widget.busy ? 'Sedang berjalan…' : 'Jalankan'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Kartu bagian form: judul tebal di atas, isi di bawah. Tanpa bayangan.
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    // Material, bukan Container: SwitchListTile di dalamnya butuh Material
+    // sebagai leluhur terdekat agar efek sentuhnya tampil.
+    return Material(
+      color: AppPalette.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppPalette.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: AppPalette.text,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ...children,
+          ],
+        ),
       ),
     );
   }
