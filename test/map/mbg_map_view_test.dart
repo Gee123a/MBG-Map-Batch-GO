@@ -173,4 +173,71 @@ void main() {
 
     expect(tapped?.id, 'sman10_sby');
   });
+
+  testWidgets(
+      'assigns fallback palette colors when route.color is null and skips empty routes',
+      (WidgetTester tester) async {
+    const routes = [
+      MapVehicleRoute(
+        vehicleLabel: 'K1',
+        stops: [schoolA],
+      ),
+      MapVehicleRoute(
+        vehicleLabel: 'K2',
+        stops: [],
+      ),
+      MapVehicleRoute(
+        vehicleLabel: 'K3',
+        stops: [schoolB],
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MbgMapView(
+            depot: depot,
+            routes: routes,
+            tileProvider: _FakeTileProvider(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final polylineLayer =
+        tester.widget<PolylineLayer>(find.byType(PolylineLayer));
+    expect(polylineLayer.polylines.length, 2);
+    expect(polylineLayer.polylines[0].color, MapConfig.colorForRoute(0));
+    expect(polylineLayer.polylines[1].color, MapConfig.colorForRoute(2));
+  });
+
+  testWidgets('skips depot if included in schools or route stops',
+      (WidgetTester tester) async {
+    const routes = [
+      MapVehicleRoute(
+        vehicleLabel: 'K1',
+        stops: [depot, schoolA],
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MbgMapView(
+            depot: depot,
+            schools: const [depot, schoolA],
+            routes: routes,
+            tileProvider: _FakeTileProvider(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const ValueKey('marker_depot')), findsOneWidget);
+    expect(find.byKey(const ValueKey('marker_school_depot')), findsNothing);
+    expect(find.byKey(const ValueKey('marker_school_sman10_sby')), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+  });
 }

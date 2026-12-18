@@ -63,9 +63,14 @@ class MbgMapView extends StatelessWidget {
       final route = routes[i];
       if (route.stops.isEmpty) continue;
 
+      final validStops = depot == null
+          ? route.stops
+          : route.stops.where((s) => s.id != depot!.id).toList();
+      if (validStops.isEmpty) continue;
+
       final points = <LatLng>[
         if (depot != null) LatLng(depot!.lat, depot!.lng),
-        ...route.stops.map((s) => LatLng(s.lat, s.lng)),
+        ...validStops.map((s) => LatLng(s.lat, s.lng)),
       ];
       if (points.length < 2) continue;
 
@@ -110,11 +115,17 @@ class MbgMapView extends StatelessWidget {
     for (var rIdx = 0; rIdx < routes.length; rIdx++) {
       final route = routes[rIdx];
       final color = route.color ?? MapConfig.colorForRoute(rIdx);
-      for (var sIdx = 0; sIdx < route.stops.length; sIdx++) {
-        final stop = route.stops[sIdx];
+      var seq = 0;
+      for (final stop in route.stops) {
+        if (depot != null && stop.id == depot!.id) continue;
+        seq++;
+        assert(
+          !stopBySchoolId.containsKey(stop.id),
+          'School ${stop.id} appears in multiple routes.',
+        );
         orderedSchools.putIfAbsent(stop.id, () => stop);
         stopBySchoolId[stop.id] = _RouteStopMeta(
-          sequenceNumber: sIdx + 1,
+          sequenceNumber: seq,
           color: color,
           vehicleLabel: route.vehicleLabel,
         );
@@ -169,7 +180,7 @@ class MbgMapView extends StatelessWidget {
         TileLayer(
           urlTemplate: MapConfig.osmTileUrlTemplate,
           userAgentPackageName: MapConfig.userAgentPackageName,
-          tileProvider: tileProvider ?? NetworkTileProvider(),
+          tileProvider: tileProvider,
         ),
         if (polylines.isNotEmpty) PolylineLayer(polylines: polylines),
         if (markers.isNotEmpty) MarkerLayer(markers: markers),
