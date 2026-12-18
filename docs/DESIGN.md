@@ -34,7 +34,7 @@ Status: disetujui Ivan (18 Dec 2026). Nilai bertanda **(usulan)** adalah pilihan
 
 Alasan: status tidak hanya lewat warna (ada titik dan teks), dan teks selalu di atas latar tint yang kontrasnya cukup.
 
-**Palet kendaraan** (urutan tetap): `#2563EB` biru, `#EA580C` oranye, `#7C3AED` ungu, `#0D9488` teal, `#DB2777` magenta.
+**Palet kendaraan** (urutan tetap): `#2563EB` biru, `#C2410C` oranye (5.18:1 dengan teks putih), `#7C3AED` ungu, `#0F766E` teal (5.47:1 dengan teks putih), `#DB2777` magenta. Semua warna palet lolos kontras WCAG AA (≥ 4.5:1) untuk teks putih pada badge nomor urut.
 Alasan: palet ini hanya **pengodean data** untuk membedakan rute di peta dan tabel. Warnanya tidak punya arti lain. Setiap rute wajib punya **nomor urut kunjungan** dan **label kendaraan** (`K1`, `K2`, ...), jadi warna tidak menjadi satu-satunya pembeda.
 
 ## 3. Tipografi dan jarak (usulan)
@@ -68,8 +68,8 @@ Alasan: palet ini hanya **pengodean data** untuk membedakan rute di peta dan tab
 ## 6. Peta
 
 - Tile: OpenStreetMap dengan atribusi "© OpenStreetMap contributors".
-- Garis rute: **garis lurus antar titik** sampai keputusan road-following diambil. Tambahkan keterangan "Garis lurus antar titik, bukan rute jalan" di legenda Peta.
-- Keputusan terbuka (bukan bagian desain): garis mengikuti jalan (OSRM atau data offline). Dicatat di `plan.md`.
+- Garis rute: **mengikuti jalan via Live OSRM** (`router.project-osrm.org`) untuk tampilan peta, dengan **fallback otomatis ke garis lurus** saat memuat, offline, timeout, atau pada titik sintetis yang gagal/jauh dari jalan.
+- Keterangan di layar Peta dan legenda wajib mencerminkan kondisi garis yang sedang tampil (memuat garis jalan / garis jalan via OSRM / campuran / garis lurus antar titik) dan menegaskan bahwa jarak serta waktu optimasi tetap memakai `TravelMatrix` (bukan OSRM).
 
 ## 7. Aksesibilitas (usulan)
 
