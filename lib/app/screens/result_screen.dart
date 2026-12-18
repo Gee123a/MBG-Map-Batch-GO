@@ -3,10 +3,11 @@ import 'package:mbg_map_batch_go/baselines/baselines.dart';
 import 'package:mbg_map_batch_go/data/data.dart';
 import 'package:mbg_map_batch_go/scheduling/scheduling.dart';
 
+import '../app_palette.dart';
 import '../scenario_run.dart';
 
-/// Layar Hasil: tabel banding B1, B2, B3, dan jadwal masak mundur untuk
-/// metode yang dipilih.
+/// Layar Hasil, urutan dari atas: ringkasan, tabel banding, lalu satu kartu
+/// jadwal per kendaraan untuk metode yang dipilih (DESIGN.md §4 dan §5).
 class ResultScreen extends StatelessWidget {
   const ResultScreen({super.key, this.run});
 
@@ -27,16 +28,29 @@ class ResultScreen extends StatelessWidget {
       future: future,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return Center(
-            key: const ValueKey('screen-result'),
-            child: Text('Gagal menjalankan skenario: ${snapshot.error}'),
+          return const Center(
+            key: ValueKey('screen-result'),
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'Skenario gagal dijalankan. Periksa isian di layar Input, lalu coba lagi.',
+                textAlign: TextAlign.center,
+              ),
+            ),
           );
         }
         final data = snapshot.data;
         if (data == null) {
           return const Center(
             key: ValueKey('screen-result'),
-            child: CircularProgressIndicator(),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: 12),
+                Text('Menghitung rute dan jadwal…'),
+              ],
+            ),
           );
         }
         return _ResultContent(data: data);
@@ -50,166 +64,6 @@ class ResultScreen extends StatelessWidget {
 int vehiclesUsed(OptimizationResult result) =>
     result.routes.where((route) => route.isNotEmpty).length;
 
-class _ResultContent extends StatelessWidget {
-  const _ResultContent({required this.data});
-
-  final ScenarioRun data;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final selected = data.selectedResult;
-    final sourceLabel =
-        data.isSynthetic ? 'data sintetis' : 'data nyata';
-
-    return ListView(
-      key: const ValueKey('screen-result'),
-      padding: const EdgeInsets.all(12),
-      children: [
-        Text(
-          '${data.dataset.schools.length} sekolah ($sourceLabel)',
-          style: theme.textTheme.titleSmall,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Total porsi ${data.totalPortions}, '
-          'kapasitas total ${data.totalCapacity}',
-          style: theme.textTheme.bodySmall,
-        ),
-        if (data.isOverCapacity) ...[
-          const SizedBox(height: 4),
-          Text(
-            'Kapasitas total lebih kecil dari total porsi. '
-            'Semua metode akan kelebihan muatan.',
-            key: const ValueKey('capacity-warning'),
-            style: TextStyle(color: theme.colorScheme.error),
-          ),
-        ],
-        const SizedBox(height: 12),
-        Text('Tabel banding', style: theme.textTheme.titleMedium),
-        const SizedBox(height: 4),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            columns: const [
-              DataColumn(label: Text('Metode')),
-              DataColumn(label: Text('Kendaraan'), numeric: true),
-              DataColumn(label: Text('Biaya'), numeric: true),
-              DataColumn(label: Text('Tidak aman'), numeric: true),
-              DataColumn(label: Text('Risiko tinggi'), numeric: true),
-              DataColumn(label: Text('Kelebihan'), numeric: true),
-              DataColumn(label: Text('Jarak km'), numeric: true),
-              DataColumn(label: Text('Aman %'), numeric: true),
-            ],
-            rows: [
-              for (final (row, r) in [data.integrated, ...data.comparisons].indexed)
-                DataRow(
-                  selected: identical(r, selected),
-                  cells: [
-                    DataCell(Text(r.methodName)),
-                    DataCell(
-                      Text(
-                        '${vehiclesUsed(r)}/${data.selection.config.vehicleCount}',
-                        key: ValueKey('vehicles-used-$row'),
-                      ),
-                    ),
-                    DataCell(Text(r.costBreakdown.totalCost.toStringAsFixed(1))),
-                    DataCell(Text('${r.costBreakdown.unsafePortions}')),
-                    DataCell(Text('${r.costBreakdown.highRiskPortions}')),
-                    DataCell(Text('${r.costBreakdown.overloadPortions}')),
-                    DataCell(
-                      Text(r.costBreakdown.totalDistanceKm.toStringAsFixed(1)),
-                    ),
-                    DataCell(
-                      Text(r.costBreakdown.safePortionPercent.toStringAsFixed(1)),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          'Jadwal masak mundur: ${selected.methodName}',
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: 4),
-        for (var v = 0; v < selected.routes.length; v++)
-          _VehicleSchedule(
-            label: 'K${v + 1}',
-            schools: selected.routes[v],
-            schedule: selected.schedules[v],
-          ),
-      ],
-    );
-  }
-}
-
-class _VehicleSchedule extends StatelessWidget {
-  const _VehicleSchedule({
-    required this.label,
-    required this.schools,
-    required this.schedule,
-  });
-
-  final String label;
-  final List<School> schools;
-  final RouteSchedule schedule;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    if (schools.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text('$label: tidak ada sekolah'),
-      );
-    }
-
-    final nameById = {for (final s in schools) s.id: s.name};
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$label · mulai masak ${formatMinuteOfDay(schedule.cookStartMin)}'
-            ' · selesai masak ${formatMinuteOfDay(schedule.cookFinishMin)}'
-            ' · berangkat ${formatMinuteOfDay(schedule.departureMin)}',
-            style: theme.textTheme.bodySmall,
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: DataTable(
-              columnSpacing: 20,
-              columns: const [
-                DataColumn(label: Text('Sekolah')),
-                DataColumn(label: Text('Tiba')),
-                DataColumn(label: Text('Sajian')),
-                DataColumn(label: Text('Umur (menit)'), numeric: true),
-                DataColumn(label: Text('Status')),
-              ],
-              rows: [
-                for (final s in schedule.stops)
-                  DataRow(
-                    cells: [
-                      DataCell(Text(nameById[s.id] ?? s.id)),
-                      DataCell(Text(formatMinuteOfDay(s.arrivalMin))),
-                      DataCell(Text(formatMinuteOfDay(s.serveTimeMin))),
-                      DataCell(Text(s.foodAgeMin.round().toString())),
-                      DataCell(Text(scheduleStatusLabel(s))),
-                    ],
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-}
-
 /// Label status satu pemberhentian. Bisa dua sekaligus: tidak aman dan terlambat.
 String scheduleStatusLabel(ScheduledStop s) {
   final parts = [
@@ -219,4 +73,497 @@ String scheduleStatusLabel(ScheduledStop s) {
   if (parts.isEmpty) return 'Aman';
   final text = parts.join(', ');
   return text[0].toUpperCase() + text.substring(1);
+}
+
+/// Pil status untuk satu pemberhentian. Setiap status ditampilkan sendiri.
+List<({String label, Color color, Color tint})> scheduleStatusPills(
+  ScheduledStop s,
+) {
+  if (!s.isUnsafe && !s.isLate) {
+    return const [
+      (label: 'Aman', color: AppPalette.safe, tint: AppPalette.safeTint),
+    ];
+  }
+  return [
+    if (s.isUnsafe)
+      (label: 'Tidak aman', color: AppPalette.danger, tint: AppPalette.dangerTint),
+    if (s.isLate)
+      (label: 'Terlambat', color: AppPalette.warn, tint: AppPalette.warnTint),
+  ];
+}
+
+// Lebar kolom tetap, dipakai bersama oleh tabel banding dan kartu jadwal
+// supaya angka sejajar antar tabel.
+const double _wMethod = 190;
+const double _wVehicles = 84;
+const double _wCost = 84;
+const double _wUnsafe = 96;
+const double _wRisk = 96;
+const double _wOver = 96;
+const double _wKm = 84;
+const double _wSafe = 84;
+
+const double _wSchool = 150;
+const double _wArrival = 72;
+const double _wServe = 72;
+const double _wAge = 84;
+const double _wStatus = 170;
+
+const _cellPadding = EdgeInsets.symmetric(horizontal: 8, vertical: 10);
+
+class _ResultContent extends StatelessWidget {
+  const _ResultContent({required this.data});
+
+  final ScenarioRun data;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = data.selectedResult;
+    return ListView(
+      key: const ValueKey('screen-result'),
+      padding: const EdgeInsets.all(12),
+      children: [
+        _SummaryCard(data: data),
+        const SizedBox(height: 16),
+        const _SectionTitle('Tabel banding'),
+        const SizedBox(height: 6),
+        _Card(
+          padding: EdgeInsets.zero,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: _ComparisonTable(data: data, selected: selected),
+          ),
+        ),
+        const SizedBox(height: 16),
+        _SectionTitle('Jadwal masak mundur: ${selected.methodName}'),
+        const SizedBox(height: 6),
+        for (var v = 0; v < selected.routes.length; v++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: _VehicleCard(
+              index: v,
+              schools: selected.routes[v],
+              schedule: selected.schedules[v],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: AppPalette.text,
+      ),
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.child, this.padding = const EdgeInsets.all(12)});
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: AppPalette.card,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppPalette.border),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({required this.data});
+
+  final ScenarioRun data;
+
+  @override
+  Widget build(BuildContext context) {
+    final sourceLabel = data.isSynthetic ? 'Data sintetis' : 'Data nyata';
+    final totalPortions = data.totalPortions;
+    final totalCapacity = data.totalCapacity;
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${data.dataset.schools.length} sekolah · $sourceLabel',
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppPalette.text,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _Metric(label: 'Total porsi', value: '$totalPortions'),
+              ),
+              Expanded(
+                child: _Metric(
+                  label: 'Kapasitas total',
+                  value: '$totalCapacity',
+                ),
+              ),
+            ],
+          ),
+          if (data.isOverCapacity) ...[
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppPalette.dangerTint,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Text(
+                'Kapasitas total lebih kecil dari total porsi. '
+                'Semua metode akan kelebihan muatan.',
+                key: ValueKey('capacity-warning'),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppPalette.danger,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: AppPalette.textMuted),
+        ),
+        Text(
+          value,
+          style: figureStyle(
+            const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppPalette.text,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+const _tableBodyStyle = TextStyle(fontSize: 14, color: AppPalette.text);
+
+Widget _tableHeader(String label, {bool right = true}) => _tableCell(
+      Text(
+        label,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: AppPalette.textMuted,
+        ),
+      ),
+      right: right,
+    );
+
+Widget _tableFigure(String text, {Key? key}) => Text(
+      text,
+      key: key,
+      style: figureStyle(_tableBodyStyle),
+    );
+
+Widget _tableCell(Widget child, {bool right = true}) => Padding(
+      padding: _cellPadding,
+      child: Align(
+        alignment: right ? Alignment.centerRight : Alignment.centerLeft,
+        child: child,
+      ),
+    );
+
+class _ComparisonTable extends StatelessWidget {
+  const _ComparisonTable({required this.data, required this.selected});
+
+  final ScenarioRun data;
+  final OptimizationResult selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final vehicleCount = data.selection.config.vehicleCount;
+    final rows = [data.integrated, ...data.comparisons];
+    return Table(
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      columnWidths: const {
+        0: FixedColumnWidth(_wMethod),
+        1: FixedColumnWidth(_wVehicles),
+        2: FixedColumnWidth(_wCost),
+        3: FixedColumnWidth(_wUnsafe),
+        4: FixedColumnWidth(_wRisk),
+        5: FixedColumnWidth(_wOver),
+        6: FixedColumnWidth(_wKm),
+        7: FixedColumnWidth(_wSafe),
+      },
+      children: [
+        TableRow(
+          children: [
+            _tableHeader('Metode', right: false),
+            _tableHeader('Kendaraan'),
+            _tableHeader('Biaya'),
+            _tableHeader('Tidak aman'),
+            _tableHeader('Risiko tinggi'),
+            _tableHeader('Kelebihan'),
+            _tableHeader('Jarak km'),
+            _tableHeader('Aman %'),
+          ],
+        ),
+        for (final (row, r) in rows.indexed)
+          TableRow(
+            decoration: identical(r, selected)
+                ? const BoxDecoration(color: AppPalette.highlight)
+                : null,
+            children: [
+              _tableCell(Text(r.methodName, style: _tableBodyStyle), right: false),
+              _tableCell(
+                _tableFigure(
+                  '${vehiclesUsed(r)}/$vehicleCount',
+                  key: ValueKey('vehicles-used-$row'),
+                ),
+              ),
+              _tableCell(_tableFigure(r.costBreakdown.totalCost.toStringAsFixed(1))),
+              _tableCell(_tableFigure('${r.costBreakdown.unsafePortions}')),
+              _tableCell(_tableFigure('${r.costBreakdown.highRiskPortions}')),
+              _tableCell(_tableFigure('${r.costBreakdown.overloadPortions}')),
+              _tableCell(_tableFigure(r.costBreakdown.totalDistanceKm.toStringAsFixed(1))),
+              _tableCell(
+                _tableFigure(r.costBreakdown.safePortionPercent.toStringAsFixed(1)),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+}
+
+class _VehicleCard extends StatelessWidget {
+  const _VehicleCard({
+    required this.index,
+    required this.schools,
+    required this.schedule,
+  });
+
+  final int index;
+  final List<School> schools;
+  final RouteSchedule schedule;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = 'K${index + 1}';
+    final color = AppPalette.vehicleColor(index);
+
+    if (schools.isEmpty) {
+      return _Card(
+        child: Row(
+          children: [
+            _VehicleBadge(label: label, color: color),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text(
+                'Kendaraan tidak dipakai (tidak ada sekolah).',
+                style: TextStyle(fontSize: 13, color: AppPalette.textMuted),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final nameById = {for (final s in schools) s.id: s.name};
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _VehicleBadge(label: label, color: color),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Mulai masak ${formatMinuteOfDay(schedule.cookStartMin)} · '
+                  'selesai ${formatMinuteOfDay(schedule.cookFinishMin)} · '
+                  'berangkat ${formatMinuteOfDay(schedule.departureMin)}',
+                  style: figureStyle(
+                    const TextStyle(fontSize: 13, color: AppPalette.text),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Table(
+              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+              columnWidths: const {
+                0: FixedColumnWidth(_wSchool),
+                1: FixedColumnWidth(_wArrival),
+                2: FixedColumnWidth(_wServe),
+                3: FixedColumnWidth(_wAge),
+                4: FixedColumnWidth(_wStatus),
+              },
+              children: [
+                TableRow(
+                  children: [
+                    _tableHeader('Sekolah', right: false),
+                    _tableHeader('Tiba'),
+                    _tableHeader('Sajian'),
+                    _tableHeader('Umur (menit)'),
+                    _tableHeader('Status', right: false),
+                  ],
+                ),
+                for (final s in schedule.stops)
+                  TableRow(
+                    children: [
+                      _tableCell(
+                        Text(
+                          nameById[s.id] ?? s.id,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: AppPalette.text,
+                          ),
+                        ),
+                        right: false,
+                      ),
+                      _tableCell(
+                        _tableFigure(formatMinuteOfDay(s.arrivalMin)),
+                      ),
+                      _tableCell(
+                        _tableFigure(formatMinuteOfDay(s.serveTimeMin)),
+                      ),
+                      _tableCell(
+                        _tableFigure('${s.foodAgeMin.round()}'),
+                      ),
+                      _tableCell(
+                        Wrap(
+                          spacing: 4,
+                          runSpacing: 4,
+                          children: [
+                            for (final pill in scheduleStatusPills(s))
+                              _StatusPill(
+                                label: pill.label,
+                                color: pill.color,
+                                tint: pill.tint,
+                              ),
+                          ],
+                        ),
+                        right: false,
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VehicleBadge extends StatelessWidget {
+  const _VehicleBadge({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+}
+
+/// Pil status: teks gelap di atas latar tint, dengan titik warna di depan.
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({
+    required this.label,
+    required this.color,
+    required this.tint,
+  });
+
+  final String label;
+  final Color color;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: tint,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppPalette.text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

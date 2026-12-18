@@ -26,7 +26,13 @@ class MapScreen extends StatelessWidget {
         if (snapshot.hasError) {
           return Center(
             key: const ValueKey('screen-map'),
-            child: Text('Gagal menjalankan skenario: ${snapshot.error}'),
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'Skenario gagal dijalankan. Periksa isian di layar Input, lalu coba lagi.',
+                textAlign: TextAlign.center,
+              ),
+            ),
           );
         }
         final data = snapshot.data;

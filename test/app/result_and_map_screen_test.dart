@@ -70,7 +70,8 @@ void main() {
 
     expect(find.text('Tabel banding'), findsOneWidget);
     expect(find.textContaining('Jadwal masak mundur: B1 Greedy'), findsOneWidget);
-    expect(find.textContaining('K1 · mulai masak'), findsWidgets);
+    expect(find.text('K1'), findsWidgets);
+    expect(find.textContaining('Mulai masak'), findsWidgets);
     expect(find.byKey(const ValueKey('capacity-warning')), findsNothing);
   });
 
@@ -134,6 +135,6 @@ void main() {
     );
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNull);
-    expect(find.text('Sedang berjalan...'), findsOneWidget);
+    expect(find.text('Sedang berjalan…'), findsOneWidget);
   });
 }

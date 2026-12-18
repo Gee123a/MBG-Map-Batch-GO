@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:mbg_map_batch_go/data/data.dart';
 
+import '../app_palette.dart';
 import '../input_selection.dart';
+
+InputDecoration _fieldDecoration(String label) => InputDecoration(
+      labelText: label,
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+    );
 
 /// Layar Input: pilih data sekolah, kendaraan, kondisi jalan, menu, suhu,
 /// dan metode. Tekan "Jalankan" untuk mengirim [InputSelection] ke [onSubmit].
@@ -61,7 +67,7 @@ class _InputScreenState extends State<InputScreen> {
         children: [
           DropdownButtonFormField<DatasetChoice>(
             initialValue: _dataset,
-            decoration: const InputDecoration(labelText: 'Data sekolah'),
+            decoration: _fieldDecoration('Data sekolah'),
             isExpanded: true,
             items: [
               for (final c in DatasetChoice.values)
@@ -72,16 +78,14 @@ class _InputScreenState extends State<InputScreen> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _vehicleCountController,
-            decoration: const InputDecoration(labelText: 'Jumlah kendaraan'),
+            decoration: _fieldDecoration('Jumlah kendaraan'),
             keyboardType: TextInputType.number,
             validator: (v) => InputValidation.vehicleCount(int.tryParse(v?.trim() ?? '')),
           ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _capacityController,
-            decoration: const InputDecoration(
-              labelText: 'Kapasitas per kendaraan (porsi)',
-            ),
+            decoration: _fieldDecoration('Kapasitas per kendaraan (porsi)'),
             keyboardType: TextInputType.number,
             validator: (v) => InputValidation.vehicleCapacity(int.tryParse(v?.trim() ?? '')),
           ),
@@ -94,7 +98,7 @@ class _InputScreenState extends State<InputScreen> {
           const SizedBox(height: 12),
           DropdownButtonFormField<MenuType>(
             initialValue: _menuType,
-            decoration: const InputDecoration(labelText: 'Jenis menu'),
+            decoration: _fieldDecoration('Jenis menu'),
             items: const [
               DropdownMenuItem(value: MenuType.normal, child: Text('Normal')),
               DropdownMenuItem(
@@ -107,7 +111,7 @@ class _InputScreenState extends State<InputScreen> {
           const SizedBox(height: 12),
           DropdownButtonFormField<TemperatureLevel>(
             initialValue: _temperature,
-            decoration: const InputDecoration(labelText: 'Suhu makanan'),
+            decoration: _fieldDecoration('Suhu makanan'),
             items: const [
               DropdownMenuItem(value: TemperatureLevel.hot, child: Text('Panas')),
               DropdownMenuItem(value: TemperatureLevel.warm, child: Text('Hangat')),
@@ -121,7 +125,7 @@ class _InputScreenState extends State<InputScreen> {
           const SizedBox(height: 12),
           DropdownButtonFormField<MethodChoice>(
             initialValue: _method,
-            decoration: const InputDecoration(labelText: 'Metode'),
+            decoration: _fieldDecoration('Metode'),
             isExpanded: true,
             items: [
               for (final m in MethodChoice.values)
@@ -131,8 +135,13 @@ class _InputScreenState extends State<InputScreen> {
           ),
           const SizedBox(height: 24),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppPalette.primary,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(48),
+            ),
             onPressed: widget.busy ? null : _submit,
-            child: Text(widget.busy ? 'Sedang berjalan...' : 'Jalankan'),
+            child: Text(widget.busy ? 'Sedang berjalan…' : 'Jalankan'),
           ),
         ],
       ),
