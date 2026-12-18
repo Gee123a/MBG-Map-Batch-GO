@@ -38,12 +38,6 @@ class MapScreen extends StatelessWidget {
         }
 
         final result = data.selectedResult;
-        if (result == null) {
-          return const Center(
-            key: ValueKey('screen-map'),
-            child: Text('Metode ini belum tersedia, pilih B1, B2, atau B3.'),
-          );
-        }
 
         final routes = [
           for (var v = 0; v < result.routes.length; v++)

@@ -26,7 +26,7 @@ class _InputScreenState extends State<InputScreen> {
   bool _isTrafficJam = false;
   MenuType _menuType = MenuType.normal;
   TemperatureLevel _temperature = TemperatureLevel.hot;
-  MethodChoice _method = MethodChoice.b1Greedy;
+  MethodChoice _method = MethodChoice.integrated;
 
   @override
   void dispose() {
@@ -125,11 +125,7 @@ class _InputScreenState extends State<InputScreen> {
             isExpanded: true,
             items: [
               for (final m in MethodChoice.values)
-                DropdownMenuItem(
-                  value: m,
-                  enabled: m.isAvailable,
-                  child: Text(m.label),
-                ),
+                DropdownMenuItem(value: m, child: Text(m.label)),
             ],
             onChanged: (v) => setState(() => _method = v ?? _method),
           ),

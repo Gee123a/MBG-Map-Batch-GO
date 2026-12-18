@@ -22,7 +22,7 @@ void main() {
 
     expect(sent, isNotNull);
     expect(sent!.dataset, DatasetChoice.real6);
-    expect(sent!.method, MethodChoice.b1Greedy);
+    expect(sent!.method, MethodChoice.integrated);
     expect(sent!.config.vehicleCount, 3);
     expect(sent!.config.vehicleCapacity, 1100);
     expect(sent!.config.isTrafficJam, isFalse);
@@ -61,10 +61,9 @@ void main() {
     expect(InputValidation.vehicleCapacity(1), isNull);
   });
 
-  test('only the integrated method is unavailable', () {
-    expect(MethodChoice.integrated.isAvailable, isFalse);
-    expect(MethodChoice.b1Greedy.isAvailable, isTrue);
-    expect(MethodChoice.b2SaDistance.isAvailable, isTrue);
-    expect(MethodChoice.b3RouteThenSchedule.isAvailable, isTrue);
+  test('every method has a label', () {
+    for (final m in MethodChoice.values) {
+      expect(m.label, isNotEmpty);
+    }
   });
 }

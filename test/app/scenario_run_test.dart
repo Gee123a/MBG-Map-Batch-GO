@@ -51,15 +51,18 @@ void main() {
 
     expect(run.dataset.schools.length, 10);
     expect(run.isSynthetic, isTrue);
-    expect(run.selectedResult?.methodName, B2SaDistanceBaseline.methodLabel);
+    expect(run.selectedResult.methodName, B2SaDistanceBaseline.methodLabel);
   });
 
-  test('integrated method has no selected result', () async {
+  test('integrated method runs and is the selected result when chosen', () async {
     final run = await ScenarioRunner.run(
       _selection(DatasetChoice.real6, MethodChoice.integrated),
       annealingConfig: _fastSa,
     );
-    expect(run.selectedResult, isNull);
+    expect(run.selectedResult.methodName, kIntegratedMethodLabel);
+    expect(identical(run.selectedResult, run.integrated), isTrue);
+    final ids = run.integrated.routes.expand((r) => r.map((s) => s.id)).toList();
+    expect(ids.toSet().length, 6);
   });
 
   test('formatMinuteOfDay formats clock times and negatives', () {

@@ -95,7 +95,7 @@ class _ResultContent extends StatelessWidget {
               DataColumn(label: Text('Aman %'), numeric: true),
             ],
             rows: [
-              for (final r in data.comparisons)
+              for (final r in [data.integrated, ...data.comparisons])
                 DataRow(
                   selected: identical(r, selected),
                   cells: [
@@ -116,21 +116,17 @@ class _ResultContent extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        if (selected == null)
-          const Text('Metode utama belum tersedia, jadwal tidak ditampilkan.')
-        else ...[
-          Text(
-            'Jadwal masak mundur: ${selected.methodName}',
-            style: theme.textTheme.titleMedium,
+        Text(
+          'Jadwal masak mundur: ${selected.methodName}',
+          style: theme.textTheme.titleMedium,
+        ),
+        const SizedBox(height: 4),
+        for (var v = 0; v < selected.routes.length; v++)
+          _VehicleSchedule(
+            label: 'K${v + 1}',
+            schools: selected.routes[v],
+            schedule: selected.schedules[v],
           ),
-          const SizedBox(height: 4),
-          for (var v = 0; v < selected.routes.length; v++)
-            _VehicleSchedule(
-              label: 'K${v + 1}',
-              schools: selected.routes[v],
-              schedule: selected.schedules[v],
-            ),
-        ],
       ],
     );
   }

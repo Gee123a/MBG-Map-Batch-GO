@@ -31,13 +31,12 @@ enum MethodChoice {
   b3RouteThenSchedule;
 
   String get label => switch (this) {
-        MethodChoice.integrated => 'Metode utama (belum tersedia)',
+        MethodChoice.integrated => 'Metode utama (terpadu)',
         MethodChoice.b1Greedy => 'B1 Greedy',
         MethodChoice.b2SaDistance => 'B2 SA Rute Saja',
         MethodChoice.b3RouteThenSchedule => 'B3 Rute lalu Jadwal',
       };
 
-  bool get isAvailable => this != MethodChoice.integrated;
 }
 
 /// Hasil lengkap dari layar Input, siap dipakai layar lain.

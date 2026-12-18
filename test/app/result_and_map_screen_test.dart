@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mbg_map_batch_go/app/input_selection.dart';
 import 'package:mbg_map_batch_go/app/scenario_run.dart';
 import 'package:mbg_map_batch_go/app/screens/input_screen.dart';
-import 'package:mbg_map_batch_go/app/screens/map_screen.dart';
 import 'package:mbg_map_batch_go/app/screens/result_screen.dart';
 import 'package:mbg_map_batch_go/baselines/baselines.dart';
 import 'package:mbg_map_batch_go/data/data.dart';
@@ -53,6 +52,7 @@ ScenarioRun _run({
   return ScenarioRun(
     dataset: dataset,
     selection: selection,
+    integrated: b1,
     comparisons: [b1, b1, b1],
   );
 }
@@ -86,19 +86,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('capacity-warning')), findsOneWidget);
-  });
-
-  testWidgets('map screen says the integrated method is not available', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: MapScreen(run: Future.value(_run(method: MethodChoice.integrated))),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('belum tersedia'), findsOneWidget);
   });
 
   test('scheduleStatusLabel shows both unsafe and late together', () {

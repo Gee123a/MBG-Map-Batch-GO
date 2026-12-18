@@ -7,32 +7,34 @@ import 'input_selection.dart';
 /// Seed tetap untuk data sintetis supaya hasil bisa diulang.
 const int kSyntheticSeed = 42;
 
-/// Hasil satu skenario: dataset yang dipakai, pilihan Input, dan hasil ketiga
-/// baseline dengan biaya yang sama.
+/// Nama hasil metode utama terpadu di tabel banding.
+const String kIntegratedMethodLabel = 'Metode Utama Terpadu';
+
+/// Hasil satu skenario: dataset, pilihan Input, metode utama, dan B1/B2/B3.
 class ScenarioRun {
   const ScenarioRun({
     required this.dataset,
     required this.selection,
+    required this.integrated,
     required this.comparisons,
   });
 
   final MbgDataset dataset;
   final InputSelection selection;
 
+  /// Hasil metode utama terpadu (k-means + SA + biaya eksak).
+  final OptimizationResult integrated;
+
   /// Hasil B1, B2, dan B3, dalam urutan itu.
   final List<OptimizationResult> comparisons;
 
-  /// Hasil untuk metode yang dipilih. Null jika metode belum tersedia.
-  OptimizationResult? get selectedResult {
-    final method = selection.method;
-    final index = switch (method) {
-      MethodChoice.b1Greedy => 0,
-      MethodChoice.b2SaDistance => 1,
-      MethodChoice.b3RouteThenSchedule => 2,
-      MethodChoice.integrated => -1,
-    };
-    return index < 0 ? null : comparisons[index];
-  }
+  /// Hasil untuk metode yang dipilih di layar Input.
+  OptimizationResult get selectedResult => switch (selection.method) {
+        MethodChoice.integrated => integrated,
+        MethodChoice.b1Greedy => comparisons[0],
+        MethodChoice.b2SaDistance => comparisons[1],
+        MethodChoice.b3RouteThenSchedule => comparisons[2],
+      };
 
   /// True jika data yang dipakai hasil generator, bukan data nyata.
   bool get isSynthetic => selection.dataset.syntheticCount != null;
@@ -49,7 +51,7 @@ class ScenarioRun {
   bool get isOverCapacity => totalCapacity < totalPortions;
 }
 
-/// Menjalankan B1, B2, dan B3 untuk satu pilihan Input.
+/// Menjalankan metode utama dan B1/B2/B3 untuk satu pilihan Input.
 class ScenarioRunner {
   const ScenarioRunner._();
 
@@ -59,6 +61,12 @@ class ScenarioRunner {
     CookingTimes times = const CookingTimes(),
   }) async {
     final dataset = await _loadDataset(selection.dataset);
+    final integrated = _runIntegrated(
+      dataset: dataset,
+      config: selection.config,
+      annealingConfig: annealingConfig,
+      times: times,
+    );
     final comparisons = <OptimizationResult>[
       B1GreedyBaseline.solve(
         dataset: dataset,
@@ -81,7 +89,59 @@ class ScenarioRunner {
     return ScenarioRun(
       dataset: dataset,
       selection: selection,
+      integrated: integrated,
       comparisons: comparisons,
+    );
+  }
+
+  /// Metode utama: titik awal k-means, lalu SA dengan biaya eksak penuh
+  /// (jadwal masak mundur, matriks waktu, risiko porsi, dan muatan).
+  static OptimizationResult _runIntegrated({
+    required MbgDataset dataset,
+    required ScenarioConfig config,
+    required AnnealingConfig annealingConfig,
+    required CookingTimes times,
+  }) {
+    final schools = dataset.schools;
+    final initialRoutes = _kmeansInitialRoutes(
+      schools: schools,
+      config: config,
+      seed: annealingConfig.seed,
+    );
+    final sa = SimulatedAnnealing(annealingConfig).run(
+      initialRoutes: initialRoutes,
+      cost: buildRoutesCost(dataset: dataset, config: config, times: times),
+    );
+    return evaluateRouteIndices(
+      routes: sa.routes,
+      dataset: dataset,
+      config: config,
+      times: times,
+      methodName: kIntegratedMethodLabel,
+    );
+  }
+
+  static List<List<int>> _kmeansInitialRoutes({
+    required List<School> schools,
+    required ScenarioConfig config,
+    required int seed,
+  }) {
+    if (schools.isEmpty) {
+      return List.generate(config.vehicleCount, (_) => <int>[]);
+    }
+    final indexById = <String, int>{
+      for (var i = 0; i < schools.length; i++) schools[i].id: i,
+    };
+    final clusters = KMeansClusterer.cluster(
+      schools: schools,
+      k: config.vehicleCount,
+      seed: seed,
+    );
+    return List<List<int>>.generate(
+      config.vehicleCount,
+      (v) => v < clusters.length
+          ? clusters[v].map((s) => indexById[s.id]!).toList()
+          : <int>[],
     );
   }
 
