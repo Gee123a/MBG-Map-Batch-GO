@@ -68,6 +68,54 @@ Sumber: `cdn-web.bgn.go.id/juknis/01KFZQGR85YKY1HRMNDK4RRM1P.pdf` (286 halaman, 
 
 ---
 
+## 5. Dimensi Kendaraan, Muatan Tray, dan Suhu (Juknis Lampiran 10 + Estimasi Fisika)
+
+Label: **[P] Primer Juknis** (teks/gambar PDF Juknis, dibaca 18 Des 2026), **[S] Sekunder Karoseri** (spec pasar/media, belum diverifikasi), **[E] Estimasi Fisika/Teknik** (hitungan kita, bukan regulasi).
+
+### 5.1 Dimensi box dan kendaraan
+
+| Item | Label | Sumber / nilai |
+|---|---|---|
+| Food tray 22 × 28 × 6 cm, 5 cekungan, stainless 304/316 | [P] | Juknis hal. 54, 56 |
+| Box mobil catering contoh, panjang ~2.650–2.800 mm, lebar dalam ~1.410 mm, tinggi box belum terbaca pasti | [P] (sebagian) | Juknis hal. 176, Lampiran 10 (dibaca dari gambar; angka pada gambar dapat terbaca beda) |
+| Spesifikasi box aluminium: dinding aluminium solid, atap galvanil min 0,9 mm, rak makanan besi dengan stainless, **tidak ada baris spesifikasi insulasi** | [P] | Juknis hal. 177–178 |
+| Juknis menulis "contoh spesifikasi mobil di lampiran 6", padahal Lampiran 6 berisi gambar teknis bangunan SPPG. Rujukan kendaraan yang benar adalah Lampiran 10 | [P] | Juknis hal. 106 vs hal. 136–150 |
+| Dimensi roda-2 dan roda-3 (Viar, tas thermal) | belum ada | Tidak ditemukan di Juknis |
+| Gran Max Box 237×155×129 cm, Suzuki New Carry Box 260×175×140 cm, Isuzu Traga Box 290×170×160 cm | [S] | Spec karoseri dan pasar; belum diverifikasi ke sumber resmi |
+
+### 5.2 Muatan tray per kendaraan
+
+- **Footprint:** lantai ~1,41 × 2,65 m (dari Lampiran 10) dibagi footprint tray 0,22 × 0,28 m ≈ **60 tray per lapis** tanpa celah **[E]**. Dengan rel rak dan lorong, sekitar **45–50 tray per lapis [E]**.
+- **Jumlah lapis untuk 1.100 tray:** sekitar **18–22 lapis** **[E]**. Tinggi tumpukan ±1,1–1,4 m (tinggi tray 6 cm). Tinggi ruang dalam box belum terbaca pasti dari gambar **[P, belum pasti]**, jadi angka ini bergantung pada konfirmasi tinggi dalam box.
+- **Kesimpulan:** 1.100 tray per box 4-roda **layak secara ruang** menurut hitungan geometri, tetapi perlu konfirmasi tinggi box dan desain rak. Angka 1.000–1.050 dari media hanya [S].
+- **Roda-2 dan roda-3:** tidak ada angka primer. Hitungan [S] (roda-3 Viar 286–482 tray, tas thermal 4–10 tray) belum dapat dikonfirmasi dari Juknis.
+
+### 5.3 Suhu aman dan penurunan dari `stop cooking` ke `packed`
+
+- **Batas suhu:** matang inti minimal 75°C [P, Permenkes 2/2023 hanya dari ringkasan pencarian, belum dibuka langsung]; hot holding > 60°C [P, ringkasan]; danger zone 5–60°C [sekunder, Kemenkes/BPOM]; batas konsumsi 4 jam sejak dimasak [P, Juknis hal. 47].
+- **Pendinginan (resting):** ruang ≤ 20°C, maksimal 1 jam, suhu inti dicatat [P, SOP 015/05/00/SOP.15/09/2026, press release BGN].
+- **Kurva pendinginan:** menurut hukum Newton dengan k ≈ 0,015/menit, suhu 80°C menjadi 67,9°C (15 mnt), 58,3°C (30 mnt), 50,5°C (45 mnt), 44,4°C (60 mnt) **[E]**. Hitungan ini konsisten secara aritmetika. Nilai k **belum bersumber** dan perlu uji lapangan.
+- **Pengemasan (packing):** tidak ada angka suhu di Juknis **[belum ada sumber]**.
+
+### 5.4 Kehilangan panas saat transit 30 menit (suhu luar ~30°C)
+
+| Jenis kendaraan | Asumsi k (per menit) | Dasar | Penurunan 55°C | Penurunan 65°C |
+|---|---|---|---|---|
+| Box PU foam (berinsulasi) | 0,008 | [E], tidak ada di Juknis | −5,3°C | −7,5°C |
+| Tas thermal roda-2 | 0,012 | [E] | −7,6°C | −10,6°C |
+| Box aluminium non-insulasi (sesuai spek Juknis hal. 177–178) | 0,025 | [E] | −13,2°C | −18,5°C |
+| Motor terbuka tanpa insulasi | 0,040 | [E] | −17,5°C | −24,5°C |
+
+- Box aluminium dalam Juknis tidak menyebut insulasi, jadi baris ketiga adalah yang paling sesuai dengan spesifikasi Juknis. Baris pertama hanya berlaku bila box dengan insulasi dipakai.
+- Nilai k untuk semua baris adalah estimasi fisika **[E]**, belum diukur.
+
+### 5.5 Implikasi untuk model
+
+- Spesifikasi box Juknis tanpa insulasi berarti risiko transit lebih tinggi daripada skenario "berinsulasi". Variabel jenis kendaraan dan suhu transit sebaiknya masuk ke model risiko, dengan label asumsi.
+- Perlu konfirmasi lapangan: tinggi dalam box, jenis insulasi (jika ada), dan waktu tempuh aktual.
+
+---
+
 ## Sumber Rujukan
 
 - Juknis BGN Penyelenggaraan MBG (PDF, 286 hal.): <https://cdn-web.bgn.go.id/juknis/01KFZQGR85YKY1HRMNDK4RRM1P.pdf>
