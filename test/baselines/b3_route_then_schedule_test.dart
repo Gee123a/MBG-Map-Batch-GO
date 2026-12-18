@@ -61,43 +61,47 @@ void main() {
     }
   });
 
-  test('routes match B2 (stage 1 is the same distance-only SA)', () async {
-    final base = await MbgDataLoader.loadDataset();
-    final schools = SyntheticSchoolGenerator.generate(
-      depotLat: base.depot.lat,
-      depotLng: base.depot.lng,
-      count: 15,
-      seed: 99,
-    );
-    final dataset = MbgDataset(
-      depot: base.depot,
-      schools: schools,
-      matrix: TravelMatrix.fromHaversine(depot: base.depot, schools: schools),
-    );
-    const config = ScenarioConfig(
-      vehicleCount: 3,
-      vehicleCapacity: 1800,
-      isTrafficJam: true,
-      menuType: MenuType.eggOrCoconutMilk,
-      temperatureLevel: TemperatureLevel.warm,
-    );
-    const saConfig = AnnealingConfig(iterations: 2000, seed: 7);
+  test('stage-1 penalty is exactly 5000 when every portion is over capacity', () async {
+    final dataset = await MbgDataLoader.loadDataset();
+    final allInOne = [
+      [0, 1, 2, 3, 4, 5],
+      <int>[],
+    ];
 
-    final b2 = B2SaDistanceBaseline.solve(
+    final noOverload = B3RouteThenScheduleBaseline.routingCost(
+      routes: allInOne,
       dataset: dataset,
-      config: config,
-      annealingConfig: saConfig,
+      vehicleCapacity: 1000000,
     );
-    final b3 = B3RouteThenScheduleBaseline.solve(
+    final allOver = B3RouteThenScheduleBaseline.routingCost(
+      routes: allInOne,
       dataset: dataset,
-      config: config,
-      annealingConfig: saConfig,
+      vehicleCapacity: 0,
     );
 
-    List<List<String>> ids(OptimizationResult r) =>
-        r.routes.map((route) => route.map((s) => s.id).toList()).toList();
-    expect(ids(b3), ids(b2));
-    expect(b3.methodName, isNot(b2.methodName));
+    // Dengan kapasitas 0 semua porsi dihitung overload, jadi rasionya 1.
+    expect(allOver - noOverload, closeTo(5000.0, 1e-6));
+  });
+
+  test('empty vehicles add no distance and no penalty', () async {
+    final dataset = await MbgDataLoader.loadDataset();
+    final withEmpty = B3RouteThenScheduleBaseline.routingCost(
+      routes: [
+        [0, 1, 2, 3, 4, 5],
+        <int>[],
+        <int>[],
+      ],
+      dataset: dataset,
+      vehicleCapacity: 1000000,
+    );
+    final withoutEmpty = B3RouteThenScheduleBaseline.routingCost(
+      routes: [
+        [0, 1, 2, 3, 4, 5],
+      ],
+      dataset: dataset,
+      vehicleCapacity: 1000000,
+    );
+    expect(withEmpty, closeTo(withoutEmpty, 1e-9));
   });
 
   test('is deterministic for the same seed', () async {
