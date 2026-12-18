@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'input_selection.dart';
+import 'scenario_run.dart';
 import 'screens/input_screen.dart';
 import 'screens/map_screen.dart';
 import 'screens/result_screen.dart';
@@ -16,12 +17,14 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  InputSelection? _selection;
+  /// Satu future dipakai bersama oleh layar Peta dan Hasil supaya skenario
+  /// hanya dijalankan sekali.
+  Future<ScenarioRun>? _run;
   int _index = 0;
 
   void _onSubmit(InputSelection selection) {
     setState(() {
-      _selection = selection;
+      _run = ScenarioRunner.run(selection);
       _index = 1;
     });
   }
@@ -33,8 +36,8 @@ class _AppShellState extends State<AppShell> {
         index: _index,
         children: [
           InputScreen(onSubmit: _onSubmit),
-          MapScreen(selection: _selection),
-          const ResultScreen(),
+          MapScreen(run: _run),
+          ResultScreen(run: _run),
         ],
       ),
       bottomNavigationBar: NavigationBar(
