@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'input_selection.dart';
 import 'screens/input_screen.dart';
 import 'screens/map_screen.dart';
 import 'screens/result_screen.dart';
@@ -15,18 +16,27 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  static const _screens = <Widget>[
-    InputScreen(),
-    MapScreen(),
-    ResultScreen(),
-  ];
-
+  InputSelection? _selection;
   int _index = 0;
+
+  void _onSubmit(InputSelection selection) {
+    setState(() {
+      _selection = selection;
+      _index = 1;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _index, children: _screens),
+      body: IndexedStack(
+        index: _index,
+        children: [
+          InputScreen(onSubmit: _onSubmit),
+          MapScreen(selection: _selection),
+          const ResultScreen(),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
