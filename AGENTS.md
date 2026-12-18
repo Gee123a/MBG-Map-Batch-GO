@@ -6,7 +6,7 @@
 
 | Member | Owns (folders / files) |
 |---|---|
-| Ivan (coordinator, to confirm) | `lib/data/` (school coordinates, travel-time matrix, JSON, k-means), shared config, `lib/main.dart` |
+| Ivan (coordinator) | `lib/data/` (school coordinates, travel-time matrix, JSON, k-means), shared config, `lib/main.dart` |
 | Wesley | `lib/app/` navigation (3 screens), `lib/scheduling/` (Simulated Annealing, cooking schedule) |
 | Nicholas (Niki) | `lib/map/` (flutter_map, markers, colored routes), `lib/risk/` (Bayesian Network, cost function) |
 
@@ -30,7 +30,15 @@ Things other parts depend on. Renaming or changing them breaks someone else, oft
 4. No secrets in code or commits. OpenRouteService API key goes in a local, untracked file.
 5. Commits: no AI attribution lines; no pushes to `main` unless asked.
 
-## 4. Commands
+## 4. Agent roles (by model)
+
+- **Executors** (write code and docs, fix QA findings): Claude Haiku 5.5, Gemini 4 Hydrogen.
+- **QA only** (review, find bugs, check against plan.md; never edit): Claude Sonnet 5.5, Gemini 4 Neon.
+- **QA fixes**: only Haiku or Hydrogen. QA posts the file and line; an executor fixes it.
+- Each agent names its model in its first chat message.
+- One owner per folder (section 1). Executors work on their own branch and push only when asked.
+
+## 5. Commands
 
 - Update first: `git fetch && git merge origin/main`
 - Install deps: `flutter pub get`
