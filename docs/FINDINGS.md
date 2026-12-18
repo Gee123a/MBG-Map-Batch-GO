@@ -116,6 +116,29 @@ Label: **[P] Primer Juknis** (teks/gambar PDF Juknis, dibaca 18 Des 2026), **[S]
 
 ---
 
+### 5.6 Kendaraan acuan: Gran Max (keputusan tim, 18 Des 2026)
+
+Keputusan: kendaraan acuan model adalah **Daihatsu Gran Max Box**, berdasarkan pengalaman tim yang lebih sering menggunakannya. Label: **[S] Sekunder** (dimensi dan spec pasar, belum diverifikasi dari Juknis).
+
+| Item | Label | Nilai |
+|---|---|---|
+| Dimensi box Gran Max | [S] | 237 × 155 × 129 cm (dari spec pasar, belum diverifikasi) |
+| Volume teoritis | [E] | ≈ 4,74 m³ ÷ 4.168 cm³ per tray ≈ **1.137 tray** (metode volume) |
+| Muat per lapis | [E] | Lantai 1,55 × 2,37 m ÷ 0,22 × 0,28 m ≈ **59 tray** tanpa celah; ≈ 43 tray dengan efisiensi rak 72% |
+| Jumlah lapis | [E] | Tinggi ruang ±1,1–1,2 m ÷ pitch 6,5 cm ≈ **17 lapis** |
+| Muat realistis | [E] | **≈ 730–820 tray** per box (metode lapis dengan efisiensi 72%; metode volume dengan efisiensi 72% memberi ~819) |
+| Insulasi | [S/E] | Spec Juknis hal. 177–178 (box aluminium tanpa baris insulasi) dianggap berlaku. Gran Max box standar diasumsikan **non-insulasi** sampai ada konfirmasi karoseri |
+| Penurunan suhu 30 mnt, non-insulasi (k ≈ 0,025) | [E] | 55°C → 41,8°C (−13,2°C); 65°C → 46,5°C (−18,5°C) |
+
+**Implikasi penting (dari Juknis hal. 76):**
+- Juknis membatasi SPPG maksimal **2 kendaraan roda-4**, **1 roda-3**, dan **2 roda-2**. Dengan Gran Max, 2 unit hanya memuat ±1.460–1.640 tray. Angka ini di bawah 2.500 penerima per SPPG dan di bawah 1.920 porsi total 6 sekolah Jemur Wonosari.
+- Untuk 1.920 porsi perlu sekitar **3 Gran Max**, atau 2 Gran Max ditambah 1 roda-3. Itu masih dalam batas Juknis hanya jika roda-3 dipakai sebagai tambahan. Kemungkinan lain: multi-rit (Juknis hal. 47 menyebut dua atau tiga tahap pengiriman).
+- **Default `vehicleCapacity = 1100` di kode belum sesuai Gran Max.** Angka 1.100 berasal dari kelas Suzuki/Isuzu, bukan Gran Max. Perubahan default adalah keputusan pemilik kode (lib/app dan lib/data), belum diubah di repo.
+
+**Catatan jujur:** Angka Gran Max dari Ivan (819 riil, 950–1.050 dengan atap tinggi) belum ada sumber primer. Hitungan di atas hanya estimasi geometri.
+
+---
+
 ## Sumber Rujukan
 
 - Juknis BGN Penyelenggaraan MBG (PDF, 286 hal.): <https://cdn-web.bgn.go.id/juknis/01KFZQGR85YKY1HRMNDK4RRM1P.pdf>
