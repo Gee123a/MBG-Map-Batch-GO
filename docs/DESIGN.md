@@ -49,11 +49,11 @@ Alasan: palet ini hanya **pengodean data** untuk membedakan rute di peta dan tab
 ## 4. Komponen
 
 - **Tombol utama:** latar `primary`, teks putih, tinggi 48dp, lebar penuh di layar Input. Saat berjalan: nonaktif dengan label "Sedang berjalan…". Alasan: tinggi 48dp melebihi target sentuh 44px.
-- **Form Input:** label di atas setiap field (bukan placeholder saja). Pesan galat di bawah field dengan teks `danger`. Field dikelompokkan dalam satu kartu bertajuk "Skenario", "Kendaraan", dan "Metode".
-- **Hierarki layar Hasil (urutan dari atas):**
-  1. **Ringkasan kartu** (satu kartu): data sekolah, total porsi, kapasitas total, dan peringatan `danger` jika kapasitas kurang. Alasan: pengguna perlu tahu konteks sebelum angka.
-  2. **Tabel banding** (satu kartu): baris metode utama disorot dengan latar `#ECFDF5`, kolom angka rata kanan, header `textMuted` 12sp tebal.
-  3. **Jadwal per kendaraan** (satu kartu per `K1..Kn`): judul kendaraan dengan jam mulai masak, selesai masak, dan berangkat; tabel sekolah di bawahnya dengan lebar kolom tetap yang sama untuk setiap kartu.
+- **Form Input:** label di atas setiap field (bukan placeholder saja). Pilihan 2–3 opsi (Suhu makanan, Jenis menu, Kondisi jalan macet) memakai `SegmentedButton` atau `ChoiceChip`; Data sekolah dan Metode tetap dropdown. Pesan galat di bawah field dengan teks `danger`. Field dikelompokkan dalam satu kartu bertajuk "Skenario", "Kendaraan", dan "Metode".
+- **Hierarki layar Hasil (urutan dari atas, fokus utama tim operasional dapur SPPG):**
+  1. **Ringkasan operasional** (satu kartu): status aman (`%` porsi aman, total porsi vs kapasitas total, kendaraan terpakai mis. `2/3`, jam mulai masak paling awal), data sekolah, dan peringatan `danger` jika kapasitas kurang (`capacity-warning`). Alasan: pengambil keputusan & perencana dapur langsung melihat kesiapan operasional dalam satu pandangan.
+  2. **Jadwal per kendaraan** (satu kartu per `K1..Kn`): judul kendaraan dengan jam mulai masak, selesai masak, dan berangkat; daftar sekolah di bawahnya dengan kolom tetap yang sama untuk setiap kartu dan pil status yang mudah dibaca.
+  3. **Perbandingan metode (Evaluasi B1–B3)** dalam bagian yang bisa dibuka/tutup (`ExpansionTile`, default tertutup agar layar utama tetap bersih untuk operasional, tetap menjaga kunci `vehicles-used-N` saat dibuka): baris metode utama disorot dengan latar `#ECFDF5` + ikon centang + teks tebal, kolom Metode tetap diam saat angka digulir, kolom angka rata kanan, header `textMuted` 12sp tebal, dan catatan jarak matriks perkiraan.
 - **Status jadwal:** pil dengan titik dan teks. Jika lebih dari satu status, tampilkan semuanya, misalnya "Tidak aman, terlambat".
 - **Peta:** kartu peta dengan legenda kecil di pojok kiri bawah: depot, sekolah bernomor, dan daftar `K1..Kn` dengan warna serta garis contoh. Atribusi OSM tetap terlihat.
 - **Navigasi bawah:** tiga item (Input, Peta, Hasil), ikon dengan label; item aktif memakai `primary`.
