@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:mbg_map_batch_go/data/school.dart';
 
 import 'map_config.dart';
+import 'map_legend.dart';
 import 'map_route.dart';
 
 /// Reusable OpenStreetMap widget for the MBG Peta screen.
@@ -22,6 +23,8 @@ class MbgMapView extends StatelessWidget {
     this.mapController,
     this.tileProvider,
     this.onSchoolTap,
+    this.showLegend = true,
+    this.isSynthetic = false,
     this.extraLayers = const [],
   });
 
@@ -48,8 +51,19 @@ class MbgMapView extends StatelessWidget {
   /// Optional callback invoked when a school marker is tapped.
   final ValueChanged<School>? onSchoolTap;
 
+  /// Whether to show the bottom-left legend card (DESIGN.md §4).
+  final bool showLegend;
+
+  /// Whether the displayed scenario uses synthetic school data (DESIGN.md §5).
+  final bool isSynthetic;
+
   /// Optional extra map layers rendered above the route/marker layers.
   final List<Widget> extraLayers;
+
+  bool get _hasSyntheticData =>
+      isSynthetic ||
+      schools.any((s) => s.isSynthetic) ||
+      routes.any((r) => r.stops.any((s) => s.isSynthetic));
 
   LatLng get _effectiveCenter {
     if (initialCenter != null) return initialCenter!;
@@ -188,6 +202,19 @@ class MbgMapView extends StatelessWidget {
         SimpleAttributionLayer(
           builder: (context) => const Text(MapConfig.osmAttributionText),
         ),
+        if (showLegend)
+          SafeArea(
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: MapLegendCard(
+                  routes: routes,
+                  isSynthetic: _hasSyntheticData,
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -215,13 +242,6 @@ class _DepotBadge extends StatelessWidget {
         color: MapConfig.depotMarkerColor,
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 2.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black26,
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
       ),
       child: const Icon(
         Icons.restaurant,
@@ -248,13 +268,6 @@ class _SequenceBadge extends StatelessWidget {
         color: color,
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 2),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black26,
-            blurRadius: 3,
-            offset: Offset(0, 1),
-          ),
-        ],
       ),
       alignment: Alignment.center,
       child: Text(

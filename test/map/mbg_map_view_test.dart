@@ -100,8 +100,20 @@ void main() {
     expect(find.byKey(const ValueKey('marker_depot')), findsOneWidget);
     expect(find.byKey(const ValueKey('marker_school_sman10_sby')), findsOneWidget);
     expect(find.byKey(const ValueKey('marker_school_smpn13_sby')), findsOneWidget);
-    expect(find.byIcon(Icons.restaurant), findsOneWidget);
-    expect(find.byIcon(Icons.school), findsNWidgets(2));
+    expect(
+      find.descendant(
+        of: find.byType(MarkerLayer),
+        matching: find.byIcon(Icons.restaurant),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(MarkerLayer),
+        matching: find.byIcon(Icons.school),
+      ),
+      findsNWidgets(2),
+    );
   });
 
   testWidgets(
@@ -146,8 +158,20 @@ void main() {
     expect(find.byKey(const ValueKey('marker_school_sman10_sby')), findsOneWidget);
     expect(find.byKey(const ValueKey('marker_school_smpn13_sby')), findsOneWidget);
     expect(find.byKey(const ValueKey('marker_school_sd_taquma')), findsOneWidget);
-    expect(find.text('1'), findsNWidgets(2));
-    expect(find.text('2'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(MarkerLayer),
+        matching: find.text('1'),
+      ),
+      findsNWidgets(2),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(MarkerLayer),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('invokes onSchoolTap when a school marker is tapped',
@@ -238,6 +262,84 @@ void main() {
     expect(find.byKey(const ValueKey('marker_depot')), findsOneWidget);
     expect(find.byKey(const ValueKey('marker_school_depot')), findsNothing);
     expect(find.byKey(const ValueKey('marker_school_sman10_sby')), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(MarkerLayer),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('renders bottom-left legend card with K1..Kn, disclaimer, and OSM attribution',
+      (WidgetTester tester) async {
+    const routes = [
+      MapVehicleRoute(vehicleLabel: 'K1', stops: [schoolA]),
+      MapVehicleRoute(vehicleLabel: 'K2', stops: [schoolB]),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MbgMapView(
+            depot: depot,
+            schools: const [schoolA, schoolB],
+            routes: routes,
+            tileProvider: _FakeTileProvider(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const ValueKey('map_legend_card')), findsOneWidget);
+    expect(find.text('Depot SPPG'), findsOneWidget);
+    expect(find.text('Sekolah (urut)'), findsOneWidget);
+    expect(find.text('K1'), findsOneWidget);
+    expect(find.text('K2'), findsOneWidget);
+    expect(find.text(MapConfig.straightLineDisclaimer), findsOneWidget);
+    expect(find.text(MapConfig.syntheticDataLabel), findsNothing);
+    expect(find.text(MapConfig.osmAttributionText), findsOneWidget);
+  });
+
+  testWidgets('shows Data sintetis in legend when synthetic schools are present',
+      (WidgetTester tester) async {
+    const syntheticSchool = School(
+      id: 'syn_1',
+      name: 'Sekolah Sintetis 1',
+      lat: -7.32,
+      lng: 112.74,
+      portionCount: 200,
+      serveTimeMin: 720,
+      isSynthetic: true,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MbgMapView(
+            depot: depot,
+            schools: const [syntheticSchool],
+            routes: const [
+              MapVehicleRoute(vehicleLabel: 'K1', stops: [syntheticSchool]),
+            ],
+            tileProvider: _FakeTileProvider(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text(MapConfig.syntheticDataLabel), findsOneWidget);
+  });
+
+  test('routePalette matches DESIGN.md section 2 fixed vehicle palette', () {
+    expect(MapConfig.routePalette, const [
+      Color(0xFF2563EB),
+      Color(0xFFEA580C),
+      Color(0xFF7C3AED),
+      Color(0xFF0D9488),
+      Color(0xFFDB2777),
+    ]);
   });
 }
