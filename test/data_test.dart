@@ -1,11 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mbg_map_batch_go/data/school.dart';
-import 'package:mbg_map_batch_go/data/synthetic_school_generator.dart';
-import 'package:mbg_map_batch_go/data/travel_matrix.dart';
+import 'package:mbg_map_batch_go/data/data.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   const depotLat = -7.3204;
   const depotLng = 112.7407;
 
@@ -98,6 +97,41 @@ void main() {
       final restored = TravelMatrix.fromJson(raw);
       expect(restored.durationMin('depot', 's2'), 8.0);
       expect(restored.distanceKm('s1', 's3'), 2.9);
+    });
+  });
+
+  group('MbgDataLoader (real assets)', () {
+    test('loads schools.json and travel_matrix.json with all-pairs lookup', () async {
+      final dataset = await MbgDataLoader.loadDataset();
+
+      expect(dataset.depot.id, kDepotId);
+      expect(dataset.depot.isSynthetic, isFalse);
+      expect(dataset.schools.length, 6);
+      for (final school in dataset.schools) {
+        expect(school.isSynthetic, isFalse);
+        expect(school.portionCount, greaterThan(0));
+      }
+
+      final allIds = [dataset.depot.id, ...dataset.schools.map((s) => s.id)];
+      expect(dataset.matrix.size, allIds.length);
+
+      for (final from in allIds) {
+        for (final to in allIds) {
+          expect(dataset.matrix.hasPair(from, to), isTrue);
+          final dur = dataset.matrix.durationMin(from, to);
+          final jamDur = dataset.matrix.durationMin(from, to, isTrafficJam: true);
+          final dist = dataset.matrix.distanceKm(from, to);
+
+          if (from == to) {
+            expect(dur, 0.0);
+            expect(dist, 0.0);
+          } else {
+            expect(dur, greaterThan(0.0));
+            expect(jamDur, closeTo(dur * kTrafficJamFactor, 1e-9));
+            expect(dist, greaterThan(0.0));
+          }
+        }
+      }
     });
   });
 }
