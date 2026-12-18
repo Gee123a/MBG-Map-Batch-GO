@@ -1,0 +1,103 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mbg_map_batch_go/data/school.dart';
+import 'package:mbg_map_batch_go/data/synthetic_school_generator.dart';
+import 'package:mbg_map_batch_go/data/travel_matrix.dart';
+
+void main() {
+  const depotLat = -7.3204;
+  const depotLng = 112.7407;
+
+  group('SyntheticSchoolGenerator', () {
+    for (final count in [10, 15, 20]) {
+      test('generates $count schools within 6 km with isSynthetic=true', () {
+        final schools = SyntheticSchoolGenerator.generate(
+          count: count,
+          depotLat: depotLat,
+          depotLng: depotLng,
+          radiusKm: 6.0,
+          seed: 123,
+        );
+
+        expect(schools.length, count);
+        for (final s in schools) {
+          expect(s.isSynthetic, isTrue);
+          final dist = SyntheticSchoolGenerator.haversineKm(
+            depotLat,
+            depotLng,
+            s.lat,
+            s.lng,
+          );
+          expect(dist, lessThanOrEqualTo(6.0001));
+          expect(s.portionCount, greaterThan(0));
+        }
+      });
+    }
+
+    test('School JSON round-trip preserves snake_case and fields', () {
+      const school = School(
+        id: 'sch_1',
+        name: 'SDN Contoh',
+        lat: -7.321,
+        lng: 112.741,
+        portionCount: 250,
+        serveTimeMin: 720,
+        isSynthetic: false,
+      );
+      final encoded = jsonDecode(jsonEncode(school.toJson())) as Map<String, dynamic>;
+      expect(encoded.containsKey('portion_count'), isTrue);
+      expect(encoded.containsKey('serve_time_min'), isTrue);
+      expect(encoded.containsKey('is_synthetic'), isTrue);
+
+      final decoded = School.fromJson(encoded);
+      expect(decoded.id, school.id);
+      expect(decoded.portionCount, school.portionCount);
+      expect(decoded.serveTimeMin, school.serveTimeMin);
+      expect(decoded.isSynthetic, isFalse);
+    });
+  });
+
+  group('TravelMatrix', () {
+    test('lookup returns duration and distance for every pair', () {
+      final ids = ['depot', 's1', 's2', 's3'];
+      final durations = [
+        [0.0, 5.0, 8.0, 12.0],
+        [5.0, 0.0, 4.0, 9.0],
+        [8.0, 4.0, 0.0, 6.0],
+        [12.0, 9.0, 6.0, 0.0],
+      ];
+      final distances = [
+        [0.0, 1.5, 2.4, 3.8],
+        [1.5, 0.0, 1.2, 2.9],
+        [2.4, 1.2, 0.0, 1.9],
+        [3.8, 2.9, 1.9, 0.0],
+      ];
+
+      final matrix = TravelMatrix(
+        locationIds: ids,
+        durationsMin: durations,
+        distancesKm: distances,
+      );
+
+      for (final from in ids) {
+        for (final to in ids) {
+          expect(matrix.hasPair(from, to), isTrue);
+          final normal = matrix.durationMin(from, to);
+          final jam = matrix.durationMin(from, to, isTrafficJam: true);
+          final dist = matrix.distanceKm(from, to);
+
+          expect(normal, isNonNegative);
+          expect(jam, closeTo(normal * kTrafficJamFactor, 1e-9));
+          expect(dist, isNonNegative);
+        }
+      }
+
+      // JSON round-trip check
+      final raw = jsonDecode(jsonEncode(matrix.toJson())) as Map<String, dynamic>;
+      final restored = TravelMatrix.fromJson(raw);
+      expect(restored.durationMin('depot', 's2'), 8.0);
+      expect(restored.distanceKm('s1', 's3'), 2.9);
+    });
+  });
+}
