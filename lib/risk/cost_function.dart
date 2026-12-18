@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:mbg_map_batch_go/data/scenario_config.dart';
 import 'package:mbg_map_batch_go/data/school.dart';
 
@@ -40,6 +42,9 @@ class VehicleRouteCostInput {
 class CostBreakdown {
   const CostBreakdown({
     required this.totalCost,
+    required this.unsafePortions,
+    required this.highRiskPortions,
+    required this.overloadPortions,
     required this.unsafeStopCount,
     required this.highRiskStopCount,
     required this.overloadVehicleCount,
@@ -52,6 +57,9 @@ class CostBreakdown {
   });
 
   final double totalCost;
+  final int unsafePortions;
+  final int highRiskPortions;
+  final int overloadPortions;
   final int unsafeStopCount;
   final int highRiskStopCount;
   final int overloadVehicleCount;
@@ -68,13 +76,16 @@ class CostBreakdown {
 
 /// Exact objective cost function shared by SA and baseline comparisons.
 ///
-/// Formula:
-/// `100000 * unsafeStops + 20000 * highRiskStops + 5000 * overloadVehicles + totalDistanceKm`
+/// Formula (portion-ratio based per proposal):
+/// `100000 * (unsafePortions / totalPortions)`
+/// `+ 20000 * (highRiskPortions / totalPortions)`
+/// `+ 5000 * (overloadPortions / totalPortions)`
+/// `+ totalDistanceKm`
 ///
 /// Team assumptions documented here:
 /// - A stop is **unsafe** if `foodAgeMinutes > 240` OR `arrivalTimeMin > serveTimeMin - 10`.
 /// - A stop is **high risk** if `PortionRiskBn.evaluate(...).isHighRisk` (`P(HighRisk) >= 0.5`).
-/// - A vehicle is **overloaded** if `route.totalPortions > vehicleCapacity`.
+/// - Vehicle **overload portions** are `max(0, route.totalPortions - vehicleCapacity)`.
 class MbgCostFunction {
   const MbgCostFunction._();
 
@@ -102,21 +113,27 @@ class MbgCostFunction {
     required MenuType menuType,
     required TemperatureLevel temperatureLevel,
   }) {
-    var unsafeCount = 0;
-    var highRiskCount = 0;
-    var overloadCount = 0;
+    var unsafePortions = 0;
+    var highRiskPortions = 0;
+    var overloadPortions = 0;
+    var unsafeStopCount = 0;
+    var highRiskStopCount = 0;
+    var overloadVehicleCount = 0;
     var totalDistanceKm = 0.0;
     var safePortions = 0;
     var totalPortions = 0;
 
     for (final route in routes) {
       totalDistanceKm += route.distanceKm;
-      if (route.totalPortions > vehicleCapacity) {
-        overloadCount++;
+      final excess = math.max(0, route.totalPortions - vehicleCapacity);
+      if (excess > 0) {
+        overloadVehicleCount++;
+        overloadPortions += excess;
       }
 
       for (final stop in route.stops) {
-        totalPortions += stop.school.portionCount;
+        final portions = stop.school.portionCount;
+        totalPortions += portions;
 
         final assessment = PortionRiskBn.evaluate(
           foodAgeMinutes: stop.foodAgeMinutes,
@@ -131,25 +148,40 @@ class MbgCostFunction {
         final unsafe = assessment.isUnsafe || late;
         final highRisk = assessment.isHighRisk;
 
-        if (unsafe) unsafeCount++;
-        if (highRisk) highRiskCount++;
+        if (unsafe) {
+          unsafeStopCount++;
+          unsafePortions += portions;
+        }
+        if (highRisk) {
+          highRiskStopCount++;
+          highRiskPortions += portions;
+        }
         if (!unsafe && !highRisk) {
-          safePortions += stop.school.portionCount;
+          safePortions += portions;
         }
       }
     }
 
-    final unsafePenalty = unsafeWeight * unsafeCount;
-    final highRiskPenalty = highRiskWeight * highRiskCount;
-    final overloadPenalty = overloadWeight * overloadCount;
+    final unsafePenalty = totalPortions == 0
+        ? 0.0
+        : unsafeWeight * (unsafePortions / totalPortions);
+    final highRiskPenalty = totalPortions == 0
+        ? 0.0
+        : highRiskWeight * (highRiskPortions / totalPortions);
+    final overloadPenalty = totalPortions == 0
+        ? 0.0
+        : overloadWeight * (overloadPortions / totalPortions);
     final totalCost =
         unsafePenalty + highRiskPenalty + overloadPenalty + totalDistanceKm;
 
     return CostBreakdown(
       totalCost: totalCost,
-      unsafeStopCount: unsafeCount,
-      highRiskStopCount: highRiskCount,
-      overloadVehicleCount: overloadCount,
+      unsafePortions: unsafePortions,
+      highRiskPortions: highRiskPortions,
+      overloadPortions: overloadPortions,
+      unsafeStopCount: unsafeStopCount,
+      highRiskStopCount: highRiskStopCount,
+      overloadVehicleCount: overloadVehicleCount,
       totalDistanceKm: totalDistanceKm,
       unsafePenalty: unsafePenalty,
       highRiskPenalty: highRiskPenalty,

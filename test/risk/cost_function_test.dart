@@ -49,52 +49,92 @@ void main() {
       temperatureLevel: TemperatureLevel.hot,
     );
 
-    expect(result.unsafeStopCount, 0);
-    expect(result.highRiskStopCount, 0);
-    expect(result.overloadVehicleCount, 0);
+    expect(result.unsafePortions, 0);
+    expect(result.highRiskPortions, 0);
+    expect(result.overloadPortions, 0);
     expect(result.totalDistanceKm, 12.5);
     expect(result.totalCost, 12.5);
     expect(result.safePortions, 550);
     expect(result.safePortionPercent, 100.0);
   });
 
-  test('applies 100000 unsafe penalty for foodAge > 240 or arrival < 10 min before serveTime', () {
+  test('computes unsafe penalty as 100000 * (unsafePortions / totalPortions)', () {
+    // 2 unsafe stops of 100 portions each = 200 unsafe out of 1000 total => 100000 * 0.2 = 20000
+    const unsafeStop1 = School(
+      id: 'u1',
+      name: 'Unsafe 1',
+      lat: -7.32,
+      lng: 112.74,
+      portionCount: 100,
+      serveTimeMin: 720,
+      isSynthetic: false,
+    );
+    const unsafeStop2 = School(
+      id: 'u2',
+      name: 'Unsafe 2',
+      lat: -7.325,
+      lng: 112.735,
+      portionCount: 100,
+      serveTimeMin: 660,
+      isSynthetic: false,
+    );
+    const safeStop = School(
+      id: 's1',
+      name: 'Safe 1',
+      lat: -7.33,
+      lng: 112.73,
+      portionCount: 800,
+      serveTimeMin: 720,
+      isSynthetic: false,
+    );
+
     final result = MbgCostFunction.evaluate(
       routes: const [
         VehicleRouteCostInput(
           distanceKm: 8.0,
           stops: [
-            // Late arrival (711 > 720 - 10), even though foodAge is 60
+            // Late arrival (711 > 720 - 10)
             StopEvaluationInput(
-              school: schoolA,
+              school: unsafeStop1,
               arrivalTimeMin: 711,
               foodAgeMinutes: 60,
             ),
             // Food age > 240 (hot normal -> highRiskProbability < 0.5, so only unsafe)
             StopEvaluationInput(
-              school: schoolB,
+              school: unsafeStop2,
               arrivalTimeMin: 640,
               foodAgeMinutes: 245,
+            ),
+            StopEvaluationInput(
+              school: safeStop,
+              arrivalTimeMin: 700,
+              foodAgeMinutes: 60,
             ),
           ],
         ),
       ],
-      vehicleCapacity: 600,
+      vehicleCapacity: 1000,
       menuType: MenuType.normal,
       temperatureLevel: TemperatureLevel.hot,
     );
 
+    expect(result.totalPortions, 1000);
     expect(result.unsafeStopCount, 2);
-    expect(result.highRiskStopCount, 0);
-    expect(result.overloadVehicleCount, 0);
-    expect(result.unsafePenalty, 200000.0);
-    expect(result.totalCost, 200008.0);
-    expect(result.safePortions, 0);
+    expect(result.unsafePortions, 200);
+    expect(result.highRiskPortions, 0);
+    expect(result.overloadPortions, 0);
+    expect(result.unsafePenalty, closeTo(20000.0, 1e-9));
+    expect(result.totalCost, closeTo(20008.0, 1e-9));
+    expect(result.safePortions, 800);
+    expect(result.safePortionPercent, closeTo(80.0, 1e-9));
   });
 
-  test('applies 20000 high risk penalty and 5000 overload penalty accurately', () {
-    // 150 min + ambient + eggOrCoconutMilk => highRiskProbability > 0.5, not unsafe
-    // Total portions = 300 + 250 = 550 > vehicleCapacity 500 => 1 overloaded vehicle
+  test('computes highRisk and overload penalties as ratios over totalPortions', () {
+    // schoolA (300 portions): 150 min + ambient + eggOrCoconutMilk => highRisk, not unsafe
+    // schoolB (250 portions): safe
+    // totalPortions = 550, vehicleCapacity = 500 => overloadPortions = 50
+    // highRiskPenalty = 20000 * (300 / 550)
+    // overloadPenalty = 5000 * (50 / 550)
     final result = MbgCostFunction.evaluate(
       routes: const [
         VehicleRouteCostInput(
@@ -118,13 +158,33 @@ void main() {
       temperatureLevel: TemperatureLevel.ambient,
     );
 
-    expect(result.unsafeStopCount, 0);
-    expect(result.highRiskStopCount, 1);
+    const expectedHighRiskPenalty = 20000.0 * (300.0 / 550.0);
+    const expectedOverloadPenalty = 5000.0 * (50.0 / 550.0);
+
+    expect(result.unsafePortions, 0);
+    expect(result.highRiskPortions, 300);
+    expect(result.overloadPortions, 50);
     expect(result.overloadVehicleCount, 1);
-    expect(result.highRiskPenalty, 20000.0);
-    expect(result.overloadPenalty, 5000.0);
-    expect(result.totalCost, closeTo(25010.25, 1e-9));
+    expect(result.highRiskPenalty, closeTo(expectedHighRiskPenalty, 1e-9));
+    expect(result.overloadPenalty, closeTo(expectedOverloadPenalty, 1e-9));
+    expect(
+      result.totalCost,
+      closeTo(expectedHighRiskPenalty + expectedOverloadPenalty + 10.25, 1e-9),
+    );
     expect(result.safePortions, 250);
     expect(result.totalPortions, 550);
+  });
+
+  test('handles empty routes with zero totalPortions safely', () {
+    final result = MbgCostFunction.evaluate(
+      routes: const [],
+      vehicleCapacity: 500,
+      menuType: MenuType.normal,
+      temperatureLevel: TemperatureLevel.hot,
+    );
+
+    expect(result.totalCost, 0.0);
+    expect(result.totalPortions, 0);
+    expect(result.safePortionPercent, 100.0);
   });
 }
