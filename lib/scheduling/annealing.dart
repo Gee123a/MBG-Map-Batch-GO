@@ -58,6 +58,7 @@ class SimulatedAnnealing {
     required List<List<int>> initialRoutes,
     required RoutesCost cost,
   }) {
+    _validate();
     final rng = math.Random(config.seed);
     var current = _copy(initialRoutes);
     var currentCost = cost(current);
@@ -68,6 +69,7 @@ class SimulatedAnnealing {
     for (var i = 0; i < config.iterations; i++) {
       final candidate = _neighbour(current, rng);
       if (candidate == null) break;
+      if (identical(candidate, current)) continue;
 
       final candidateCost = cost(candidate);
       final delta = candidateCost - currentCost;
@@ -91,8 +93,22 @@ class SimulatedAnnealing {
     );
   }
 
-  /// Salinan baru dengan satu pemberhentian dipindah. Null jika tidak ada
-  /// pemberhentian sama sekali.
+  void _validate() {
+    final c = config;
+    if (c.iterations < 1) {
+      throw ArgumentError.value(c.iterations, 'iterations', 'harus >= 1');
+    }
+    if (c.startTemperature <= 0 || c.endTemperature <= 0) {
+      throw ArgumentError('suhu harus lebih besar dari 0');
+    }
+    if (c.endTemperature > c.startTemperature) {
+      throw ArgumentError('suhu akhir tidak boleh lebih besar dari suhu awal');
+    }
+  }
+
+  /// Salinan baru dengan satu pemberhentian dipindah. Mengembalikan [routes]
+  /// yang sama (identitas sama) jika gerakan tidak mengubah apa pun, dan null
+  /// jika tidak ada pemberhentian sama sekali.
   List<List<int>>? _neighbour(List<List<int>> routes, math.Random rng) {
     final nonEmpty = [
       for (var r = 0; r < routes.length; r++)
@@ -100,13 +116,18 @@ class SimulatedAnnealing {
     ];
     if (nonEmpty.isEmpty) return null;
 
-    final next = _copy(routes);
     final fromRoute = nonEmpty[rng.nextInt(nonEmpty.length)];
-    final fromPos = rng.nextInt(next[fromRoute].length);
-    final stop = next[fromRoute].removeAt(fromPos);
+    final fromPos = rng.nextInt(routes[fromRoute].length);
+    final toRoute = rng.nextInt(routes.length);
+    // Posisi tujuan dihitung setelah pemberhentian dilepas dari rute asal.
+    final sameRouteLen =
+        fromRoute == toRoute ? routes[toRoute].length - 1 : routes[toRoute].length;
+    final toPos = rng.nextInt(sameRouteLen + 1);
 
-    final toRoute = rng.nextInt(next.length);
-    final toPos = rng.nextInt(next[toRoute].length + 1);
+    if (fromRoute == toRoute && fromPos == toPos) return routes;
+
+    final next = _copy(routes);
+    final stop = next[fromRoute].removeAt(fromPos);
     next[toRoute].insert(toPos, stop);
     return next;
   }

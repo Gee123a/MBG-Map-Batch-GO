@@ -50,7 +50,10 @@ class ScheduledStop {
   final double arrivalMin;
   final double serveTimeMin;
 
-  /// Menit dari selesai masak sampai sajian.
+  /// Menit dari selesai masak ([RouteSchedule.cookFinishMin]) sampai jam
+  /// sajian ([serveTimeMin]). Sudah mencakup waktu muat, perjalanan, dan
+  /// waktu tunggu jika tiba lebih awal. Titik ukurnya adalah jam sajian,
+  /// bukan jam tiba.
   final double foodAgeMin;
   final bool isLate;
   final bool isUnsafe;

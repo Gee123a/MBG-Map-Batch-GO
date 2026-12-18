@@ -77,6 +77,52 @@ void main() {
     expect(a.acceptedMoves, b.acceptedMoves);
   });
 
+  test('single stop: every move is a no-op, so none is counted as accepted', () {
+    final result = SimulatedAnnealing(const AnnealingConfig(iterations: 100)).run(
+      initialRoutes: [
+        [0],
+      ],
+      cost: sortednessCost,
+    );
+    expect(result.acceptedMoves, 0);
+    expect(result.routes, [
+      [0],
+    ]);
+  });
+
+  test('no stops at all returns the initial routes unchanged', () {
+    final result = SimulatedAnnealing(const AnnealingConfig(iterations: 100)).run(
+      initialRoutes: [[], []],
+      cost: sortednessCost,
+    );
+    expect(result.routes, [[], []]);
+    expect(result.acceptedMoves, 0);
+  });
+
+  test('invalid config is rejected', () {
+    final sa = SimulatedAnnealing(const AnnealingConfig(iterations: 0));
+    expect(
+      () => sa.run(initialRoutes: [[0, 1]], cost: sortednessCost),
+      throwsArgumentError,
+    );
+
+    final inverted = SimulatedAnnealing(
+      const AnnealingConfig(startTemperature: 0.05, endTemperature: 50.0),
+    );
+    expect(
+      () => inverted.run(initialRoutes: [[0, 1]], cost: sortednessCost),
+      throwsArgumentError,
+    );
+
+    final zero = SimulatedAnnealing(
+      const AnnealingConfig(startTemperature: 0.0, endTemperature: 0.0),
+    );
+    expect(
+      () => zero.run(initialRoutes: [[0, 1]], cost: sortednessCost),
+      throwsArgumentError,
+    );
+  });
+
   test('never returns a route worse than the initial one', () {
     final initial = [
       [2, 0, 1],
