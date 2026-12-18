@@ -1,0 +1,65 @@
+[
+  {
+    "id": "depot",
+    "name": "SPPG Jemur Wonosari (Dapur MBG)",
+    "lat": -7.3335,
+    "lng": 112.7355,
+    "portion_count": 0,
+    "serve_time_min": 0,
+    "is_synthetic": false
+  },
+  {
+    "id": "sman10_sby",
+    "name": "SMAN 10 Surabaya",
+    "lat": -7.3204,
+    "lng": 112.7407,
+    "portion_count": 450,
+    "serve_time_min": 720,
+    "is_synthetic": false
+  },
+  {
+    "id": "smpn13_sby",
+    "name": "SMPN 13 Surabaya",
+    "lat": -7.3202,
+    "lng": 112.7417,
+    "portion_count": 400,
+    "serve_time_min": 720,
+    "is_synthetic": false
+  },
+  {
+    "id": "sdn_jemur_wonosari_1",
+    "name": "SDN Jemur Wonosari I / 417",
+    "lat": -7.3242,
+    "lng": 112.7378,
+    "portion_count": 320,
+    "serve_time_min": 660,
+    "is_synthetic": false
+  },
+  {
+    "id": "sd_taquma",
+    "name": "SD Taquma Surabaya",
+    "lat": -7.3276,
+    "lng": 112.7347,
+    "portion_count": 250,
+    "serve_time_min": 660,
+    "is_synthetic": false
+  },
+  {
+    "id": "yasporbi_sby",
+    "name": "KB-TK / PAUD Yasporbi",
+    "lat": -7.331231,
+    "lng": 112.732416,
+    "portion_count": 120,
+    "serve_time_min": 600,
+    "is_synthetic": false
+  },
+  {
+    "id": "smk_pgri1_sby",
+    "name": "SMK PGRI 1 Surabaya",
+    "lat": -7.3214,
+    "lng": 112.7387,
+    "portion_count": 380,
+    "serve_time_min": 720,
+    "is_synthetic": false
+  }
+]
