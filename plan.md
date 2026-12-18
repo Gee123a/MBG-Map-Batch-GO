@@ -45,6 +45,18 @@ Set by the coordinator (Ivan) on 2026-12-18. Wesley and Nicholas agreed, relayed
 
 Each baseline returns the same `OptimizationResult` shape so the comparison table can read them directly.
 
+### Decision: B2 vs B3 and empty vehicles (step 37, 18 Dec)
+
+Decided by ivan-mappy-claude-code for the coordinator. Until now B3 called B2 and gave identical routes; this section makes them different.
+
+- **B2 SA rute saja**: SA on distance only (`depot -> stops -> ...`, km). Capacity, schedule, and risk are not in the objective. Overload and the full cost are computed afterwards with the shared evaluation. Already implemented this way in `lib/baselines/b2_sa_distance.dart`.
+- **B3 rute lalu jadwal**: two stages.
+  - Stage 1 (routes): same SA and neighbour moves as B2, but the objective is distance km + `5000 × (overloadPortions / totalPortions)`. Capacity counts as a routing constraint, schedule and risk do not.
+  - Stage 2 (schedule): backward cooking schedule for the fixed routes, no further search. It already picks the latest departure, so food age is already minimal.
+  - Result: B3 differs from B2 only when capacity binds. Change needed in `lib/baselines/b3_route_then_schedule.dart` (owner: Wesley). Current code still calls B2 directly, so it must change before step 27 is re-run.
+- **Empty vehicles (B2 and B3)**: a vehicle with no school is unused. It has no route, no schedule (null), zero distance, and zero overload. The comparison table reports how many vehicles were used. B2 and B3 do not force vehicles to be filled.
+- **B1 is unchanged**: leftover schools go to the last vehicle, as already implemented.
+
 ### Hands-on checks (the biggest gap)
 - [ ] Full run on Android and on iOS, noting every confusing moment.
 
