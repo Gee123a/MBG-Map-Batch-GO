@@ -92,6 +92,23 @@ void main() {
     expect(find.text('Kendaraan'), findsOneWidget);
   });
 
+  testWidgets('result screen has no overflow at 360dp width', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: ResultScreen(run: Future.value(_run(vehicleCapacity: 1)))),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Tidak ada exception overflow: test gagal otomatis jika ada.
+    expect(find.byKey(const ValueKey('screen-result')), findsOneWidget);
+  });
+
   testWidgets('result screen warns when total capacity is below total portions',
       (tester) async {
     await tester.pumpWidget(
@@ -132,6 +149,11 @@ void main() {
       const MaterialApp(
         home: Scaffold(body: InputScreen(busy: true)),
       ),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Sedang berjalan…'),
+      200,
+      scrollable: find.byType(Scrollable).first,
     );
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNull);
