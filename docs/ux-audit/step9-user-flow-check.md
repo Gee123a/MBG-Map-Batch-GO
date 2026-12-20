@@ -11,16 +11,16 @@ Dasar pemeriksaan: kode aktual (`lib/app/app_shell.dart`, `lib/app/input_selecti
   - Satu `Future<ScenarioRun>` dibagikan ke `MapScreen` dan `ResultScreen` (`app_shell.dart:23-36`) sehingga skenario hanya berjalan sekali per klik.
   - Keadaan kosong pada Peta dan Hasil menampilkan pesan yang jelas (`map_screen.dart:67-72`, `result_screen.dart:20-25`).
 - **Celah alur:**
-  - Saat **Jalankan** ditekan, `_onSubmit` langsung memindahkan tab aktif ke indeks `1` (`Peta`) (`app_shell.dart:29`). Akibatnya, perubahan teks tombol Input menjadi `'Sedang berjalan…'` (`input_screen.dart:157`) nyaris tidak sempat terlihat pengguna, dan pengguna langsung melihat `CircularProgressIndicator()` tanpa teks penjelas di `MapScreen` (`map_screen.dart:91-94`), berbeda dari `ResultScreen` yang menampilkan `'Menghitung rute dan jadwal…'` (`result_screen.dart:49-53`).
+  - Saat **Jalankan** ditekan, `_onSubmit` langsung memindahkan tab aktif ke indeks `1` (`Peta`) (`app_shell.dart:31`). Akibatnya, perubahan teks tombol Input menjadi `'Sedang berjalan…'` (`input_screen.dart:157`) nyaris tidak sempat terlihat pengguna, dan pengguna langsung melihat `CircularProgressIndicator()` tanpa teks penjelas di `MapScreen` (`map_screen.dart:91-94`), berbeda dari `ResultScreen` yang menampilkan `'Menghitung rute dan jadwal…'` (`result_screen.dart:49-53`).
 
 ---
 
 ## 2. Layar Input (`InputScreen` & `InputValidation`)
 
 - **Sesuai PRD §2 & DESIGN §4:**
-  - Tiga kartu terstruktur: **Skenario**, **Kendaraan**, dan **Metode** (`input_screen.dart:66-148`).
-  - Label selalu berada di atas field (`input_screen.dart:69, 120, 126, 139`, `_ChoiceRow` di `178-181`).
-  - Pilihan 2–3 opsi (`Suhu makanan`, `Jenis menu`, `Kondisi jalan`) memakai `ChoiceChip` dengan centang + tepi `primary`, sedangkan `Data sekolah` dan `Metode` memakai `DropdownButtonFormField` (`input_screen.dart:67-113`).
+  - Tiga kartu terstruktur: **Skenario**, **Kendaraan**, dan **Metode** (`input_screen.dart:68-148`).
+  - Label selalu berada di atas field (`_fieldDecoration` di `input_screen.dart:73, 117, 125, 139`, `_ChoiceRow` di `183-188`).
+  - Pilihan 2–3 opsi (`Suhu makanan`, `Jenis menu`, `Kondisi jalan`) memakai `ChoiceChip` dengan centang + tepi `primary`, sedangkan `Data sekolah` dan `Metode` memakai `DropdownButtonFormField` (`input_screen.dart:71-147`).
   - Tombol utama `FilledButton` tinggi `48dp` lebar penuh (`input_screen.dart:150-158`).
 - **Celah terhadap PRD & alur pengguna:**
   - **Ketidaksinkronan dokumen `PRD.md` §3:** `docs/PRD.md` §3 masih mencatat *"opsi metode utama masih nonaktif menunggu integrasi akhir"*, padahal di kode `MethodChoice.integrated` sudah aktif dan menjadi default (`input_screen.dart:35`).
@@ -56,4 +56,4 @@ Dasar pemeriksaan: kode aktual (`lib/app/app_shell.dart`, `lib/app/input_selecti
 ## 5. Konsistensi Skala Jarak (`DESIGN.md` §3)
 
 - `DESIGN.md` §3 menetapkan skala jarak kelipatan `8dp` (`8, 16, 24, 32`).
-- Di kode saat ini masih banyak dipakai `12dp` dan `6dp`, antara lain `padding: EdgeInsets.all(12)` dan `SizedBox(height: 12)` (`input_screen.dart:64, 77, 117`, `result_screen.dart:129`), `SizedBox(height: 6)` (`input_screen.dart:184`, `result_screen.dart:139`), serta `EdgeInsets.fromLTRB(12, 8, 12, 4)` (`map_screen.dart:101`).
+- Di kode saat ini masih banyak dipakai `12dp` dan `6dp`, antara lain `padding: EdgeInsets.all(12)` dan `SizedBox(height: 12)` (`input_screen.dart:66, 81, 111, 133, 238, 250`, `result_screen.dart:130, 211`), `SizedBox(height: 6)` (`input_screen.dart:189`, `result_screen.dart:140, 662`), serta `EdgeInsets.fromLTRB(12, 8, 12, 4)` (`map_screen.dart:108`).
