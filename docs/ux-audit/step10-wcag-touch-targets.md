@@ -17,17 +17,17 @@ Ambang batas acuan:
 | `text` (`#0F172A`) di atas `card` (`#FFFFFF`) | `app_palette.dart:11,13` | **17.85:1** | Lulus AA |
 | `text` (`#0F172A`) di atas `surface` (`#F8FAFC`) | `app_palette.dart:10,13` | **17.06:1** | Lulus AA |
 | `text` (`#0F172A`) di atas `highlight` (`#ECFDF5`) | `app_palette.dart:13,19`, `input_screen.dart:203` | **16.95:1** | Lulus AA |
-| `text` (`#0F172A`) di atas `safeTint` (`#DCFCE7`) | `result_screen.dart:78` | **16.26:1** | Lulus AA |
+| `text` (`#0F172A`) di atas `safeTint` (`#DCFCE7`) | `result_screen.dart:81` | **16.26:1** | Lulus AA |
 | `text` (`#0F172A`) di atas `warnTint` (`#FEF3C7`) | `result_screen.dart:92` | **16.03:1** | Lulus AA |
-| `text` (`#0F172A`) di atas `dangerTint` (`#FEE2E2`) | `result_screen.dart:85,332,676` | **14.61:1** | Lulus AA |
+| `text` (`#0F172A`) di atas `dangerTint` (`#FEE2E2`) | `result_screen.dart:89,335,371,676` | **14.61:1** | Lulus AA |
 | `primary` (`#166534`) di atas `card` (`#FFFFFF`) | `app_palette.dart:12`, `result_screen.dart:274` | **7.13:1** | Lulus AA |
 | `white` (`#FFFFFF`) di atas `primary` (`#166534`) | `input_screen.dart:152-153` | **7.13:1** | Lulus AA |
-| `primary` (`#166534`) di atas `highlight` (`#ECFDF5`) | `input_screen.dart:199`, `main.dart` | **6.77:1** | Lulus AA |
-| `danger` (`#DC2626`) di atas `card` (`#FFFFFF`) | `main.dart:98` (error text/border) | **4.83:1** | Lulus AA |
+| `primary` (`#166534`) di atas `highlight` (`#ECFDF5`) | `input_screen.dart:199`, `main.dart:25` | **6.77:1** | Lulus AA |
+| `danger` (`#DC2626`) di atas `card` (`#FFFFFF`) | `main.dart:18,30,94` (error text/border) | **4.83:1** | Lulus AA |
 | `textMuted` (`#64748B`) di atas `card` (`#FFFFFF`) | `app_palette.dart:14` | **4.76:1** | Lulus AA |
 | `textMuted` (`#64748B`) di atas `surface` (`#F8FAFC`) | `app_palette.dart:10,14` | **4.55:1** | Lulus AA (margin tipis) |
 | `textMuted` (`#64748B`) di atas `highlight` (`#ECFDF5`) | `result_screen.dart` (metode terpilih) | **4.52:1** | Lulus AA (margin tipis) |
-| `safe` (`#15803D`) titik di atas `safeTint` (`#DCFCE7`) | `result_screen.dart:78` | **4.57:1** | Lulus AA & UI 3:1 |
+| `safe` (`#15803D`) titik di atas `safeTint` (`#DCFCE7`) | `result_screen.dart:81` | **4.57:1** | Lulus AA & UI 3:1 |
 | `white` di atas label `K1..K5` (`#2563EB`, `#C2410C`, `#7C3AED`, `#0F766E`, `#DB2777`) | `app_palette.dart:27-33` | **4.60:1 .. 5.70:1** | Lulus AA |
 
 ### B. Pasangan Non-Teks di Bawah 3.0:1
@@ -35,12 +35,12 @@ Ambang batas acuan:
 1. **Titik status "Terlambat" (`warn` `#D97706` di atas `warnTint` `#FEF3C7`, `result_screen.dart:92`):**
    - Rasio kontras: **2.86:1** (di bawah ambang 3.0:1 untuk grafis/indikator non-teks).
    - Catatan mitigasi: pil status tetap menyertakan teks `"Terlambat"` berwarna `AppPalette.text` (`16.03:1`), sehingga informasi tidak bergantung pada warna titik saja.
-2. **Garis tepi `border` (`#E2E8F0` di atas `card` `#FFFFFF`, `app_palette.dart:15`, `input_screen.dart:208`, `main.dart:85-91`):**
+2. **Garis tepi `border` (`#E2E8F0` di atas `card` `#FFFFFF`, `app_palette.dart:15`, `input_screen.dart:208`, `main.dart:80-87`):**
    - Rasio kontras: **1.23:1** (di bawah 3.0:1).
-   - Dampak di **Input**: batas luar `ChoiceChip` yang tidak aktif (`input_screen.dart:206-208`) dan `enabledBorder` pada `TextFormField` / `DropdownButtonFormField` (`main.dart:89-91`) sangat tipis secara visual. Saat aktif/fokus, keduanya beralih ke `primary` (`7.13:1`), sehingga fokus tetap jelas, tetapi batas idle kurang tegas bagi pengguna low-vision.
+   - Dampak di **Input**: batas luar `ChoiceChip` yang tidak aktif (`input_screen.dart:206-208`) dan `enabledBorder` pada `TextFormField` / `DropdownButtonFormField` (`main.dart:84-87`) sangat tipis secara visual. Saat aktif/fokus, keduanya beralih ke `primary` (`7.13:1`), sehingga fokus tetap jelas, tetapi batas idle kurang tegas bagi pengguna low-vision.
 3. **Catatan `danger` (`#DC2626`) di atas `dangerTint` (`#FEE2E2`):**
    - Rasio kontras: **3.95:1** (lulus 3.0:1 untuk ikon/border, tidak lulus 4.5:1 untuk teks kecil).
-   - Pemeriksaan kode memastikan seluruh teks di dalam `dangerTint` (`result_screen.dart:332` dan `_StatusPill` di `result_screen.dart:676`) memakai `AppPalette.text` (`14.61:1`), sedangkan `#DC2626` hanya dipakai untuk ikon peringatan, border kotak, dan titik pil (`>= 3.0:1`).
+   - Pemeriksaan kode memastikan seluruh teks di dalam `dangerTint` (`result_screen.dart:335,371` dan `_StatusPill` di `result_screen.dart:676`) memakai `AppPalette.text` (`14.61:1`), sedangkan `#DC2626` hanya dipakai untuk ikon peringatan, border kotak, dan titik pil (`>= 3.0:1`).
 
 ---
 
