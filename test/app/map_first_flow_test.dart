@@ -101,6 +101,7 @@ Future<void> _waitForScenario(WidgetTester tester) async {
       return;
     }
   }
+  fail('Timed out waiting for ScenarioRunner & MbgMapView to finish loading.');
 }
 
 /// Membuka MapFirstWorkspace di viewport ponsel standar (412×915) dengan stub OSRM.
@@ -159,6 +160,11 @@ void main() {
 
   tearDownAll(() {
     _unmockPathProvider();
+  });
+
+  setUp(() {
+    // Clear cached asset Futures from previous testWidgets zones.
+    rootBundle.clear();
   });
 
   group('Persona: Operator Dapur (perencanaan harian)', () {
