@@ -282,11 +282,7 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
                             ),
                           )
                         else ...[
-                          _PeekSummaryHeader(
-                            data: data,
-                            running: _running,
-                            onRerun: () => _runScenario(_activeSelection),
-                          ),
+                          _PeekSummaryHeader(data: data),
                           const SizedBox(height: 16),
                           if (_selectedSchoolId != null) ...[
                             _SelectedSchoolSpotlight(
@@ -626,15 +622,9 @@ class _FilterPill extends StatelessWidget {
 }
 
 class _PeekSummaryHeader extends StatelessWidget {
-  const _PeekSummaryHeader({
-    required this.data,
-    required this.running,
-    required this.onRerun,
-  });
+  const _PeekSummaryHeader({required this.data});
 
   final ScenarioRun data;
-  final bool running;
-  final VoidCallback onRerun;
 
   @override
   Widget build(BuildContext context) {
@@ -651,58 +641,44 @@ class _PeekSummaryHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
           children: [
-            Expanded(
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  Text(
-                    '${selected.costBreakdown.safePortionPercent.toStringAsFixed(1)}% Aman',
-                    key: const ValueKey('safe-percent'),
-                    style: figureStyle(
-                      const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: AppPalette.primary,
-                      ),
-                    ),
+            Text(
+              '${selected.costBreakdown.safePortionPercent.toStringAsFixed(1)}% Aman',
+              key: const ValueKey('safe-percent'),
+              style: figureStyle(
+                const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: AppPalette.primary,
+                ),
+              ),
+            ),
+            if (data.isSynthetic)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: AppPalette.warnTint,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: const Text(
+                  'Data sintetis',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppPalette.text,
                   ),
-                  if (data.isSynthetic)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppPalette.warnTint,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: const Text(
-                        'Data sintetis',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppPalette.text,
-                        ),
-                      ),
-                    ),
-                ],
+                ),
               ),
-            ),
-            TextButton.icon(
-              onPressed: running ? null : onRerun,
-              icon: const Icon(Icons.refresh, size: 16),
-              label: const Text('Hitung ulang'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppPalette.primary,
-                minimumSize: const Size(48, 40),
-              ),
-            ),
           ],
         ),
+        const SizedBox(height: 2),
         Text(
           '${vehiclesUsed(selected)}/$vehicleCount Armada · '
           'Masak $firstCook · '
@@ -711,10 +687,13 @@ class _PeekSummaryHeader extends StatelessWidget {
             const TextStyle(fontSize: 13, color: AppPalette.textMuted),
           ),
         ),
-        if (data.isOverCapacity) ...[
+        if (data.isOverCapacity ||
+            selected.costBreakdown.overloadPortions > 0) ...[
           const SizedBox(height: 8),
           Container(
-            key: const ValueKey('capacity-warning'),
+            key: ValueKey(
+              data.isOverCapacity ? 'capacity-warning' : 'overload-warning',
+            ),
             width: double.infinity,
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
@@ -732,8 +711,11 @@ class _PeekSummaryHeader extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Kapasitas ${data.totalCapacity} < ${data.totalPortions} porsi '
-                    '(kurang ${data.totalPortions - data.totalCapacity} porsi).',
+                    data.isOverCapacity
+                        ? 'Kapasitas ${data.totalCapacity} < ${data.totalPortions} porsi '
+                              '(kurang ${data.totalPortions - data.totalCapacity} porsi).'
+                        : '${selected.costBreakdown.overloadPortions} porsi melebihi '
+                              'kapasitas satu kendaraan.',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -742,27 +724,6 @@ class _PeekSummaryHeader extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
-        ],
-        if (selected.costBreakdown.overloadPortions > 0) ...[
-          const SizedBox(height: 8),
-          Container(
-            key: const ValueKey('overload-warning'),
-            width: double.infinity,
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppPalette.dangerTint,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppPalette.danger),
-            ),
-            child: Text(
-              '${selected.costBreakdown.overloadPortions} porsi melebihi kapasitas kendaraan.',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppPalette.text,
-              ),
             ),
           ),
         ],
