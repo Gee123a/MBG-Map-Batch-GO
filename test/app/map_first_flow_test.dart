@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbg_map_batch_go/app/input_selection.dart';
 import 'package:mbg_map_batch_go/app/screens/map_first_workspace.dart';
@@ -18,13 +21,51 @@ class _StubOsrmRouteService extends OsrmRouteService {
   }
 }
 
-/// Menunggu FutureBuilder skenario selesai (maks ~5 detik waktu frame test)
-/// tanpa bergantung pada pumpAndSettle yang bisa tertahan oleh tile peta.
+const _testFontFamily = 'TestSans';
+String? _loadedFontFamily;
+
+/// Memuat font proporsional dari sistem (Arial di macOS / DejaVu/Liberation di
+/// Linux) agar widget test tidak memakai font kotak Ahem yang memicu overflow
+/// palsu. Aman dilewati jika tidak ada font sistem yang cocok.
+Future<void> _loadProportionalTestFont() async {
+  const candidates = [
+    '/System/Library/Fonts/Supplemental/Arial.ttf',
+    '/Library/Fonts/Arial.ttf',
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+    '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+  ];
+  for (final path in candidates) {
+    final file = File(path);
+    if (file.existsSync()) {
+      final bytes = file.readAsBytesSync();
+      final loader = FontLoader(_testFontFamily)
+        ..addFont(Future.value(ByteData.sublistView(bytes)));
+      await loader.load();
+      _loadedFontFamily = _testFontFamily;
+      return;
+    }
+  }
+}
+
+/// Menunggu FutureBuilder skenario & rute OSRM selesai.
+///
+/// `ScenarioRunner.run` memuat asset lewat `rootBundle.loadString` (I/O nyata),
+/// jadi kita perlu `tester.runAsync` agar event loop nyata sempat menyelesaikan
+/// future tersebut di dalam `testWidgets`.
 Future<void> _waitForScenario(WidgetTester tester) async {
-  for (var i = 0; i < 60; i++) {
+  for (var i = 0; i < 150; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 25)),
+    );
     await tester.pump(const Duration(milliseconds: 50));
-    if (find.byKey(const ValueKey('safe-percent')).evaluate().isNotEmpty &&
-        find.text('Sedang menghitung…').evaluate().isEmpty) {
+
+    final hasKpi = find.byKey(const ValueKey('safe-percent')).evaluate().isNotEmpty;
+    final stillRunning = find.text('Sedang menghitung…').evaluate().isNotEmpty;
+    final mapFinder = find.byType(MbgMapView);
+    final mapReady = mapFinder.evaluate().isNotEmpty &&
+        tester.widget<MbgMapView>(mapFinder).onSchoolTap != null;
+
+    if (hasKpi && !stillRunning && mapReady) {
       await tester.pump(const Duration(milliseconds: 250));
       return;
     }
@@ -42,7 +83,10 @@ Future<void> _pumpWorkspace(WidgetTester tester) async {
   addTearDown(osrm.close);
 
   await tester.pumpWidget(
-    MaterialApp(home: MapFirstWorkspace(osrm: osrm)),
+    MaterialApp(
+      theme: ThemeData(fontFamily: _loadedFontFamily),
+      home: MapFirstWorkspace(osrm: osrm),
+    ),
   );
   await _waitForScenario(tester);
 }
@@ -75,6 +119,10 @@ Future<void> _scrollSheetTo(
 }
 
 void main() {
+  setUpAll(() async {
+    await _loadProportionalTestFont();
+  });
+
   group('Persona: Operator Dapur (perencanaan harian)', () {
     testWidgets(
       '1. Launch default 2x800 menampilkan peta tanpa legenda & 1 peringatan kapasitas',
@@ -198,7 +246,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         expect(find.text('Kapasitas harus lebih dari 0'), findsOneWidget);
 
-        final vehicleField = find.widgetWithText(TextFormField, '2');
+        final vehicleField = find.byType(TextFormField).first;
+        await _scrollSheetTo(tester, vehicleField, delta: -240);
         await tester.enterText(vehicleField, '0');
         await tester.pump(const Duration(milliseconds: 100));
         expect(find.text('Minimal 1 kendaraan'), findsOneWidget);
@@ -224,9 +273,15 @@ void main() {
 
         await _scrollSheetTo(tester, find.text('Suhu ruang'));
         await tester.tap(find.text('Suhu ruang'));
+        await tester.pump(const Duration(milliseconds: 50));
+
+        await _scrollSheetTo(tester, find.text('Telur/Santan'));
         await tester.tap(find.text('Telur/Santan'));
+        await tester.pump(const Duration(milliseconds: 50));
+
+        await _scrollSheetTo(tester, find.text('Macet'));
         await tester.tap(find.text('Macet'));
-        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 50));
 
         await _scrollSheetTo(tester, find.text('Terapkan & Hitung'));
         await tester.tap(find.text('Terapkan & Hitung'));
