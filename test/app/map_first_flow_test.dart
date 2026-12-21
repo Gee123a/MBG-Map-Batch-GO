@@ -84,24 +84,40 @@ Future<void> _loadProportionalTestFont() async {
 /// jadi kita perlu `tester.runAsync` agar event loop nyata sempat menyelesaikan
 /// future tersebut di dalam `testWidgets`.
 Future<void> _waitForScenario(WidgetTester tester) async {
+  // Let pending setState / FutureBuilder frames start before polling.
+  await tester.pump();
   for (var i = 0; i < 150; i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 25)),
     );
     await tester.pump(const Duration(milliseconds: 50));
 
-    final hasKpi = find.byKey(const ValueKey('safe-percent')).evaluate().isNotEmpty;
-    final stillRunning = find.text('Sedang menghitung…').evaluate().isNotEmpty;
+    final stillRunning =
+        find.text('Sedang menghitung…').evaluate().isNotEmpty ||
+        find.byType(CircularProgressIndicator).evaluate().isNotEmpty;
     final mapFinder = find.byType(MbgMapView);
     final mapReady = mapFinder.evaluate().isNotEmpty &&
         tester.widget<MbgMapView>(mapFinder).onSchoolTap != null;
 
-    if (hasKpi && !stillRunning && mapReady) {
+    if (!stillRunning && mapReady) {
       await tester.pump(const Duration(milliseconds: 250));
       return;
     }
   }
   fail('Timed out waiting for ScenarioRunner & MbgMapView to finish loading.');
+}
+
+/// Menggulir bottom sheet kembali ke posisi paling atas agar ringkasan KPI
+/// dan banner peringatan ter-mount ulang di viewport.
+Future<void> _scrollSheetToTop(WidgetTester tester) async {
+  final sheetScrollable = find
+      .descendant(
+        of: find.byType(DraggableScrollableSheet),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+  tester.state<ScrollableState>(sheetScrollable).position.jumpTo(0);
+  await tester.pump(const Duration(milliseconds: 150));
 }
 
 /// Membuka MapFirstWorkspace di viewport ponsel standar (412×915) dengan stub OSRM.
@@ -267,6 +283,7 @@ void main() {
         await _scrollSheetTo(tester, find.text('Terapkan & Hitung'));
         await tester.tap(find.text('Terapkan & Hitung'));
         await _waitForScenario(tester);
+        await _scrollSheetToTop(tester);
 
         expect(find.text('2×1100'), findsOneWidget);
         expect(find.byKey(const ValueKey('capacity-warning')), findsNothing);
@@ -330,6 +347,7 @@ void main() {
         await _scrollSheetTo(tester, find.text('Terapkan & Hitung'));
         await tester.tap(find.text('Terapkan & Hitung'));
         await _waitForScenario(tester);
+        await _scrollSheetToTop(tester);
 
         expect(find.text('3×800'), findsOneWidget);
         expect(find.text('Suhu ruang'), findsWidgets);
@@ -363,6 +381,7 @@ void main() {
         await _scrollSheetTo(tester, find.text('Terapkan & Hitung'));
         await tester.tap(find.text('Terapkan & Hitung'));
         await _waitForScenario(tester);
+        await _scrollSheetToTop(tester);
 
         expect(find.byKey(const ValueKey('safe-percent')), findsOneWidget);
         expect(find.text('Sedang menghitung…'), findsNothing);
@@ -386,6 +405,7 @@ void main() {
         await _scrollSheetTo(tester, find.text('Terapkan & Hitung'));
         await tester.tap(find.text('Terapkan & Hitung'));
         await _waitForScenario(tester);
+        await _scrollSheetToTop(tester);
 
         expect(find.text('20 Sintetis'), findsOneWidget);
         expect(find.text('Data sintetis'), findsOneWidget);
