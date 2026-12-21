@@ -22,7 +22,38 @@ class _StubOsrmRouteService extends OsrmRouteService {
 }
 
 const _testFontFamily = 'TestSans';
+const _pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
 String? _loadedFontFamily;
+Directory? _tempCacheDir;
+
+/// Stub `path_provider` agar tile caching `flutter_map` tidak melempar
+/// `MissingPluginException` saat widget test berjalan tanpa plugin native.
+void _mockPathProvider() {
+  final dir = Directory.systemTemp.createTempSync('mbg_map_test_cache_');
+  _tempCacheDir = dir;
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(_pathProviderChannel, (MethodCall call) async {
+        switch (call.method) {
+          case 'getApplicationCacheDirectory':
+          case 'getTemporaryDirectory':
+          case 'getApplicationDocumentsDirectory':
+          case 'getApplicationSupportDirectory':
+            return dir.path;
+          default:
+            return null;
+        }
+      });
+}
+
+void _unmockPathProvider() {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(_pathProviderChannel, null);
+  final dir = _tempCacheDir;
+  _tempCacheDir = null;
+  if (dir != null && dir.existsSync()) {
+    dir.deleteSync(recursive: true);
+  }
+}
 
 /// Memuat font proporsional dari sistem (Arial di macOS / DejaVu/Liberation di
 /// Linux) agar widget test tidak memakai font kotak Ahem yang memicu overflow
@@ -119,8 +150,15 @@ Future<void> _scrollSheetTo(
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUpAll(() async {
+    _mockPathProvider();
     await _loadProportionalTestFont();
+  });
+
+  tearDownAll(() {
+    _unmockPathProvider();
   });
 
   group('Persona: Operator Dapur (perencanaan harian)', () {
