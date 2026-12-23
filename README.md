@@ -7,9 +7,9 @@ Proyek ini dikembangkan untuk **ALP Artificial Intelligence 2026** dan terkait d
 ## Fitur Utama
 - **Pengelompokan & Optimasi Rute:** Membagi daftar sekolah ke armada kendaraan menggunakan **k-means** sebagai inisialisasi, lalu dioptimalkan dengan **Simulated Annealing (SA)**.
 - **Jadwal Masak Mundur:** Menghitung waktu selesai masak, mulai masak, dan keberangkatan tiap rute berdasarkan waktu tempuh dan jam makan sekolah.
-- **Penilaian Risiko Pangan (Bayesian Network):** Memperkirakan probabilitas risiko (`low` / `medium` / `high` / `unsafe`) berdasarkan umur makanan, suhu penyimpanan (`hot`, `warm`, `ambient`), dan jenis menu (`normal`, `eggOrCoconutMilk`).
+- **Penilaian Risiko Pangan (Bayesian Network):** Memperkirakan probabilitas risiko (`low` / `medium` / `high`) melalui node tersembunyi pertumbuhan bakteri berdasarkan umur makanan, suhu penyimpanan (`hot`, `warm`, `ambient`), dan jenis menu (`normal`, `eggOrCoconutMilk`). Status `unsafe` bukan kelas probabilitas BN, melainkan aturan deterministik di fungsi biaya (umur `> 240` menit atau tiba kurang dari `10` menit sebelum jam makan).
 - **Perbandingan Baseline (B1–B3):** Membandingkan metode utama terhadap:
-  - **B1 (Greedy):** Nearest-neighbour tanpa optimasi gabungan.
+  - **B1 (Greedy):** Nearest-neighbour di mana **semua rute memasak bersamaan** mengikuti rute paling mendesak (tanpa optimasi gabungan).
   - **B2 (SA Rute Saja):** SA yang hanya meminimalkan jarak tempuh.
   - **B3 (Rute lalu Jadwal):** SA rute dengan penalti muatan, lalu jadwal masak mundur dihitung terpisah.
 - **Visualisasi Peta Satu Layar (`MapFirstWorkspace`):** Layar utama `AppShell` menampilkan peta penuh (`flutter_map`, `showLegend: false`, atribusi OSM tetap tampil), bilah parameter mengambang, filter kendaraan (`Semua / K1..Kn`), dan *bottom sheet* 3 tingkat (*peek*, *half*, *full*) berisi ringkasan operasional, kartu detail sekolah (`selected-school-card`), timeline jadwal masak & antar, editor parameter, serta tabel perbandingan B1–B3. Target default armada adalah **`3 × 800`** (layak untuk 1.920 porsi nyata); pilih **`2 × 800`** untuk mendemokan peringatan kekurangan kapasitas (`1.600 < 1.920`, kurang 320 porsi).
@@ -29,7 +29,7 @@ Konstanta utama (lihat [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) untuk daftar
 - Faktor kemacetan (`kTrafficJamFactor`): `1.5×` waktu tempuh normal.
 - Batas umur makanan (`maxFoodAgeMin`): `240` menit (4 jam).
 - Buffer kedatangan (`arrivalLeadTimeMin`): `10` menit sebelum jam makan.
-- Konfigurasi SA saat ini (`AnnealingConfig`): `startTemperature = 50.0`, `endTemperature = 0.05`, `iterations = 20000`.
+- Konfigurasi SA (`AnnealingConfig` pada branch perbaikan ALP `86f7e0f`): `startTemperature = 500.0`, `endTemperature = 0.05`, `iterations = 20000`, termasuk gerakan tetangga **tukar dua sekolah (*swap*)**.
 
 ## Cara Menjalankan
 
