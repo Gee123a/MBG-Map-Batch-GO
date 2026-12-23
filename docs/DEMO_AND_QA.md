@@ -55,7 +55,7 @@ Panduan latihan singkat untuk memenuhi rubrik **App Demo** dan **Understanding**
 5. ***(Lintas modul)*** Bagaimana `MbgCostFunction` memprioritaskan keamanan pangan dibanding jarak?
    - Bobot penalti `100.000` untuk rasio porsi tidak aman dan `20.000` untuk risiko tinggi jauh mendominasi penalti muatan (`5.000`) dan jarak tempuh (km).
 6. ***(Bonus)*** Kenapa H1 tidak terbukti di semua 24 skenario? *(angka sementara — matriks Haversine)*
-   - Pada skenario mudah (jarak dekat, kapasitas longgar, cuaca/menu normal), semua metode mudah mencapai 100% aman sehingga hasilnya seri (`19/24` seri vs B1, unggul `5/24`, tidak pernah kalah). Keunggulan metode utama muncul pada skenario padat/berisiko tinggi.
+   - Penyebab utamanya adalah **selisih jam makan yang sempit**: di 19 skenario yang seri, jam makan hanya berjarak 1–2 jam sehingga umur makanan hampir selalu di bawah 240 menit (termasuk R3 macet + telur + suhu ruang yang tetap seri 100%). Lima skenario yang unggul memiliki rentang jam makan lebar (`09.00–13.30`), tempat pembagian rute dan jadwal masak baru berpengaruh.
 
 ### Wesley (`lib/scheduling/`, `lib/app/`, B3)
 1. **Apa perubahan yang dilakukan di Simulated Annealing (SA) dan kenapa?**
@@ -71,7 +71,7 @@ Panduan latihan singkat untuk memenuhi rubrik **App Demo** dan **Understanding**
 6. ***(Bonus)*** Kenapa memakai SA, bukan MILP, dan apa arti `e^(−Δ/T)`?
    - Masalah gabungan klaster + rute + jadwal + risiko BN bersifat non-linear dan kombinatorial; MILP lambat di perangkat HP tanpa server, sedangkan SA memberi solusi baik dalam ratusan milidetik. `e^(−Δ/T)` adalah probabilitas menerima solusi lebih buruk (selisih biaya `Δ > 0`): tinggi saat suhu `T` besar (eksplorasi), mendekati nol saat `T` kecil (eksploitasi).
 7. ***(Bonus)*** Sebutkan PEAS dan sifat *environment* aplikasi ini.
-   - **P**erformance: minimalkan `MbgCostFunction` (aman, risiko rendah, tidak overload, jarak pendek). **E**nvironment: depot SPPG, sekolah, jalan, macet, suhu, menu. **A**ctuators: pembagian klaster, urutan rute, jam mulai masak. **S**ensors: input form pengguna, matriks waktu tempuh, flag macet/suhu/menu. Sifat: *partially observable* (kondisi jalan/suhu sebenarnya berubah di lapangan), *stochastic* (risiko pangan & macet), *episodic* (perencanaan satu sesi harian), *static* saat dihitung (tidak berubah selama solver berjalan), *discrete* (urutan sekolah/porsi).
+   - **P**erformance: persentase porsi aman, total jarak, kapasitas, dan waktu hitung (dioptimasi melalui `MbgCostFunction`). **E**nvironment: depot SPPG, sekolah, jalan, kondisi macet, suhu, dan menu. **A**ctuators: pembagian klaster, urutan rute, jam mulai masak. **S**ensors: input form pengguna, matriks waktu tempuh, flag macet/suhu/menu. Sifat sesuai proposal: ***single agent***, ***deterministic* (dalam model)** (waktu tempuh tetap per skenario; ketidakpastian diuji lewat skenario macet), *partially observable* di lapangan, *episodic* (perencanaan harian), *static* saat dihitung, *discrete*.
 
 ### Nicholas (`lib/map/`, `lib/risk/`, B2)
 1. **Bagaimana `PortionRiskBn` memperkirakan risiko porsi?**
@@ -84,8 +84,8 @@ Panduan latihan singkat untuk memenuhi rubrik **App Demo** dan **Understanding**
    - `OsrmRouteService` memiliki timeout `4` detik dan cache di memori; jika gagal/offline/sintetis, polyline otomatis fallback ke garis lurus tanpa menghentikan optimasi atau `TravelMatrix`.
 5. ***(Lintas modul)*** Apakah evaluasi H1–H4 independen dari B1 dan B3?
    - **Ya.** Skrip evaluasi H1–H4 memulai SA dari **k-means saja** sehingga independen dari B1 dan B3. Multi-start (k-means + rute B1 + rute B3) **hanya dipakai di aplikasi (`ScenarioRunner`)**, dan itu menjamin **biaya total** tidak lebih buruk dari B1/B3 — bukan menjamin porsi aman.
-6. ***(Bonus)*** Kenapa dengan BN porsi berisiko tinggi turun, tetapi porsi tidak aman sedikit naik (`2.120` vs `1.636`)? *(sementara — matriks Haversine sampai Langkah 14)*
-   - Dengan bobot `20.000` untuk `highRisk`, SA melakukan *trade-off* biaya: memilih rute yang memangkas porsi berisiko tinggi secara drastis (`16.697 → 6.811`), kadang dengan sedikit tambahan porsi tidak aman bila total biaya gabungannya lebih rendah. *(Catatan: wajib diperbarui dengan angka final setelah matriks ORS & SA baru selesai di Langkah 14).*
+6. ***(Bonus)*** Kenapa dengan BN porsi berisiko tinggi turun (`16.697 → 6.811`), tetapi porsi tidak aman justru lebih tinggi (`2.120` vs `1.636`)? *(sementara — matriks Haversine sampai Langkah 14)*
+   - **Bukan *trade-off* sengaja.** Seluruh selisihnya berasal dari satu skenario, **`Stress15-s77`**, di mana **2 dari 5 seed SA terjebak di *local optimum*** (biaya sekitar `45.700`), sementara 3 seed lainnya mencapai biaya sekitar `7.390` dengan `0` porsi tidak aman. Solusi lebih baik sebenarnya ada, namun SA tidak selalu menemukannya pada tiap seed. *(Catatan: wajib diperbarui dengan angka final setelah matriks ORS & SA baru selesai di Langkah 14).*
 
 ---
 
