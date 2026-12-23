@@ -12,8 +12,8 @@ Panduan latihan singkat untuk memenuhi rubrik **App Demo** dan **Understanding**
 
 2. **Tampilan Awal Peta Satu Layar (`MapFirstWorkspace`, 60 detik):**
    - Tunjukkan peta penuh (depot SPPG + pin sekolah + rute berwarna `K1..Kn`) dan bilah parameter mengambang di atas.
-   - Jelaskan armada default **`3 × 800`** (2.400 porsi, cukup untuk 1.920 porsi nyata).
-   - **Trik demo *problem-solution match*:** ubah cepat ke **`2 × 800`** lalu tekan **`Terapkan & Hitung`** → aplikasi langsung menampilkan **1 peringatan kapasitas** (`1600 < 1920 porsi, kurang 320 porsi`) dan muatan merah di kartu kendaraan. Kembalikan ke `3 × 800` (atau `2 × 1100 Jumbo`).
+   - Jelaskan armada default **`3 × 800`** (2.400 porsi, cukup untuk 1.920 porsi nyata — sebutkan jujur bahwa ini melebihi batas Juknis hal. 76 maks. 2 kendaraan roda-4 per SPPG).
+   - **Trik demo *problem-solution match*:** ubah cepat ke **`2 × 800`** (sesuai batas 2 roda-4 Juknis) lalu tekan **`Terapkan & Hitung`** → aplikasi langsung menampilkan **1 peringatan kapasitas** (`1600 < 1920 porsi, kurang 320 porsi`) dan muatan merah di kartu kendaraan. Kembalikan ke `3 × 800` (atau `2 × 1100 Jumbo`).
 
 3. **Interaksi Peta & Timeline Jadwal (45 detik):**
    - Ketuk salah satu marker sekolah → sheet setengah menampilkan **`selected-school-card`** (nama, kendaraan `#urut`, porsi, tiba, sajian, status).
@@ -54,30 +54,38 @@ Panduan latihan singkat untuk memenuhi rubrik **App Demo** dan **Understanding**
    - Agar sesuai proposal ALP sebagai baseline dapur konvensional (batch seragam mengikuti rute paling mendesak), sehingga terlihat dampak jadwal masak mundur per kendaraan pada metode utama.
 5. ***(Lintas modul)*** Bagaimana `MbgCostFunction` memprioritaskan keamanan pangan dibanding jarak?
    - Bobot penalti `100.000` untuk rasio porsi tidak aman dan `20.000` untuk risiko tinggi jauh mendominasi penalti muatan (`5.000`) dan jarak tempuh (km).
+6. ***(Bonus)*** Kenapa H1 tidak terbukti di semua 24 skenario? *(angka sementara — matriks Haversine)*
+   - Pada skenario mudah (jarak dekat, kapasitas longgar, cuaca/menu normal), semua metode mudah mencapai 100% aman sehingga hasilnya seri (`19/24` seri vs B1, unggul `5/24`, tidak pernah kalah). Keunggulan metode utama muncul pada skenario padat/berisiko tinggi.
 
 ### Wesley (`lib/scheduling/`, `lib/app/`, B3)
 1. **Apa perubahan yang dilakukan di Simulated Annealing (SA) dan kenapa?**
-   - SA memakai gerakan tetangga (termasuk **swap** dua sekolah antar/dalam rute) dengan suhu awal yang disetel (`T0 = 500` pada cabang perbaikan ALP) dan pendinginan bertahap ke `0.05` agar peluang menerima solusi sementara yang sedikit lebih buruk cukup di awal untuk keluar dari *local optimum*.
+   - SA memakai gerakan tetangga (termasuk **swap** dua sekolah antar/dalam rute) dengan suhu awal `T0 = 500.0` dan pendinginan bertahap ke `0.05` agar peluang menerima solusi sementara yang sedikit lebih buruk cukup di awal untuk keluar dari *local optimum*.
 2. **Bagaimana jadwal masak mundur (*backward cooking schedule*) bekerja?**
-   - Dimulai dari jam sajian paling mendesak dikurangi buffer tiba `10` menit (`arrivalLeadTimeMin`), dikurangi waktu tempuh (× `1.5` saat macet), waktu muat, dan durasi masak — sehingga makanan selesai sedekat mungkin dengan keberangkatan dan umur makanan minimal.
+   - Dimulai dari jam sajian paling mendesak dikurangi `lateMarginMin = 10` menit, dikurangi waktu tempuh (× `1.5` saat macet), waktu muat, dan durasi masak — sehingga makanan selesai sedekat mungkin dengan keberangkatan dan umur makanan minimal.
 3. **Kenapa B3 berbeda dari B2?**
-   - B2 hanya meminimalkan jarak (tanpa kapasitas). B3 dua tahap: tahap 1 SA meminimalkan `jarak km + 5000 × overloadRatio`, lalu tahap 2 menghitung jadwal masak mundur untuk rute yang sudah tetap (tanpa pencarian ulang).
+   - B2 hanya meminimalkan jarak (tanpa kapasitas). B3 dua tahap: tahap 1 SA meminimalkan `jarak km + 5000 × overloadRatio`, lalu tahap 2 menghitung jadwal masak mundur untuk rute yang sudah tetap (tanpa pencarian ulang). *(Di aplikasi B2 memakai jadwal mundur, sedangkan di skrip evaluasi dilaporkan dua versi).*
 4. **Bagaimana `MapFirstWorkspace` menangani input tidak valid dan kegagalan solver?**
    - Validasi berjalan langsung (`AutovalidateMode.onUserInteraction`) dan memblokir `Terapkan & Hitung` jika jumlah kendaraan/kapasitas tidak valid. Jika solver gagal, editor parameter tetap tampil di bawah tombol `Coba lagi` agar user bisa memperbaiki parameter.
-5. ***(Lintas modul)*** Apa saja input node pada Bayesian Network?
-   - Umur makanan (`foodAgeMin`), jenis menu (`normal` vs `eggOrCoconutMilk`), dan suhu penyimpanan (`hot`, `warm`, `ambient`).
+5. ***(Lintas modul)*** Apa saja input node dan node tersembunyi pada Bayesian Network?
+   - Input: umur makanan (`foodAgeMin`), suhu penyimpanan (`hot`, `warm`, `ambient`), dan jenis menu (`normal` vs `eggOrCoconutMilk`). Alur DAG: **umur + suhu → pertumbuhan bakteri (node tersembunyi) → (+ menu) → risiko (`low / medium / high`)**.
+6. ***(Bonus)*** Kenapa memakai SA, bukan MILP, dan apa arti `e^(−Δ/T)`?
+   - Masalah gabungan klaster + rute + jadwal + risiko BN bersifat non-linear dan kombinatorial; MILP lambat di perangkat HP tanpa server, sedangkan SA memberi solusi baik dalam ratusan milidetik. `e^(−Δ/T)` adalah probabilitas menerima solusi lebih buruk (selisih biaya `Δ > 0`): tinggi saat suhu `T` besar (eksplorasi), mendekati nol saat `T` kecil (eksploitasi).
+7. ***(Bonus)*** Sebutkan PEAS dan sifat *environment* aplikasi ini.
+   - **P**erformance: minimalkan `MbgCostFunction` (aman, risiko rendah, tidak overload, jarak pendek). **E**nvironment: depot SPPG, sekolah, jalan, macet, suhu, menu. **A**ctuators: pembagian klaster, urutan rute, jam mulai masak. **S**ensors: input form pengguna, matriks waktu tempuh, flag macet/suhu/menu. Sifat: *partially observable* (kondisi jalan/suhu sebenarnya berubah di lapangan), *stochastic* (risiko pangan & macet), *episodic* (perencanaan satu sesi harian), *static* saat dihitung (tidak berubah selama solver berjalan), *discrete* (urutan sekolah/porsi).
 
 ### Nicholas (`lib/map/`, `lib/risk/`, B2)
 1. **Bagaimana `PortionRiskBn` memperkirakan risiko porsi?**
-   - Bayesian Network menghitung distribusi probabilitas (`low`, `medium`, `high`, `unsafe`) berdasarkan kombinasi umur makanan, suhu penyimpanan, dan jenis menu yang sensitif (telur/santan).
+   - Bayesian Network menghitung distribusi probabilitas **3 kelas risiko: `low`, `medium`, `high`** melalui alur DAG: **umur + suhu → pertumbuhan bakteri (node tersembunyi) → (+ menu) → risiko**. Kelas **`unsafe` bukan hasil peluang BN**, melainkan aturan deterministik di `MbgCostFunction`: **umur `> 240` menit ATAU tiba `< 10` menit sebelum `serveTimeMin`** (`arrivalLeadTimeMin`).
 2. **Sejujurnya, dari mana angka CPT pada Bayesian Network?**
-   - Struktur variabel mengikuti prinsip keamanan pangan (danger zone 5–60°C, batas 4 jam, menu cepat basi), tetapi angka probabilitas CPT adalah *prior* asumsi tim — bukan hasil uji laboratorium.
+   - Struktur variabel mengikuti prinsip keamanan pangan (danger zone 5–60°C, batas 4 jam, menu cepat basi), tetapi angka probabilitas CPT adalah *prior* asumsi tim — bukan hasil uji laboratorium. Proposal juga tidak memuat jurnal khusus Bayesian Network.
 3. **Jelaskan rumus `MbgCostFunction` dan arti tiap bobot.**
    - `cost = 100000*(unsafe/total) + 20000*(highRisk/total) + 5000*(overload/total) + totalDistanceKm`. Urutannya tegas: keamanan pangan > risiko tinggi > kapasitas kendaraan > jarak.
 4. **Apa yang terjadi pada peta jika OSRM down atau offline saat demo?**
    - `OsrmRouteService` memiliki timeout `4` detik dan cache di memori; jika gagal/offline/sintetis, polyline otomatis fallback ke garis lurus tanpa menghentikan optimasi atau `TravelMatrix`.
-5. ***(Lintas modul)*** Kenapa metode utama tidak pernah kalah dari B1 atau B3 di skrip evaluasi?
-   - Karena SA multi-start di `ScenarioRunner` memakai rute k-means **serta** rute awal dari B1 dan B3, lalu memilih biaya terendah. Ini harus disebutkan jujur saat presentasi sebagai catatan desain eksperimen.
+5. ***(Lintas modul)*** Apakah evaluasi H1–H4 independen dari B1 dan B3?
+   - **Ya.** Skrip evaluasi H1–H4 memulai SA dari **k-means saja** sehingga independen dari B1 dan B3. Multi-start (k-means + rute B1 + rute B3) **hanya dipakai di aplikasi (`ScenarioRunner`)**, dan itu menjamin **biaya total** tidak lebih buruk dari B1/B3 — bukan menjamin porsi aman.
+6. ***(Bonus)*** Kenapa dengan BN porsi berisiko tinggi turun, tetapi porsi tidak aman sedikit naik (`2.120` vs `1.636`)? *(sementara — matriks Haversine sampai Langkah 14)*
+   - Dengan bobot `20.000` untuk `highRisk`, SA melakukan *trade-off* biaya: memilih rute yang memangkas porsi berisiko tinggi secara drastis (`16.697 → 6.811`), kadang dengan sedikit tambahan porsi tidak aman bila total biaya gabungannya lebih rendah. *(Catatan: wajib diperbarui dengan angka final setelah matriks ORS & SA baru selesai di Langkah 14).*
 
 ---
 
@@ -85,11 +93,15 @@ Panduan latihan singkat untuk memenuhi rubrik **App Demo** dan **Understanding**
 
 - **Rumus biaya eksak (`lib/risk/cost_function.dart`):**
   `100000 * unsafeRatio + 20000 * highRiskRatio + 5000 * overloadRatio + totalDistanceKm`
+- **Bayesian Network (`PortionRiskBn`):**
+  `umur + suhu → pertumbuhan bakteri → (+ menu) → risiko (low / medium / high)`. `unsafe` = aturan deterministik (`foodAgeMin > 240` **atau** tiba `< 10` menit sebelum `serveTimeMin`).
 - **Konstanta utama:**
   - `kTrafficJamFactor = 1.5`
   - `maxFoodAgeMin = 240` (4 jam, Juknis BGN hal. 47)
-  - `arrivalLeadTimeMin = 10` menit sebelum `serveTimeMin`
+  - `lateMarginMin = 10` (jadwal masak mundur) & `arrivalLeadTimeMin = 10` (fungsi biaya `lib/risk/cost_function.dart`)
+  - SA (`AnnealingConfig`, `86f7e0f`): `T0 = 500.0 → 0.05`, `20.000` iterasi, gerakan *swap* dua sekolah
   - Haversine fallback: `roadFactor = 1.3`, `avgSpeedKmh = 25.0`
   - Gran Max box acuan: `800 Standar` / `1100 Jumbo` *(estimasi sekunder `[S/E]`)*; 6 sekolah nyata = `1.920` porsi.
-- **Angka evaluasi final H1–H4:** *[isi ulang dari `docs/EVALUATION.md` setelah Langkah 14 selesai dengan SA baru & matriks terbaru].*
-- **5 Jurnal referensi:** *[tempel sitasi persis dari Google Doc proposal di `README.md`].*
+  - Batas Juknis hal. 76: maks. **2 kendaraan roda-4** per SPPG (default demo `3 × 800` layak secara kapasitas, `2 × 800` untuk demo peringatan kekurangan 320 porsi).
+- **Angka evaluasi final H1–H4:** *[sementara masih matriks Haversine; isi ulang dari `docs/EVALUATION.md` setelah Langkah 14 selesai].*
+- **5 Jurnal referensi:** sudah tercantum lengkap di `README.md` (Hsu 2007, Moons 2017, Utama 2020, Wang & Jiang 2022, Syahputra 2026 — tanpa jurnal khusus BN).
