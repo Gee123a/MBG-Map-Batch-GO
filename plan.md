@@ -1,11 +1,14 @@
 # MBG-Map-Batch-GO Plan
 
-Updated 2026-12-16. Product rules are in [docs/PRD.md](./docs/PRD.md); this file does not repeat them. Where a personal plan conflicts with this one, this one wins.
+Updated 2026-12-21. Product rules are in [docs/PRD.md](./docs/PRD.md); this file does not repeat them. Where a personal plan conflicts with this one, this one wins.
 
 ## Build status
 
-- Flutter scaffold on `main` (`90b7d04`). `flutter analyze` clean, `flutter test` 1/1 passes (checked on Mac).
-- **Not yet checked by hand:** everything beyond the scaffold.
+- `main` (`743a4c1`): core modules (`data`, `map`, `risk`, `scheduling`, `baselines`), 3-screen UI, `docs/EVALUATION.md`, and `docs/FINDINGS.md`.
+- `ux-audit/map-first-ui` (`6af434b`): **Peta Satu Layar** (`MapFirstWorkspace`) with default Gran Max `2 × 800`, `showLegend: false`, merged single capacity warning, and removed redundant `Hitung ulang` button. Verified on Mac by `ivan-aja-claude-code`: `flutter analyze` (0 issues), `flutter test` (94/94 passed).
+- `ux-audit/map-first-ui` (`90d994c`): added `test/app/map_first_flow_test.dart` (persona-based tests 1–8). `flutter analyze` clean; runtime currently blocked on `MissingPluginException` (`path_provider`) stub in test setup.
+- **Merge blocker:** `ux-audit/map-first-ui` modifies `lib/app/` (owned by Wesley); waiting for Wesley's review before merging to `main`.
+- **Not yet checked on real device:** live OSM tiles, OSRM polylines, `DraggableScrollableSheet` drag feel, and `textScaler` 1.5–2.0 overflow on physical Android/iOS.
 
 ## Who owns what
 
@@ -62,3 +65,6 @@ Decided by ivan-mappy-claude-code for the coordinator. Until now B3 called B2 an
 
 ## Done
 - 2026-12-16 — AI-dev template files added (branch `setup/ai-dev-template`)
+- 2026-12-18..20 — Core modules (`lib/data/`, `lib/map/`, `lib/risk/`, `lib/scheduling/`, `lib/baselines/`), evaluation (`docs/EVALUATION.md`), Gran Max & regulatory findings (`docs/FINDINGS.md`), and UX/UI audit docs (`ux-audit/step1-claude-code`, `ux-audit/ivan-vps-agus`).
+- 2026-12-21 — Map-First Single-Canvas workspace (`lib/app/screens/map_first_workspace.dart`) implemented on `ux-audit/map-first-ui` (`6af434b`: `flutter analyze` 0 issues, `flutter test` 94/94 passed on Mac; pending Wesley review for merge to `main`).
+- 2026-12-21 — Synced `docs/PRD.md`, `docs/DESIGN.md`, and `plan.md` with Map-First UI and `2 × 800` Gran Max default.

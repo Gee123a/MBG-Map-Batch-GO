@@ -4,10 +4,12 @@ import 'package:mbg_map_batch_go/app/app_shell.dart';
 import 'package:mbg_map_batch_go/main.dart';
 
 void main() {
-  testWidgets('MyApp launches AppShell on the Input screen', (tester) async {
+  testWidgets('MyApp launches AppShell on the MapFirstWorkspace', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MyApp());
 
     expect(find.byType(AppShell), findsOneWidget);
-    expect(find.byKey(const ValueKey('screen-input')), findsOneWidget);
+    expect(find.byKey(const ValueKey('screen-map-first')), findsOneWidget);
   });
 }
