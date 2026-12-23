@@ -21,16 +21,16 @@ Editing another member's files needs their OK.
 
 Timeline from the proposal (2.3). Each step lists its owner and what it needs first.
 
-- [ ] 17–18 Dec — Flutter skeleton, 3 screens (Wesley) — no dependency
+- [x] 17–18 Dec — Flutter skeleton, 3 screens (Wesley) — no dependency
 - [ ] 19–20 Dec — school coordinates, travel-time matrix via OpenRouteService (Ivan) — no dependency
 - [ ] 21–22 Dec — flutter_map, markers, colored routes (Nicholas) — needs 19–20 Dec coordinates
 - [ ] 23–26 Dec — matrix as JSON, synthetic data, k-means (Ivan) — needs 19–20 Dec
-- [ ] 27–30 Dec — Simulated Annealing, cooking schedule backward from serve time (Wesley) — needs 23–26 Dec matrix
+- [x] 27–30 Dec — Simulated Annealing, cooking schedule backward from serve time (Wesley) — needs 23–26 Dec matrix
 - [ ] 31 Dec–3 Jan — Bayesian Network for portion risk, cost function, connected to SA (Nicholas) — needs 27–30 Dec SA
 - [ ] 4–6 Jan — baselines, one each (see split below)
   - [ ] B1 greedy nearest-neighbour routes (Ivan) — needs 23–26 Dec data
   - [ ] B2 SA routes only, distance cost (Nicholas) — needs 27–30 Dec SA
-  - [ ] B3 routes then schedule, two separate stages (Wesley) — needs 27–30 Dec SA
+  - [x] B3 routes then schedule, two separate stages (Wesley) — needs 27–30 Dec SA
 - [ ] 7–12 Jan — AI integration, Android and iOS test, evaluation (all) — needs all of the above
 
 ### Baseline split (4–6 Jan)
