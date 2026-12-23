@@ -41,16 +41,21 @@ void main() {
       expect(UserDatasetValidation.lat(double.nan), isNotNull);
       expect(UserDatasetValidation.lng(180.1), isNotNull);
       expect(UserDatasetValidation.portionCount(0), isNotNull);
-      expect(UserDatasetValidation.serveTimeMin(1440), isNotNull);
-      expect(UserDatasetValidation.serveTimeMin(-1), isNotNull);
+      expect(UserDatasetValidation.portionCount(5001), isNotNull);
+      expect(UserDatasetValidation.name('a' * 81), isNotNull);
+      expect(UserDatasetValidation.serveTimeMin(null), isNotNull);
+      expect(UserDatasetValidation.serveTimeMin(299), isNotNull);
+      expect(UserDatasetValidation.serveTimeMin(1201), isNotNull);
     });
 
     test('menerima isian yang benar, termasuk nilai batas', () {
-      expect(UserDatasetValidation.name('SDN 1'), isNull);
+      expect(UserDatasetValidation.name('a' * 80), isNull);
       expect(UserDatasetValidation.lat(-90), isNull);
       expect(UserDatasetValidation.lng(180), isNull);
       expect(UserDatasetValidation.portionCount(1), isNull);
-      expect(UserDatasetValidation.serveTimeMin(1439), isNull);
+      expect(UserDatasetValidation.portionCount(5000), isNull);
+      expect(UserDatasetValidation.serveTimeMin(300), isNull);
+      expect(UserDatasetValidation.serveTimeMin(1200), isNull);
     });
   });
 
@@ -74,6 +79,10 @@ void main() {
 
     test('menangkap koordinat salah ketik', () {
       expect(check([_school(lat: 7.32)]), contains('periksa koordinatnya'));
+      expect(
+        check([_school(lat: _depot.lat, lng: _depot.lng)]),
+        contains('sama dengan dapur'),
+      );
     });
 
     test('constructor menolak data yang tidak valid', () {
@@ -90,6 +99,12 @@ void main() {
       UserDataset.nextSchoolId([_school(), _school(id: 'user_school_3')]),
       'user_school_2',
     );
+  });
+
+  test('6 sekolah nyata lolos validasi, jadi bisa jadi isian awal form', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final real = await MbgDataLoader.loadDataset();
+    expect(UserDatasetValidation.dataset(real.depot, real.schools), isNull);
   });
 
   group('penyimpanan', () {

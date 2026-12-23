@@ -14,13 +14,25 @@ const int kMaxUserSchools = 20;
 /// koordinat yang salah ketik, bukan aturan operasional.
 const double kMaxSchoolDistanceKm = 50;
 
+/// Batas isian form, sesuai docs/SCHOOL_FORM_SPEC.md.
+const int kMaxNameLength = 80;
+const int kMaxSchoolPortions = 5000;
+const int kEarliestServeTimeMin = 5 * 60;
+const int kLatestServeTimeMin = 20 * 60;
+
 /// Aturan validasi isian form dapur dan sekolah. Mengembalikan pesan error,
 /// atau null jika valid.
 class UserDatasetValidation {
   const UserDatasetValidation._();
 
-  static String? name(String? value) =>
-      value == null || value.trim().isEmpty ? 'Nama wajib diisi' : null;
+  static String? name(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return 'Nama wajib diisi';
+    if (text.length > kMaxNameLength) {
+      return 'Nama maksimal $kMaxNameLength karakter';
+    }
+    return null;
+  }
 
   static String? lat(double? value) =>
       _inRange(value, 90) ? null : 'Latitude harus antara -90 dan 90';
@@ -28,12 +40,17 @@ class UserDatasetValidation {
   static String? lng(double? value) =>
       _inRange(value, 180) ? null : 'Longitude harus antara -180 dan 180';
 
-  static String? portionCount(int? value) =>
-      value == null || value < 1 ? 'Porsi harus lebih dari 0' : null;
+  static String? portionCount(int? value) {
+    if (value == null || value < 1) return 'Porsi harus lebih dari 0';
+    if (value > kMaxSchoolPortions) return 'Porsi maksimal $kMaxSchoolPortions';
+    return null;
+  }
 
   static String? serveTimeMin(int? value) =>
-      value == null || value < 0 || value >= 24 * 60
-      ? 'Jam makan harus antara 00:00 dan 23:59'
+      value == null ||
+          value < kEarliestServeTimeMin ||
+          value > kLatestServeTimeMin
+      ? 'Jam makan harus antara 05:00 dan 20:00'
       : null;
 
   /// Pesan error pertama dari seluruh data, atau null jika siap dihitung.
@@ -56,6 +73,9 @@ class UserDatasetValidation {
           serveTimeMin(s.serveTimeMin);
       if (error != null) return '${s.name}: $error';
       if (!ids.add(s.id)) return '${s.name}: id "${s.id}" dipakai dua kali';
+      if (s.lat == depot.lat && s.lng == depot.lng) {
+        return '${s.name}: koordinatnya sama dengan dapur';
+      }
       final km = haversineKm(depot.lat, depot.lng, s.lat, s.lng);
       if (km > kMaxSchoolDistanceKm) {
         return '${s.name}: ${km.round()} km dari dapur, periksa koordinatnya';
