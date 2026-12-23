@@ -172,7 +172,7 @@ class _ResultContent extends StatelessWidget {
                 style: TextStyle(fontSize: 12, color: AppPalette.textMuted),
               ),
               children: [
-                _ComparisonTable(data: data, selected: selected),
+                ComparisonTable(data: data, selected: selected),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(12, 8, 12, 0),
                   child: Text(
@@ -441,8 +441,8 @@ Widget _tableCell(Widget child, {bool right = true}) => Padding(
   ),
 );
 
-class _ComparisonTable extends StatelessWidget {
-  const _ComparisonTable({required this.data, required this.selected});
+class ComparisonTable extends StatelessWidget {
+  const ComparisonTable({super.key, required this.data, required this.selected});
 
   final ScenarioRun data;
   final OptimizationResult selected;

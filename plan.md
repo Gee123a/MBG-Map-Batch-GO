@@ -1,11 +1,14 @@
 # MBG-Map-Batch-GO Plan
 
-Updated 2026-12-16. Product rules are in [docs/PRD.md](./docs/PRD.md); this file does not repeat them. Where a personal plan conflicts with this one, this one wins.
+Updated 2026-12-21. Product rules are in [docs/PRD.md](./docs/PRD.md); this file does not repeat them. Where a personal plan conflicts with this one, this one wins.
 
 ## Build status
 
-- Flutter scaffold on `main` (`90b7d04`). `flutter analyze` clean, `flutter test` 1/1 passes (checked on Mac).
-- **Not yet checked by hand:** everything beyond the scaffold.
+- `main` (`743a4c1`): core modules (`data`, `map`, `risk`, `scheduling`, `baselines`), 3-screen UI, `docs/EVALUATION.md`, and `docs/FINDINGS.md`.
+- `ux-audit/map-first-ui` (`6af434b`): **Peta Satu Layar** (`MapFirstWorkspace`) with default Gran Max `2 × 800`, `showLegend: false`, merged single capacity warning, and removed redundant `Hitung ulang` button. Verified on Mac by `ivan-aja-claude-code`: `flutter analyze` (0 issues), `flutter test` (94/94 passed).
+- `ux-audit/map-first-ui` (`90d994c`): added `test/app/map_first_flow_test.dart` (persona-based tests 1–8). `flutter analyze` clean; runtime currently blocked on `MissingPluginException` (`path_provider`) stub in test setup.
+- 2026-12-23 — Wesley reviewed and merged `ux-audit/map-first-ui` into `main` via `wes`, with fixes: 44 dp filter pills, loading text wraps at textScaler 2.0 on 360 dp, parameter editor stays visible when a run fails. `flutter analyze` clean, `flutter test` 106/106.
+- **Not yet checked on real device:** live OSM tiles, OSRM polylines, `DraggableScrollableSheet` drag feel, and `textScaler` 1.5–2.0 overflow on physical Android/iOS.
 
 ## Who owns what
 
@@ -21,16 +24,16 @@ Editing another member's files needs their OK.
 
 Timeline from the proposal (2.3). Each step lists its owner and what it needs first.
 
-- [ ] 17–18 Dec — Flutter skeleton, 3 screens (Wesley) — no dependency
+- [x] 17–18 Dec — Flutter skeleton, 3 screens (Wesley) — no dependency
 - [ ] 19–20 Dec — school coordinates, travel-time matrix via OpenRouteService (Ivan) — no dependency
 - [ ] 21–22 Dec — flutter_map, markers, colored routes (Nicholas) — needs 19–20 Dec coordinates
 - [ ] 23–26 Dec — matrix as JSON, synthetic data, k-means (Ivan) — needs 19–20 Dec
-- [ ] 27–30 Dec — Simulated Annealing, cooking schedule backward from serve time (Wesley) — needs 23–26 Dec matrix
+- [x] 27–30 Dec — Simulated Annealing, cooking schedule backward from serve time (Wesley) — needs 23–26 Dec matrix
 - [ ] 31 Dec–3 Jan — Bayesian Network for portion risk, cost function, connected to SA (Nicholas) — needs 27–30 Dec SA
 - [ ] 4–6 Jan — baselines, one each (see split below)
   - [ ] B1 greedy nearest-neighbour routes (Ivan) — needs 23–26 Dec data
   - [ ] B2 SA routes only, distance cost (Nicholas) — needs 27–30 Dec SA
-  - [ ] B3 routes then schedule, two separate stages (Wesley) — needs 27–30 Dec SA
+  - [x] B3 routes then schedule, two separate stages (Wesley) — needs 27–30 Dec SA
 - [ ] 7–12 Jan — AI integration, Android and iOS test, evaluation (all) — needs all of the above
 
 ### Baseline split (4–6 Jan)
@@ -62,3 +65,6 @@ Decided by ivan-mappy-claude-code for the coordinator. Until now B3 called B2 an
 
 ## Done
 - 2026-12-16 — AI-dev template files added (branch `setup/ai-dev-template`)
+- 2026-12-18..20 — Core modules (`lib/data/`, `lib/map/`, `lib/risk/`, `lib/scheduling/`, `lib/baselines/`), evaluation (`docs/EVALUATION.md`), Gran Max & regulatory findings (`docs/FINDINGS.md`), and UX/UI audit docs (`ux-audit/step1-claude-code`, `ux-audit/ivan-vps-agus`).
+- 2026-12-21 — Map-First Single-Canvas workspace (`lib/app/screens/map_first_workspace.dart`) implemented on `ux-audit/map-first-ui` (`6af434b`: `flutter analyze` 0 issues, `flutter test` 94/94 passed on Mac; pending Wesley review for merge to `main`).
+- 2026-12-21 — Synced `docs/PRD.md`, `docs/DESIGN.md`, and `plan.md` with Map-First UI and `2 × 800` Gran Max default.

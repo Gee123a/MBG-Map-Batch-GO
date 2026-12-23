@@ -1,6 +1,6 @@
 # Design: MBG-Map-Batch-GO
 
-Status: disetujui Ivan (18 Dec 2026). Nilai bertanda **(usulan)** adalah pilihan yang sudah disetujui, dan mengikat kode mulai sekarang. Perubahan lewat revisi dokumen ini.
+Status: disetujui Ivan (18 Dec 2026); disinkronkan 21 Dec 2026 dengan **Peta Satu Layar** (`ux-audit/map-first-ui`, menunggu review Wesley untuk `lib/app/`). Nilai bertanda **(usulan)** adalah pilihan yang sudah disetujui, dan mengikat kode mulai sekarang. Perubahan lewat revisi dokumen ini.
 
 ## 1. Prinsip
 
@@ -48,21 +48,23 @@ Alasan: palet ini hanya **pengodean data** untuk membedakan rute di peta dan tab
 
 ## 4. Komponen
 
-- **Tombol utama:** latar `primary`, teks putih, tinggi 48dp, lebar penuh di layar Input. Saat berjalan: nonaktif dengan label "Sedang berjalan…". Alasan: tinggi 48dp melebihi target sentuh 44px.
-- **Form Input:** label di atas setiap field (bukan placeholder saja). Pilihan 2–3 opsi (Suhu makanan, Jenis menu, Kondisi jalan macet) memakai `SegmentedButton` atau `ChoiceChip`; Data sekolah dan Metode tetap dropdown. Pesan galat di bawah field dengan teks `danger`. Field dikelompokkan dalam satu kartu bertajuk "Skenario", "Kendaraan", dan "Metode".
-- **Hierarki layar Hasil (urutan dari atas, fokus utama tim operasional dapur SPPG):**
-  1. **Ringkasan operasional** (satu kartu): status aman (`%` porsi aman, total porsi vs kapasitas total, kendaraan terpakai mis. `2/3`, jam mulai masak paling awal), data sekolah, dan peringatan `danger` jika kapasitas kurang (`capacity-warning`). Alasan: pengambil keputusan & perencana dapur langsung melihat kesiapan operasional dalam satu pandangan.
-  2. **Jadwal per kendaraan** (satu kartu per `K1..Kn`): judul kendaraan dengan jam mulai masak, selesai masak, dan berangkat; daftar sekolah di bawahnya dengan kolom tetap yang sama untuk setiap kartu dan pil status yang mudah dibaca.
-  3. **Perbandingan metode (Evaluasi B1–B3)** dalam bagian yang bisa dibuka/tutup (`ExpansionTile`, default tertutup agar layar utama tetap bersih untuk operasional, tetap menjaga kunci `vehicles-used-N` saat dibuka): baris metode utama disorot dengan latar `#ECFDF5` + ikon centang + teks tebal, kolom Metode tetap diam saat angka digulir, kolom angka rata kanan, header `textMuted` 12sp tebal, dan catatan jarak matriks perkiraan.
+- **Tombol utama:** latar `primary`, teks putih, tinggi 48dp. Di `MapFirstWorkspace`, tombol **`Terapkan & Hitung`** di editor parameter menonaktifkan diri dengan label `"Sedang menghitung…"` saat solver berjalan.
+- **Peta Satu Layar (`MapFirstWorkspace`, aktif di `AppShell` pada branch `ux-audit/map-first-ui`):**
+  - **Kanvas peta penuh:** `MbgMapView` dengan `showLegend: false` (legenda sudut disembunyikan agar peta bersih; atribusi OSM tetap tampil) dan `onSchoolTap` aktif.
+  - **Bilah parameter mengambang (`top-param-bar`):** chip ringkas aktif (`6 Sekolah` / `N Sintetis`, `2×800` default Gran Max, suhu, kondisi jalan `Lancar`/`Macet`) + ikon `tune`. Ketuk membuka sheet ke ukuran penuh.
+  - **Baris filter kendaraan (`_VehicleFilterRow`):** pil horizontal `Semua`, `K1`, `K2`, ... dengan titik warna kendaraan.
+  - **Bottom sheet 3 tingkat (`DraggableScrollableSheet`, snap `0.25` / `0.56` / `0.90`):**
+    1. *Ringkasan (Peek `0.25`):* `% Aman` (`safe-percent`), armada terpakai (mis. `2/2 Armada`), jam mulai masak paling awal, jarak km (matriks), lencana `Data sintetis` bila sintetis, serta **satu banner peringatan kapasitas** gabungan (`capacity-warning` jika total kapasitas < total porsi, atau `overload-warning` hanya jika total cukup tapi ada kendaraan melebihi batas). Tombol `Hitung ulang` terpisah dihapus dari peek.
+    2. *Detail & Jadwal (Setengah `0.56`):* kartu sorotan sekolah terpilih (`selected-school-card`) saat marker diketuk (nama, kendaraan `#urut`, porsi, jam tiba/sajian, pil status, tombol tutup `×`), diikuti kartu timeline **Jadwal Masak & Antar** per `K1..Kn`.
+    3. *Editor & Perbandingan (Penuh `0.90`):* form `Ubah Parameter & Armada Gran Max` (`AutovalidateMode.onUserInteraction`) dengan stepper `- / +` kendaraan (`1..20`), preset kapasitas **`800 Standar`** / **`1100 Jumbo`**, bar kapasitas langsung (`LinearProgressIndicator`), dropdown `Data sekolah` & `Metode`, chip suhu/menu/jalan, tombol `Terapkan & Hitung`, serta tabel **`ComparisonTable`** (`Perbandingan Metode (B1–B3)`, menjaga kunci `vehicles-used-N`, baris terpilih disorot latar `#ECFDF5` + ikon centang + teks tebal).
 - **Status jadwal:** pil dengan titik dan teks. Jika lebih dari satu status, tampilkan semuanya, misalnya "Tidak aman, terlambat".
-- **Peta:** kartu peta dengan legenda kecil di pojok kiri bawah: depot, sekolah bernomor, dan daftar `K1..Kn` dengan warna serta garis contoh. Atribusi OSM tetap terlihat.
-- **Navigasi bawah:** tiga item (Input, Peta, Hasil), ikon dengan label; item aktif memakai `primary`.
+- **Widget 3 layar lama (legacy):** `InputScreen`, `MapScreen` (dengan legenda pojok kiri bawah), dan `ResultScreen` (dengan `ExpansionTile` perbandingan) masih ada di `lib/app/screens/` menunggu review Wesley dan keputusan pembersihan.
 
 ## 5. Keadaan (state)
 
 - **Memuat:** indikator kecil di dalam kartu hasil, bukan layar kosong.
 - **Gagal memuat data:** kartu galat dengan pesan singkat dan saran tindakan. Tanpa stack trace.
-- **Kapasitas tidak cukup:** peringatan `danger` di ringkasan kartu, dengan total porsi dan total kapasitas.
+- **Kapasitas tidak cukup:** **satu** peringatan `danger` gabungan di ringkasan sheet (`capacity-warning` saat `isOverCapacity`, atau `overload-warning` hanya saat `!isOverCapacity && overloadPortions > 0`), tanpa banner ganda. Default Gran Max `2 × 800` pada 1.920 porsi nyata sengaja menampilkan peringatan kekurangan 320 porsi.
 - **Data sintetis:** label "Data sintetis" di kartu ringkasan Hasil dan di legenda Peta.
 
 ## 6. Peta
