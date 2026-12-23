@@ -282,7 +282,7 @@ void main() {
     );
 
     testWidgets(
-      '4. Mengurangi armada ke 2x800 memunculkan 1 peringatan kapasitas',
+      '4. Armada 2x800 memunculkan peringatan kapasitas; preset 1100 Jumbo menghapusnya',
       (tester) async {
         await _pumpWorkspace(tester);
         expect(find.byKey(const ValueKey('capacity-warning')), findsNothing);
@@ -306,6 +306,22 @@ void main() {
           ),
           findsOneWidget,
         );
+
+        // Alur demo: pilih preset 1100 Jumbo, peringatan kapasitas hilang.
+        await _expandSheetToFull(tester);
+        await _scrollSheetTo(tester, find.text('1100 Jumbo'));
+        await tester.tap(find.text('1100 Jumbo'));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text('2200 / 1920 porsi (Cukup)'), findsOneWidget);
+
+        await _scrollSheetTo(tester, find.text('Terapkan & Hitung'));
+        await tester.tap(find.text('Terapkan & Hitung'));
+        await _waitForScenario(tester);
+        await _scrollSheetToTop(tester);
+
+        expect(find.text('2×1100'), findsOneWidget);
+        expect(find.byKey(const ValueKey('capacity-warning')), findsNothing);
+        expect(find.byKey(const ValueKey('overload-warning')), findsNothing);
       },
     );
 
