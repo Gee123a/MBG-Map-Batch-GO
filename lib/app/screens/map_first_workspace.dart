@@ -188,6 +188,37 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
           final data = snapshot.data;
           final hasError = snapshot.hasError;
 
+          Widget buildEditor(int? totalPortions) {
+            return _ParameterEditorSection(
+              formKey: _formKey,
+              draftDataset: _draftDataset,
+              draftMethod: _draftMethod,
+              draftTemp: _draftTemp,
+              draftMenu: _draftMenu,
+              draftTraffic: _draftTraffic,
+              draftVehicles: _draftVehicles,
+              vehicleController: _vehicleController,
+              capacityController: _capacityController,
+              totalPortions: totalPortions,
+              running: _running,
+              onDatasetChanged: (v) => setState(() => _draftDataset = v),
+              onMethodChanged: (v) => setState(() => _draftMethod = v),
+              onTempChanged: (v) => setState(() => _draftTemp = v),
+              onMenuChanged: (v) => setState(() => _draftMenu = v),
+              onTrafficChanged: (v) => setState(() => _draftTraffic = v),
+              onStepVehicles: _stepVehicles,
+              onCapacityPreset: _setCapacityPreset,
+              onVehiclesTyped: (v) {
+                final parsed = int.tryParse(v.trim());
+                if (parsed != null && parsed >= 1) {
+                  setState(() => _draftVehicles = parsed);
+                }
+              },
+              onCapacityTyped: (_) => setState(() {}),
+              onApply: _applyDraft,
+            );
+          }
+
           return Stack(
             children: [
               // 1. Kanvas Peta Penuh
@@ -238,9 +269,7 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(20),
                       ),
-                      border: Border(
-                        top: BorderSide(color: AppPalette.border),
-                      ),
+                      border: Border(top: BorderSide(color: AppPalette.border)),
                     ),
                     child: ListView(
                       controller: scrollController,
@@ -258,9 +287,13 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
                             ),
                           ),
                         ),
-                        if (hasError)
-                          _ErrorCard(onRetry: () => _runScenario(_activeSelection))
-                        else if (data == null)
+                        if (hasError) ...[
+                          _ErrorCard(
+                            onRetry: () => _runScenario(_activeSelection),
+                          ),
+                          const SizedBox(height: 12),
+                          buildEditor(null),
+                        ] else if (data == null)
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 20),
                             child: Row(
@@ -274,9 +307,11 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
                                   ),
                                 ),
                                 SizedBox(width: 12),
-                                Text(
-                                  'Menghitung rute dan jadwal…',
-                                  style: TextStyle(color: AppPalette.text),
+                                Flexible(
+                                  child: Text(
+                                    'Menghitung rute dan jadwal…',
+                                    style: TextStyle(color: AppPalette.text),
+                                  ),
                                 ),
                               ],
                             ),
@@ -295,39 +330,7 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
                           ],
                           _ScheduleTimelineSection(data: data),
                           const SizedBox(height: 20),
-                          _ParameterEditorSection(
-                            formKey: _formKey,
-                            draftDataset: _draftDataset,
-                            draftMethod: _draftMethod,
-                            draftTemp: _draftTemp,
-                            draftMenu: _draftMenu,
-                            draftTraffic: _draftTraffic,
-                            draftVehicles: _draftVehicles,
-                            vehicleController: _vehicleController,
-                            capacityController: _capacityController,
-                            totalPortions: data.totalPortions,
-                            running: _running,
-                            onDatasetChanged: (v) =>
-                                setState(() => _draftDataset = v),
-                            onMethodChanged: (v) =>
-                                setState(() => _draftMethod = v),
-                            onTempChanged: (v) =>
-                                setState(() => _draftTemp = v),
-                            onMenuChanged: (v) =>
-                                setState(() => _draftMenu = v),
-                            onTrafficChanged: (v) =>
-                                setState(() => _draftTraffic = v),
-                            onStepVehicles: _stepVehicles,
-                            onCapacityPreset: _setCapacityPreset,
-                            onVehiclesTyped: (v) {
-                              final parsed = int.tryParse(v.trim());
-                              if (parsed != null && parsed >= 1) {
-                                setState(() => _draftVehicles = parsed);
-                              }
-                            },
-                            onCapacityTyped: (_) => setState(() {}),
-                            onApply: _applyDraft,
-                          ),
+                          buildEditor(data.totalPortions),
                           const SizedBox(height: 20),
                           const Text(
                             'Perbandingan Metode (B1–B3)',
@@ -516,11 +519,7 @@ class _MiniChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: fg,
-        ),
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
       ),
     );
   }
@@ -591,29 +590,32 @@ class _FilterPill extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(999),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: selected ? Colors.white : dotColor,
-                  shape: BoxShape.circle,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: selected ? Colors.white : dotColor,
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : AppPalette.text,
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: selected ? Colors.white : AppPalette.text,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -659,10 +661,7 @@ class _PeekSummaryHeader extends StatelessWidget {
             ),
             if (data.isSynthetic)
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 2,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: AppPalette.warnTint,
                   borderRadius: BorderRadius.circular(999),
@@ -998,10 +997,7 @@ class _TimelineStopRow extends StatelessWidget {
                   '${formatMinuteOfDay(stop.serveTimeMin)} · '
                   'Umur ${stop.foodAgeMin.round()} mnt',
                   style: figureStyle(
-                    const TextStyle(
-                      fontSize: 12,
-                      color: AppPalette.textMuted,
-                    ),
+                    const TextStyle(fontSize: 12, color: AppPalette.textMuted),
                   ),
                 ),
               ],
@@ -1086,7 +1082,9 @@ class _ParameterEditorSection extends StatelessWidget {
   final int draftVehicles;
   final TextEditingController vehicleController;
   final TextEditingController capacityController;
-  final int totalPortions;
+
+  /// Null saat skenario gagal dan total porsi belum diketahui.
+  final int? totalPortions;
   final bool running;
   final ValueChanged<DatasetChoice> onDatasetChanged;
   final ValueChanged<MethodChoice> onMethodChanged;
@@ -1104,10 +1102,11 @@ class _ParameterEditorSection extends StatelessWidget {
     final parsedVehicles = int.tryParse(vehicleController.text.trim()) ?? 0;
     final parsedCap = int.tryParse(capacityController.text.trim()) ?? 0;
     final previewCap = math.max(0, parsedVehicles * parsedCap);
-    final ratio = totalPortions > 0
-        ? (previewCap / totalPortions).clamp(0.0, 1.0)
+    final total = totalPortions;
+    final ratio = total != null && total > 0
+        ? (previewCap / total).clamp(0.0, 1.0)
         : 1.0;
-    final deficit = math.max(0, totalPortions - previewCap);
+    final deficit = total == null ? 0 : math.max(0, total - previewCap);
 
     return Form(
       key: formKey,
@@ -1193,27 +1192,29 @@ class _ParameterEditorSection extends StatelessWidget {
                 int.tryParse(v?.trim() ?? ''),
               ),
             ),
-            const SizedBox(height: 10),
-            LinearProgressIndicator(
-              value: ratio,
-              backgroundColor: AppPalette.border,
-              color: deficit > 0 ? AppPalette.danger : AppPalette.primary,
-              minHeight: 6,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              deficit > 0
-                  ? '$previewCap / $totalPortions porsi (Kurang $deficit)'
-                  : '$previewCap / $totalPortions porsi (Cukup)',
-              style: figureStyle(
-                TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: deficit > 0 ? AppPalette.danger : AppPalette.primary,
+            if (total != null) ...[
+              const SizedBox(height: 10),
+              LinearProgressIndicator(
+                value: ratio,
+                backgroundColor: AppPalette.border,
+                color: deficit > 0 ? AppPalette.danger : AppPalette.primary,
+                minHeight: 6,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                deficit > 0
+                    ? '$previewCap / $total porsi (Kurang $deficit)'
+                    : '$previewCap / $total porsi (Cukup)',
+                style: figureStyle(
+                  TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: deficit > 0 ? AppPalette.danger : AppPalette.primary,
+                  ),
                 ),
               ),
-            ),
+            ],
             const SizedBox(height: 12),
             DropdownButtonFormField<DatasetChoice>(
               initialValue: draftDataset,

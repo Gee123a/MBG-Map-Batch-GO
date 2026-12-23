@@ -7,7 +7,7 @@ Updated 2026-12-21. Product rules are in [docs/PRD.md](./docs/PRD.md); this file
 - `main` (`743a4c1`): core modules (`data`, `map`, `risk`, `scheduling`, `baselines`), 3-screen UI, `docs/EVALUATION.md`, and `docs/FINDINGS.md`.
 - `ux-audit/map-first-ui` (`6af434b`): **Peta Satu Layar** (`MapFirstWorkspace`) with default Gran Max `2 × 800`, `showLegend: false`, merged single capacity warning, and removed redundant `Hitung ulang` button. Verified on Mac by `ivan-aja-claude-code`: `flutter analyze` (0 issues), `flutter test` (94/94 passed).
 - `ux-audit/map-first-ui` (`90d994c`): added `test/app/map_first_flow_test.dart` (persona-based tests 1–8). `flutter analyze` clean; runtime currently blocked on `MissingPluginException` (`path_provider`) stub in test setup.
-- **Merge blocker:** `ux-audit/map-first-ui` modifies `lib/app/` (owned by Wesley); waiting for Wesley's review before merging to `main`.
+- 2026-12-23 — Wesley reviewed and merged `ux-audit/map-first-ui` into `main` via `wes`, with fixes: 44 dp filter pills, loading text wraps at textScaler 2.0 on 360 dp, parameter editor stays visible when a run fails. `flutter analyze` clean, `flutter test` 106/106.
 - **Not yet checked on real device:** live OSM tiles, OSRM polylines, `DraggableScrollableSheet` drag feel, and `textScaler` 1.5–2.0 overflow on physical Android/iOS.
 
 ## Who owns what

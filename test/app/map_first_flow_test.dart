@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -96,7 +97,8 @@ Future<void> _waitForScenario(WidgetTester tester) async {
         find.text('Sedang menghitung…').evaluate().isNotEmpty ||
         find.byType(CircularProgressIndicator).evaluate().isNotEmpty;
     final mapFinder = find.byType(MbgMapView);
-    final mapReady = mapFinder.evaluate().isNotEmpty &&
+    final mapReady =
+        mapFinder.evaluate().isNotEmpty &&
         tester.widget<MbgMapView>(mapFinder).onSchoolTap != null;
 
     if (!stillRunning && mapReady) {
@@ -139,6 +141,28 @@ Future<void> _pumpWorkspace(WidgetTester tester) async {
   await _waitForScenario(tester);
 }
 
+/// Membuka MapFirstWorkspace di layar 360×780 dengan textScaler 2.0.
+Future<void> _pumpLargeText360(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(360, 780);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  final osrm = _StubOsrmRouteService();
+  addTearDown(osrm.close);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: ThemeData(fontFamily: _loadedFontFamily),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: const TextScaler.linear(2.0)),
+        child: child!,
+      ),
+      home: MapFirstWorkspace(osrm: osrm),
+    ),
+  );
+}
+
 /// Membuka bottom sheet ke ukuran penuh lewat bilah parameter atas.
 Future<void> _expandSheetToFull(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('top-param-bar')));
@@ -158,11 +182,7 @@ Future<void> _scrollSheetTo(
         matching: find.byType(Scrollable),
       )
       .first;
-  await tester.scrollUntilVisible(
-    finder,
-    delta,
-    scrollable: sheetScrollable,
-  );
+  await tester.scrollUntilVisible(finder, delta, scrollable: sheetScrollable);
   await tester.pump(const Duration(milliseconds: 100));
 }
 
@@ -203,7 +223,9 @@ void main() {
         expect(find.byKey(const ValueKey('capacity-warning')), findsOneWidget);
         expect(find.byKey(const ValueKey('overload-warning')), findsNothing);
         expect(
-          find.textContaining('Kapasitas 1600 < 1920 porsi (kurang 320 porsi).'),
+          find.textContaining(
+            'Kapasitas 1600 < 1920 porsi (kurang 320 porsi).',
+          ),
           findsOneWidget,
         );
       },
@@ -226,10 +248,7 @@ void main() {
           find.byKey(const ValueKey('selected-school-card')),
           findsOneWidget,
         );
-        expect(
-          find.textContaining(targetSchool.name),
-          findsWidgets,
-        );
+        expect(find.textContaining(targetSchool.name), findsWidgets);
         expect(find.textContaining('Tiba '), findsWidgets);
         expect(find.textContaining('Sajian '), findsWidgets);
 
@@ -370,8 +389,9 @@ void main() {
         expect(find.byType(ComparisonTable), findsOneWidget);
         expect(find.byKey(const ValueKey('vehicles-used-0')), findsOneWidget);
 
-        final methodDropdown =
-            find.byType(DropdownButtonFormField<MethodChoice>);
+        final methodDropdown = find.byType(
+          DropdownButtonFormField<MethodChoice>,
+        );
         await _scrollSheetTo(tester, methodDropdown, delta: -240);
         await tester.tap(methodDropdown);
         await tester.pump(const Duration(milliseconds: 250));
@@ -394,8 +414,9 @@ void main() {
         await _pumpWorkspace(tester);
         await _expandSheetToFull(tester);
 
-        final datasetDropdown =
-            find.byType(DropdownButtonFormField<DatasetChoice>);
+        final datasetDropdown = find.byType(
+          DropdownButtonFormField<DatasetChoice>,
+        );
         await _scrollSheetTo(tester, datasetDropdown);
         await tester.tap(datasetDropdown);
         await tester.pump(const Duration(milliseconds: 250));
@@ -413,6 +434,99 @@ void main() {
 
         final mapView = tester.widget<MbgMapView>(find.byType(MbgMapView));
         expect(mapView.isSynthetic, isTrue);
+      },
+    );
+  });
+
+  group('Ketahanan tata letak & status gagal', () {
+    testWidgets('9. Pil filter kendaraan punya target sentuh minimal 44 dp', (
+      tester,
+    ) async {
+      await _pumpWorkspace(tester);
+
+      final pill = find
+          .ancestor(of: find.text('Semua'), matching: find.byType(InkWell))
+          .first;
+      expect(tester.getSize(pill).height, greaterThanOrEqualTo(44));
+    });
+
+    testWidgets(
+      '10a. Status memuat di 360 dp dan textScaler 2.0 tidak overflow',
+      (tester) async {
+        // Asset tidak pernah selesai dimuat, jadi layar tetap di status memuat.
+        final pending = Completer<ByteData?>();
+        tester.binding.defaultBinaryMessenger.setMockMessageHandler(
+          'flutter/assets',
+          (_) => pending.future,
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMessageHandler(
+            'flutter/assets',
+            null,
+          ),
+        );
+        await _pumpLargeText360(tester);
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(find.text('Menghitung rute dan jadwal…'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('10b. Hasil di 360 dp dan textScaler 2.0 tidak overflow', (
+      tester,
+    ) async {
+      await _pumpLargeText360(tester);
+      await _waitForScenario(tester);
+      expect(find.byKey(const ValueKey('safe-percent')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      '11. Saat skenario gagal, editor parameter tetap bisa dipakai',
+      (tester) async {
+        // Semua asset gagal dimuat, jadi ScenarioRunner.run melempar error.
+        tester.binding.defaultBinaryMessenger.setMockMessageHandler(
+          'flutter/assets',
+          (_) async => null,
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMessageHandler(
+            'flutter/assets',
+            null,
+          ),
+        );
+        tester.view.physicalSize = const Size(412, 915);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final osrm = _StubOsrmRouteService();
+        addTearDown(osrm.close);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(fontFamily: _loadedFontFamily),
+            home: MapFirstWorkspace(osrm: osrm),
+          ),
+        );
+        for (
+          var i = 0;
+          i < 100 && find.text('Coba lagi').evaluate().isEmpty;
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+
+        expect(find.text('Coba lagi'), findsOneWidget);
+        await _expandSheetToFull(tester);
+        await _scrollSheetTo(tester, find.text('Terapkan & Hitung'));
+        expect(find.text('Terapkan & Hitung'), findsOneWidget);
+        // Total porsi belum diketahui, jadi pratinjau kapasitas disembunyikan.
+        expect(find.textContaining('porsi (Cukup)'), findsNothing);
+        expect(find.textContaining('porsi (Kurang'), findsNothing);
       },
     );
   });
