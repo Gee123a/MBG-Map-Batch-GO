@@ -79,19 +79,19 @@ test/                       # Unit & widget tests
 - **OSRM untuk tampilan rute:** `OsrmRouteService` memakai server publik `router.project-osrm.org` dengan timeout 4 detik, cache di memori, dan otomatis fallback ke garis lurus jika offline atau gagal.
 - **CPT Bayesian Network:** Tabel probabilitas bersyarat (CPT) pada `PortionRiskBn` disusun berdasarkan asumsi tim dan prinsip regulasi pangan, bukan kalibrasi data laboratorium langsung.
 - **Independensi perbandingan SA vs B1/B3:** Pada `ScenarioRunner`, SA multi-start memakai titik awal dari k-means serta rute B1/B3, sehingga hasil SA tidak pernah lebih buruk dari B1/B3 namun perbandingan bukan sepenuhnya independen.
-- **Model armada & single-rit:** Saat ini `ScenarioConfig` memakai kapasitas seragam dan 1 rit per kendaraan; asumsi box Gran Max standar mengacu spesifikasi box aluminium tanpa baris insulasi di Juknis BGN hal. 177–178 (perlu konfirmasi karoseri/lapangan).
+- **Model armada, batas Juknis, & single-rit:** Saat ini `ScenarioConfig` memakai kapasitas seragam dan 1 rit per kendaraan. **Default aplikasi `3 × 800`** dipilih agar 1.920 porsi nyata layak saat demo, **melebihi batas Juknis BGN hal. 76** (maksimal **2 kendaraan roda-4** per SPPG). Untuk mendemokan peringatan kapasitas di bawah batas Juknis, ubah armada ke **`2 × 800`** (`1.600 < 1.920`, kurang 320 porsi). Asumsi box Gran Max standar mengacu spesifikasi box aluminium tanpa baris insulasi di Juknis BGN hal. 177–178 (perlu konfirmasi karoseri/lapangan).
 - **Kinerja perangkat (H4) & data final:** Waktu hitung optimasi perlu diukur langsung pada perangkat HP fisik sebelum demo, dan angka evaluasi di `docs/EVALUATION.md` harus diperbarui setelah SA baru (`swap` + `T0 = 500`) selesai dijalankan.
 
 ## Referensi Jurnal (Rubrik Reference ≥ 5 Jurnal)
-> **Perhatian:** Judul, penulis, tahun, dan DOI **wajib ditempel persis dari Google Doc proposal tim** sebelum dikumpulkan (jangan mengarang sitasi).
+Disalin dari PDF proposal ALP tim (**tidak ada jurnal khusus Bayesian Network di proposal**, jadi struktur BN dijelaskan sebagai model probabilistik asumsi tim berbasis prinsip keamanan pangan):
 
 | # | Penulis & Tahun | Judul Jurnal / Artikel | Topik yang Didukung |
 |---|---|---|---|
-| 1 | *[isi dari Google Doc]* | *[isi dari Google Doc]* | Simulated Annealing / optimasi rute (VRP) |
-| 2 | *[isi dari Google Doc]* | *[isi dari Google Doc]* | K-means clustering / pengelompokan lokasi |
-| 3 | *[isi dari Google Doc]* | *[isi dari Google Doc]* | Bayesian Network / penilaian risiko pangan |
-| 4 | *[isi dari Google Doc]* | *[isi dari Google Doc]* | Keamanan pangan / *hot holding* & batas 4 jam |
-| 5 | *[isi dari Google Doc]* | *[isi dari Google Doc]* | Logistik makanan / program makan sekolah |
+| 1 | Hsu, C.-I., Hung, S.-F., & Li, H.-C. (2007) | Vehicle routing problem with time-windows for perishable food delivery. *Journal of Food Engineering, 80*(2), 465–475. | Mutu pangan turun karena waktu dan suhu |
+| 2 | Moons, S., Ramaekers, K., Caris, A., & Arda, Y. (2017) | Integrating production scheduling and vehicle routing decisions at the operational decision level: A review and discussion. *Computers & Industrial Engineering, 104*, 224–245. | Jadwal masak + rute |
+| 3 | Utama, D. M., Dewi, S. K., Wahid, A., & Santoso, I. (2020) | The vehicle routing problem for perishable goods: A systematic review. *Cogent Engineering, 7*(1), 1816148. https://doi.org/10.1080/23311916.2020.1816148 | Metaheuristik / SA |
+| 4 | Wang, W., & Jiang, L. (2022) | Two-stage solution for meal delivery routing optimization on time-sensitive customer satisfaction. *Journal of Advanced Transportation, 2022*, 9711074. https://doi.org/10.1155/2022/9711074 | Kelompokkan dulu, lalu rute (k-means) |
+| 5 | Syahputra, I., dkk. (2026) | Optimasi distribusi makan bergizi gratis berbasis vehicle routing problem with time windows (VRPTW). *Management of Information System Journal, 4*(3), 266–273. | Distribusi MBG, dasar B2 |
 
 Rujukan regulasi & operasional yang sudah diverifikasi di [docs/FINDINGS.md](docs/FINDINGS.md):
 - Juknis BGN Penyelenggaraan MBG (PDF primer, hal. 47 batas 4 jam, hal. 76 batas armada, hal. 176–178 spesifikasi box).

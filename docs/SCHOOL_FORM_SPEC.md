@@ -11,8 +11,8 @@ Memungkinkan pengguna menambah, mengubah, dan menghapus data sekolah serta mengu
 | Field | Tipe UI | Properti `School` | Wajib | Validasi |
 |---|---|---|---|---|
 | Nama sekolah | `TextFormField` | `name` | Ya | Tidak kosong setelah `trim()`, maks 80 karakter |
-| Latitude (`lat`) | Input angka manual | `lat` | Ya | Angka valid di `[-90, 90]`, bukan duplikat tepat koordinat depot |
-| Longitude (`lng`) | Input angka manual | `lng` | Ya | Angka valid di `[-180, 180]`, bukan duplikat tepat koordinat depot |
+| Latitude (`lat`) | Input angka manual | `lat` | Ya | Angka valid di `[-90, 90]`, bukan duplikat tepat koordinat depot, jarak `<= 50 km` dari dapur |
+| Longitude (`lng`) | Input angka manual | `lng` | Ya | Angka valid di `[-180, 180]`, bukan duplikat tepat koordinat depot, jarak `<= 50 km` dari dapur |
 | Jumlah porsi | Number field | `portionCount` | Ya | Bilangan bulat `>= 1` dan `<= 5000` |
 | Jam makan | Time picker (jam:menit) | `serveTimeMin` | Ya | Disimpan sebagai menit dari tengah malam (mis. `12:00` → `720`), rentang realistis `05:00`–`20:00` |
 
@@ -27,9 +27,12 @@ Memungkinkan pengguna menambah, mengubah, dan menghapus data sekolah serta mengu
 
 > **Catatan `lib/map/`:** Koordinat sengaja memakai **input manual `lat`/`lng`** (dengan nilai awal dekat depot) supaya tidak perlu menambahkan callback `onMapTap` di `MbgMapView` (milik Nicholas). Tap langsung di peta untuk memilih koordinat dapat dipertimbangkan sebagai pengembangan lanjutan setelah demo.
 
-Field internal sekolah yang diisi otomatis:
-- `id`: ID unik yang tidak bentrok dengan `'depot'` atau ID sekolah yang sudah ada (mis. `custom_<timestamp>` atau slug + counter saat tambah; tetap sama saat ubah).
-- `isSynthetic`: `false` untuk sekolah yang diinput pengguna.
+Field internal & batas dataset (selaras dengan `UserDatasetValidation` pada `alp-fixes-code` `8e83f17`):
+- `id`: ID unik otomatis dengan format **`user_school_n`** (tidak bentrok dengan `'depot'` atau ID sekolah yang sudah ada; tetap sama saat ubah).
+- Jumlah sekolah: minimal **1** dan maksimal **20 sekolah**.
+- Jarak maksimum: koordinat sekolah lebih dari **50 km** dari dapur ditolak untuk mencegah salah ketik.
+- `isSynthetic`: `false` untuk sekolah yang diinput pengguna (tampilkan keterangan **"waktu tempuh perkiraan"**, jangan label **"Data sintetis"**).
+- Empat aturan spesifikasi (`name <= 80`, `portionCount <= 5000`, `serveTime` `05:00–20:00`, koordinat sekolah ≠ dapur) sudah diterapkan di `UserDatasetValidation` (`8e83f17`).
 
 ## 3. Alur Interaksi Pengguna (Selaras dengan `MapFirstWorkspace`)
 1. **Tambah sekolah:** Pengguna membuka bottom sheet editor → menekan **`Tambah sekolah`** → muncul modal/bottom sheet form → isi nama, `lat`/`lng`, porsi, jam makan → tekan **`Simpan`**.
