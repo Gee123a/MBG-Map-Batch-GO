@@ -12,7 +12,8 @@ Proyek ini dikembangkan untuk **ALP Artificial Intelligence 2026** dan terkait d
   - **B1 (Greedy):** Nearest-neighbour tanpa optimasi gabungan.
   - **B2 (SA Rute Saja):** SA yang hanya meminimalkan jarak tempuh.
   - **B3 (Rute lalu Jadwal):** SA rute dengan penalti muatan, lalu jadwal masak mundur dihitung terpisah.
-- **Visualisasi Peta:** Menampilkan depot (SPPG), sekolah, dan rute kendaraan di peta (`flutter_map`) dengan dukungan polyline jalan raya opsional dari OSRM (`OsrmRouteService`).
+- **Visualisasi Peta Satu Layar (`MapFirstWorkspace`):** Layar utama `AppShell` menampilkan peta penuh (`flutter_map`, `showLegend: false`, atribusi OSM tetap tampil), bilah parameter mengambang, filter kendaraan (`Semua / K1..Kn`), dan *bottom sheet* 3 tingkat (*peek*, *half*, *full*) berisi ringkasan operasional, kartu detail sekolah (`selected-school-card`), timeline jadwal masak & antar, editor parameter, serta tabel perbandingan B1–B3. Target default armada adalah **`3 × 800`** (layak untuk 1.920 porsi nyata); pilih **`2 × 800`** untuk mendemokan peringatan kekurangan kapasitas (`1.600 < 1.920`, kurang 320 porsi).
+- **Polyline Jalan (OSRM):** Mendukung polyline mengikuti jalan dari `OsrmRouteService` dengan cache di memori dan otomatis fallback ke garis lurus jika offline atau gagal.
 
 ## Metode AI & Fungsi Biaya
 Fungsi biaya (`lib/risk/cost_function.dart`) mengevaluasi setiap solusi rute dengan rumus:
@@ -76,14 +77,32 @@ test/                       # Unit & widget tests
 ## Batasan Saat Ini
 - **Matriks waktu tempuh:** Jika matriks OpenRouteService belum diambil ulang, data default dan skenario sintetis menggunakan perkiraan `TravelMatrix.fromHaversine` (`roadFactor = 1.3`, `avgSpeedKmh = 25.0`).
 - **OSRM untuk tampilan rute:** `OsrmRouteService` memakai server publik `router.project-osrm.org` dengan timeout 4 detik, cache di memori, dan otomatis fallback ke garis lurus jika offline atau gagal.
-- **CPT Bayesian Network:** Tabel probabilitas bersyarat (CPT) pada `PortionRiskBn` disusun berdasarkan asumsi tim dan literatur referensi, bukan kalibrasi data laboratorium langsung.
-- **Model kapasitas kendaraan:** Saat ini `ScenarioConfig` memakai kapasitas seragam (`vehicleCount` dan `vehicleCapacity`) untuk semua kendaraan.
-- **Input sekolah & evaluasi akhir:** Form tambah/ubah sekolah kustom, perbaikan gerakan *swap* di SA, penyesuaian baseline B1 sesuai proposal, serta pembaruan hasil evaluasi multi-seed (H1–H4) sedang dikerjakan pada branch perbaikan ALP.
-- **Kinerja perangkat (H4):** Waktu hitung optimasi perlu diukur langsung pada perangkat HP fisik sebelum demo.
+- **CPT Bayesian Network:** Tabel probabilitas bersyarat (CPT) pada `PortionRiskBn` disusun berdasarkan asumsi tim dan prinsip regulasi pangan, bukan kalibrasi data laboratorium langsung.
+- **Independensi perbandingan SA vs B1/B3:** Pada `ScenarioRunner`, SA multi-start memakai titik awal dari k-means serta rute B1/B3, sehingga hasil SA tidak pernah lebih buruk dari B1/B3 namun perbandingan bukan sepenuhnya independen.
+- **Model armada & single-rit:** Saat ini `ScenarioConfig` memakai kapasitas seragam dan 1 rit per kendaraan; asumsi box Gran Max standar mengacu spesifikasi box aluminium tanpa baris insulasi di Juknis BGN hal. 177–178 (perlu konfirmasi karoseri/lapangan).
+- **Kinerja perangkat (H4) & data final:** Waktu hitung optimasi perlu diukur langsung pada perangkat HP fisik sebelum demo, dan angka evaluasi di `docs/EVALUATION.md` harus diperbarui setelah SA baru (`swap` + `T0 = 500`) selesai dijalankan.
+
+## Referensi Jurnal (Rubrik Reference ≥ 5 Jurnal)
+> **Perhatian:** Judul, penulis, tahun, dan DOI **wajib ditempel persis dari Google Doc proposal tim** sebelum dikumpulkan (jangan mengarang sitasi).
+
+| # | Penulis & Tahun | Judul Jurnal / Artikel | Topik yang Didukung |
+|---|---|---|---|
+| 1 | *[isi dari Google Doc]* | *[isi dari Google Doc]* | Simulated Annealing / optimasi rute (VRP) |
+| 2 | *[isi dari Google Doc]* | *[isi dari Google Doc]* | K-means clustering / pengelompokan lokasi |
+| 3 | *[isi dari Google Doc]* | *[isi dari Google Doc]* | Bayesian Network / penilaian risiko pangan |
+| 4 | *[isi dari Google Doc]* | *[isi dari Google Doc]* | Keamanan pangan / *hot holding* & batas 4 jam |
+| 5 | *[isi dari Google Doc]* | *[isi dari Google Doc]* | Logistik makanan / program makan sekolah |
+
+Rujukan regulasi & operasional yang sudah diverifikasi di [docs/FINDINGS.md](docs/FINDINGS.md):
+- Juknis BGN Penyelenggaraan MBG (PDF primer, hal. 47 batas 4 jam, hal. 76 batas armada, hal. 176–178 spesifikasi box).
+- Siaran Pers BGN — SOP Pendinginan Makanan SPPG (`015/05/00/SOP.15/09/2026`).
+- Permenkes RI Nomor 2 Tahun 2023 *(catatan: angka suhu dikutip dari ringkasan pencarian, belum dibaca penuh dari PDF)*.
 
 ## Dokumentasi Lainnya
 - [docs/PRD.md](docs/PRD.md) — Kebutuhan produk
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arsitektur & kontrak modul
 - [docs/DESIGN.md](docs/DESIGN.md) — Panduan desain UI
+- [docs/SCHOOL_FORM_SPEC.md](docs/SCHOOL_FORM_SPEC.md) — Spesifikasi form dapur & sekolah
 - [docs/EVALUATION.md](docs/EVALUATION.md) — Hasil evaluasi & analisis hipotesis
+- [docs/DEMO_AND_QA.md](docs/DEMO_AND_QA.md) — Naskah demo & bank tanya jawab 3 anggota
 - [docs/FINDINGS.md](docs/FINDINGS.md) — Catatan riset & standar operasional MBG
