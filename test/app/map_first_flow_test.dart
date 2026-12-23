@@ -448,6 +448,10 @@ void main() {
           .ancestor(of: find.text('Semua'), matching: find.byType(InkWell))
           .first;
       expect(tester.getSize(pill).height, greaterThanOrEqualTo(44));
+
+      // Chip di bilah atas bukan tombol terpisah; seluruh bilah satu target.
+      final topBar = find.byKey(const ValueKey('top-param-bar'));
+      expect(tester.getSize(topBar).height, greaterThanOrEqualTo(44));
     });
 
     testWidgets(
