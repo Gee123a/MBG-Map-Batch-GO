@@ -42,7 +42,7 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
     dataset: DatasetChoice.real6,
     method: MethodChoice.integrated,
     config: ScenarioConfig(
-      vehicleCount: 2,
+      vehicleCount: 3,
       vehicleCapacity: 800,
       isTrafficJam: false,
       menuType: MenuType.normal,

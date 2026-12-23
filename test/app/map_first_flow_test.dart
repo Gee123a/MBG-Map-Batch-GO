@@ -205,14 +205,14 @@ void main() {
 
   group('Persona: Operator Dapur (perencanaan harian)', () {
     testWidgets(
-      '1. Launch default 2x800 menampilkan peta tanpa legenda & 1 peringatan kapasitas',
+      '1. Launch default 3x800 menampilkan peta tanpa legenda & tanpa peringatan kapasitas',
       (tester) async {
         await _pumpWorkspace(tester);
 
         expect(find.byKey(const ValueKey('screen-map-first')), findsOneWidget);
         expect(find.byKey(const ValueKey('top-param-bar')), findsOneWidget);
         expect(find.text('6 Sekolah'), findsOneWidget);
-        expect(find.text('2×800'), findsOneWidget);
+        expect(find.text('3×800'), findsOneWidget);
         expect(find.text('Panas'), findsWidgets);
         expect(find.text('Lancar'), findsWidgets);
 
@@ -220,14 +220,9 @@ void main() {
         expect(mapView.showLegend, isFalse);
 
         expect(find.byKey(const ValueKey('safe-percent')), findsOneWidget);
-        expect(find.byKey(const ValueKey('capacity-warning')), findsOneWidget);
+        expect(find.byKey(const ValueKey('capacity-warning')), findsNothing);
         expect(find.byKey(const ValueKey('overload-warning')), findsNothing);
-        expect(
-          find.textContaining(
-            'Kapasitas 1600 < 1920 porsi (kurang 320 porsi).',
-          ),
-          findsOneWidget,
-        );
+        expect(find.textContaining('Kapasitas 1600'), findsNothing);
       },
     );
 
@@ -287,26 +282,30 @@ void main() {
     );
 
     testWidgets(
-      '4. Mengganti preset Gran Max 1100 Jumbo menghapus peringatan kapasitas',
+      '4. Mengurangi armada ke 2x800 memunculkan 1 peringatan kapasitas',
       (tester) async {
         await _pumpWorkspace(tester);
-        expect(find.byKey(const ValueKey('capacity-warning')), findsOneWidget);
+        expect(find.byKey(const ValueKey('capacity-warning')), findsNothing);
 
         await _expandSheetToFull(tester);
-        await _scrollSheetTo(tester, find.text('1100 Jumbo'));
-        await tester.tap(find.text('1100 Jumbo'));
+        await _scrollSheetTo(tester, find.byTooltip('Kurangi kendaraan'));
+        await tester.tap(find.byTooltip('Kurangi kendaraan'));
         await tester.pump(const Duration(milliseconds: 100));
-
-        expect(find.text('2200 / 1920 porsi (Cukup)'), findsOneWidget);
 
         await _scrollSheetTo(tester, find.text('Terapkan & Hitung'));
         await tester.tap(find.text('Terapkan & Hitung'));
         await _waitForScenario(tester);
         await _scrollSheetToTop(tester);
 
-        expect(find.text('2×1100'), findsOneWidget);
-        expect(find.byKey(const ValueKey('capacity-warning')), findsNothing);
+        expect(find.text('2×800'), findsOneWidget);
+        expect(find.byKey(const ValueKey('capacity-warning')), findsOneWidget);
         expect(find.byKey(const ValueKey('overload-warning')), findsNothing);
+        expect(
+          find.textContaining(
+            'Kapasitas 1600 < 1920 porsi (kurang 320 porsi).',
+          ),
+          findsOneWidget,
+        );
       },
     );
 
@@ -337,12 +336,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 150));
 
         // Konfigurasi aktif tidak berubah karena validasi gagal.
-        expect(find.text('2×800'), findsOneWidget);
+        expect(find.text('3×800'), findsOneWidget);
       },
     );
 
     testWidgets(
-      '6. Mengubah armada 3x800 + Macet + Telur/Santan + Suhu ruang menghitung ulang',
+      '6. Mengubah armada 4x800 + Macet + Telur/Santan + Suhu ruang menghitung ulang',
       (tester) async {
         await _pumpWorkspace(tester);
         await _expandSheetToFull(tester);
@@ -368,7 +367,7 @@ void main() {
         await _waitForScenario(tester);
         await _scrollSheetToTop(tester);
 
-        expect(find.text('3×800'), findsOneWidget);
+        expect(find.text('4×800'), findsOneWidget);
         expect(find.text('Suhu ruang'), findsWidgets);
         expect(find.text('Macet'), findsWidgets);
         expect(find.byKey(const ValueKey('safe-percent')), findsOneWidget);

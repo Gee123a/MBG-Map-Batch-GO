@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mbg_map_batch_go/app/app_shell.dart';
 
 void main() {
-  testWidgets('AppShell launches MapFirstWorkspace with default 2x800 bar', (
+  testWidgets('AppShell launches MapFirstWorkspace with default 3x800 bar', (
     tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: AppShell()));
@@ -12,6 +12,6 @@ void main() {
     expect(find.byKey(const ValueKey('screen-map-first')), findsOneWidget);
     expect(find.byKey(const ValueKey('top-param-bar')), findsOneWidget);
     expect(find.text('6 Sekolah'), findsOneWidget);
-    expect(find.text('2×800'), findsOneWidget);
+    expect(find.text('3×800'), findsOneWidget);
   });
 }
