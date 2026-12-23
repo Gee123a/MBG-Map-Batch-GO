@@ -14,14 +14,14 @@ double sortednessCost(List<List<int>> routes) {
 }
 
 void main() {
-  test('default config matches the team plan: 50.0 -> 0.05 over 20000 iterations', () {
+  test('default config is the tuned one: 500.0 -> 0.05 over 20000 iterations', () {
     const config = AnnealingConfig();
-    expect(config.startTemperature, 50.0);
+    expect(config.startTemperature, 500.0);
     expect(config.endTemperature, 0.05);
     expect(config.iterations, 20000);
 
     final sa = SimulatedAnnealing();
-    expect(sa.temperatureAt(0), closeTo(50.0, 1e-9));
+    expect(sa.temperatureAt(0), closeTo(500.0, 1e-9));
     expect(sa.temperatureAt(config.iterations - 1), closeTo(0.05, 1e-9));
     expect(sa.temperatureAt(1), lessThan(sa.temperatureAt(0)));
   });
@@ -99,7 +99,61 @@ void main() {
     expect(result.acceptedMoves, 0);
   });
 
+  test('swap fixes full vehicles that a single relocation cannot', () {
+    // Muatan 60+40 dan 50+50 per kendaraan 100 hanya tercapai dengan menukar.
+    const load = [60, 50, 50, 40];
+    double overloadCost(List<List<int>> routes) => routes.fold(0.0, (sum, r) {
+      final total = r.fold(0, (s, stop) => s + load[stop]);
+      return sum + (total > 100 ? 1000.0 * (total - 100) : 0.0);
+    });
+    AnnealingResult solve(double swapProbability) => SimulatedAnnealing(
+      AnnealingConfig(
+        // Suhu rendah: solusi lebih buruk praktis selalu ditolak.
+        startTemperature: 1,
+        iterations: 2000,
+        swapProbability: swapProbability,
+      ),
+    ).run(
+      initialRoutes: [
+        [0, 1],
+        [2, 3],
+      ],
+      cost: overloadCost,
+    );
+
+    expect(solve(0).cost, greaterThan(0));
+    expect(solve(0.5).cost, 0);
+  });
+
+  test('swap keeps every stop and the size of each route', () {
+    final result =
+        SimulatedAnnealing(
+          const AnnealingConfig(iterations: 500, swapProbability: 1),
+        ).run(
+          initialRoutes: [
+            [5, 4, 3],
+            [2],
+            [],
+            [1, 0],
+          ],
+          cost: sortednessCost,
+        );
+
+    expect(result.cost, 0);
+    expect(result.routes.map((r) => r.length), [3, 1, 0, 2]);
+    expect(result.routes.expand((r) => r).toList()..sort(), [0, 1, 2, 3, 4, 5]);
+  });
+
   test('invalid config is rejected', () {
+    for (final p in [-0.1, 1.1, double.nan]) {
+      expect(
+        () => SimulatedAnnealing(
+          AnnealingConfig(swapProbability: p),
+        ).run(initialRoutes: [[0, 1]], cost: sortednessCost),
+        throwsArgumentError,
+      );
+    }
+
     final sa = SimulatedAnnealing(const AnnealingConfig(iterations: 0));
     expect(
       () => sa.run(initialRoutes: [[0, 1]], cost: sortednessCost),
