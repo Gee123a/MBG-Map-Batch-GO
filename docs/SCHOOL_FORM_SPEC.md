@@ -36,7 +36,7 @@ Field internal & batas dataset (selaras dengan `UserDatasetValidation` pada `alp
 
 ## 3. Alur Interaksi Pengguna (Selaras dengan `MapFirstWorkspace`)
 1. **Tambah sekolah:** Pengguna membuka bottom sheet editor → menekan **`Tambah sekolah`** → muncul modal/bottom sheet form → isi nama, `lat`/`lng`, porsi, jam makan → tekan **`Simpan`**.
-2. **Ubah sekolah:** Pengguna mengetuk marker sekolah di peta sehingga **`selected-school-card`** muncul (sheet setengah) → tekan **`Ubah`** → form terisi nilai saat ini → ubah field → tekan **`Simpan`**.
+2. **Ubah sekolah:** Pengguna mengetuk marker sekolah di peta sehingga **`selected-school-card`** muncul (sheet setengah) → tekan **`Ubah`** → form terisi nilai saat ini → ubah field → tekan **`Simpan`** (perubahan satu sekolah langsung dari marker peta **langsung menghitung ulang** setelah `Simpan`, sesuai review Wesley `a554817`).
 3. **Hapus sekolah:** Tombol **`Hapus`** tersedia pada mode ubah (dengan konfirmasi singkat). Minimal **1 sekolah** harus tersisa sebelum optimasi dapat dijalankan.
 4. **Ubah dapur (depot):** Pengguna menekan **`Ubah dapur`** di bagian data pada sheet editor → ubah nama atau `lat`/`lng` → tekan **`Simpan`**.
 5. **Hitung ulang (`Terapkan & Hitung`):** Setiap perubahan dapur/sekolah menandai hasil di peta sebagai perlu dihitung ulang (pesan singkat di editor), lalu pengguna menekan tombol **`Terapkan & Hitung`** yang sudah ada di `MapFirstWorkspace` (tidak menambah tombol `Hitung ulang` terpisah di peek).

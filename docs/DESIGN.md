@@ -51,20 +51,20 @@ Alasan: palet ini hanya **pengodean data** untuk membedakan rute di peta dan tab
 - **Tombol utama:** latar `primary`, teks putih, tinggi 48dp. Di `MapFirstWorkspace`, tombol **`Terapkan & Hitung`** di editor parameter menonaktifkan diri dengan label `"Sedang menghitung…"` saat solver berjalan.
 - **Peta Satu Layar (`MapFirstWorkspace`, aktif di `AppShell` pada branch `ux-audit/map-first-ui`):**
   - **Kanvas peta penuh:** `MbgMapView` dengan `showLegend: false` (legenda sudut disembunyikan agar peta bersih; atribusi OSM tetap tampil) dan `onSchoolTap` aktif.
-  - **Bilah parameter mengambang (`top-param-bar`):** chip ringkas aktif (`6 Sekolah` / `N Sintetis`, `2×800` default Gran Max, suhu, kondisi jalan `Lancar`/`Macet`) + ikon `tune`. Ketuk membuka sheet ke ukuran penuh.
+  - **Bilah parameter mengambang (`top-param-bar`):** chip ringkas aktif (`6 Sekolah` / `N Sintetis` / `Data pengguna`, `3×800` default Gran Max, suhu, kondisi jalan `Lancar`/`Macet`) + ikon `tune`. Ketuk membuka sheet ke ukuran penuh.
   - **Baris filter kendaraan (`_VehicleFilterRow`):** pil horizontal `Semua`, `K1`, `K2`, ... dengan titik warna kendaraan.
   - **Bottom sheet 3 tingkat (`DraggableScrollableSheet`, snap `0.25` / `0.56` / `0.90`):**
     1. *Ringkasan (Peek `0.25`):* `% Aman` (`safe-percent`), armada terpakai (mis. `2/2 Armada`), jam mulai masak paling awal, jarak km (matriks), lencana `Data sintetis` bila sintetis, serta **satu banner peringatan kapasitas** gabungan (`capacity-warning` jika total kapasitas < total porsi, atau `overload-warning` hanya jika total cukup tapi ada kendaraan melebihi batas). Tombol `Hitung ulang` terpisah dihapus dari peek.
     2. *Detail & Jadwal (Setengah `0.56`):* kartu sorotan sekolah terpilih (`selected-school-card`) saat marker diketuk (nama, kendaraan `#urut`, porsi, jam tiba/sajian, pil status, tombol tutup `×`), diikuti kartu timeline **Jadwal Masak & Antar** per `K1..Kn`.
     3. *Editor & Perbandingan (Penuh `0.90`):* form `Ubah Parameter & Armada Gran Max` (`AutovalidateMode.onUserInteraction`) dengan stepper `- / +` kendaraan (`1..20`), preset kapasitas **`800 Standar`** / **`1100 Jumbo`**, bar kapasitas langsung (`LinearProgressIndicator`), dropdown `Data sekolah` & `Metode`, chip suhu/menu/jalan, tombol `Terapkan & Hitung`, serta tabel **`ComparisonTable`** (`Perbandingan Metode (B1–B3)`, menjaga kunci `vehicles-used-N`, baris terpilih disorot latar `#ECFDF5` + ikon centang + teks tebal).
 - **Status jadwal:** pil dengan titik dan teks. Jika lebih dari satu status, tampilkan semuanya, misalnya "Tidak aman, terlambat".
-- **Widget 3 layar lama (legacy):** `InputScreen`, `MapScreen` (dengan legenda pojok kiri bawah), dan `ResultScreen` (dengan `ExpansionTile` perbandingan) masih ada di `lib/app/screens/` menunggu review Wesley dan keputusan pembersihan.
+- **Form dapur & sekolah (`school_form_sheets.dart`):** modal tambah/ubah/hapus sekolah dan ubah dapur (input manual `lat`/`lng`, validasi lewat `UserDatasetValidation`, simpan lokal via `UserDatasetStore`). `ComparisonTable` dipisahkan di `lib/app/screens/result_parts.dart`; tiga layar lama sudah dihapus.
 
 ## 5. Keadaan (state)
 
 - **Memuat:** indikator kecil di dalam kartu hasil, bukan layar kosong.
 - **Gagal memuat data:** kartu galat dengan pesan singkat dan saran tindakan. Tanpa stack trace.
-- **Kapasitas tidak cukup:** **satu** peringatan `danger` gabungan di ringkasan sheet (`capacity-warning` saat `isOverCapacity`, atau `overload-warning` hanya saat `!isOverCapacity && overloadPortions > 0`), tanpa banner ganda. Default Gran Max `2 × 800` pada 1.920 porsi nyata sengaja menampilkan peringatan kekurangan 320 porsi.
+- **Kapasitas tidak cukup:** **satu** peringatan `danger` gabungan di ringkasan sheet (`capacity-warning` saat `isOverCapacity`, atau `overload-warning` hanya saat `!isOverCapacity && overloadPortions > 0`), tanpa banner ganda. Default Gran Max `3 × 800` cukup untuk 1.920 porsi nyata; pilih `2 × 800` untuk mendemokan peringatan kekurangan 320 porsi.
 - **Data sintetis:** label "Data sintetis" di kartu ringkasan Hasil dan di legenda Peta.
 
 ## 6. Peta
