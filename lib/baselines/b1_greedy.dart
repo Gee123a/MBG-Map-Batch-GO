@@ -80,8 +80,11 @@ class B1GreedyBaseline {
   /// Evaluates a list of [routes] using backward cooking schedules and
   /// [MbgCostFunction]. Distance is summed along `depot -> stop1 -> ... -> stopN`.
   ///
-  /// With [cookTogether], every route shares the earliest cooking finish, so
-  /// food for later routes waits in the kitchen. Departures do not change.
+  /// One kitchen cooks for all routes, so by default routes are cooked one
+  /// after another ([applyKitchenQueue]). With [cookTogether], everything is
+  /// one batch that finishes at the earliest route's cooking finish. Either
+  /// way, food that is ready early waits in the kitchen and departures do not
+  /// change.
   static OptimizationResult evaluateRoutes({
     required String methodName,
     required List<List<School>> routes,
@@ -141,7 +144,17 @@ class B1GreedyBaseline {
       distancesKm.add(distanceKm);
     }
 
-    if (cookTogether) schedules = _shareCookFinish(schedules, times);
+    final portions = [
+      for (final route in routes)
+        route.fold<int>(0, (sum, school) => sum + school.portionCount),
+    ];
+    schedules = cookTogether
+        ? _shareCookFinish(schedules, portions, times)
+        : applyKitchenQueue(
+            schedules: schedules,
+            portions: portions,
+            times: times,
+          );
 
     final costInputs = [
       for (var v = 0; v < routes.length; v++)
@@ -174,36 +187,27 @@ class B1GreedyBaseline {
     );
   }
 
-  /// Moves every non-empty route to the earliest cooking finish among them.
+  /// Cooks all [portions] as one batch, ready for the most urgent route.
   static List<RouteSchedule> _shareCookFinish(
     List<RouteSchedule> schedules,
+    List<int> portions,
     CookingTimes times,
   ) {
     final finishes = schedules.map((s) => s.cookFinishMin).whereType<double>();
     if (finishes.isEmpty) return schedules;
     final cookFinish = finishes.reduce(math.min);
+    final cookStart =
+        cookFinish - times.cookMinutesFor(portions.fold(0, (a, b) => a + b));
 
     return [
       for (final s in schedules)
         if (s.stops.isEmpty)
           s
         else
-          RouteSchedule(
-            cookStartMin: cookFinish - times.cookDurationMin,
-            cookFinishMin: cookFinish,
-            departureMin: s.departureMin,
-            stops: [
-              for (final stop in s.stops)
-                ScheduledStop(
-                  id: stop.id,
-                  arrivalMin: stop.arrivalMin,
-                  serveTimeMin: stop.serveTimeMin,
-                  foodAgeMin: stop.serveTimeMin - cookFinish,
-                  isLate: stop.isLate,
-                  isUnsafe:
-                      stop.serveTimeMin - cookFinish > times.maxFoodAgeMin,
-                ),
-            ],
+          s.withCookWindow(
+            startMin: cookStart,
+            finishMin: cookFinish,
+            maxFoodAgeMin: times.maxFoodAgeMin,
           ),
     ];
   }
