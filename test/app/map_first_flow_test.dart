@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbg_map_batch_go/app/input_selection.dart';
 import 'package:mbg_map_batch_go/app/screens/map_first_workspace.dart';
-import 'package:mbg_map_batch_go/app/screens/result_screen.dart';
+import 'package:mbg_map_batch_go/app/screens/result_parts.dart';
 import 'package:mbg_map_batch_go/data/data.dart';
 import 'package:mbg_map_batch_go/map/map.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -331,6 +331,32 @@ void main() {
         expect(find.text('2×1100'), findsOneWidget);
         expect(find.byKey(const ValueKey('capacity-warning')), findsNothing);
         expect(find.byKey(const ValueKey('overload-warning')), findsNothing);
+      },
+    );
+
+    testWidgets(
+      '4b. Satu sekolah melebihi muatan satu kendaraan memunculkan peringatan walau total cukup',
+      (tester) async {
+        await _pumpWorkspace(tester);
+        await _expandSheetToFull(tester);
+
+        // 5x400 = 2000 cukup untuk 1920 porsi, tapi satu sekolah butuh 450.
+        final vehicles = find.widgetWithText(TextFormField, '3');
+        await _scrollSheetTo(tester, vehicles);
+        await tester.enterText(vehicles, '5');
+        final capacity = find.widgetWithText(TextFormField, '800');
+        await _scrollSheetTo(tester, capacity);
+        await tester.enterText(capacity, '400');
+        await tester.pump(const Duration(milliseconds: 100));
+
+        await _scrollSheetTo(tester, find.text('Terapkan & Hitung'));
+        await tester.tap(find.text('Terapkan & Hitung'));
+        await _waitForScenario(tester);
+        await _scrollSheetToTop(tester);
+
+        expect(find.text('5×400'), findsOneWidget);
+        expect(find.byKey(const ValueKey('overload-warning')), findsOneWidget);
+        expect(find.byKey(const ValueKey('capacity-warning')), findsNothing);
       },
     );
 
