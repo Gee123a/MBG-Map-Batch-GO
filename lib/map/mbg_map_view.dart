@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/retry.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:mbg_map_batch_go/data/school.dart';
 
@@ -56,6 +58,12 @@ class MbgMapView extends StatelessWidget {
 
   /// Whether the displayed scenario uses synthetic school data (DESIGN.md §5).
   final bool isSynthetic;
+
+  // Workspace mengganti widget peta begitu hitungan selesai. Kalau unduhan peta
+  // lama dibatalkan, peta baru ikut menerima gambar transparan dari cache
+  // memori dan tampil abu-abu tanpa error. Jadi client dipakai bersama dan
+  // unduhan dibiarkan selesai.
+  static final http.Client _tileClient = RetryClient(http.Client());
 
   /// Optional extra map layers rendered above the route/marker layers.
   final List<Widget> extraLayers;
@@ -204,7 +212,11 @@ class MbgMapView extends StatelessWidget {
         TileLayer(
           urlTemplate: MapConfig.osmTileUrlTemplate,
           userAgentPackageName: MapConfig.userAgentPackageName,
-          tileProvider: tileProvider,
+          tileProvider: tileProvider ??
+              NetworkTileProvider(
+                httpClient: _tileClient,
+                abortObsoleteRequests: false,
+              ),
         ),
         if (polylines.isNotEmpty) PolylineLayer(polylines: polylines),
         if (markers.isNotEmpty) MarkerLayer(markers: markers),

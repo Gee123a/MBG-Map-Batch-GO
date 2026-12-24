@@ -78,6 +78,74 @@ void main() {
       expect(result.costBreakdown.totalDistanceKm, greaterThan(0.0));
     });
 
+    test('all routes finish cooking together, at the most urgent route', () {
+      const depot = School(
+        id: kDepotId,
+        name: 'Depot',
+        lat: -7.3335,
+        lng: 112.7355,
+        portionCount: 0,
+        serveTimeMin: 0,
+        isSynthetic: false,
+      );
+      // Capacity 100 puts each school in its own vehicle: 09:00 and 14:00.
+      const schools = [
+        School(
+          id: 'pagi',
+          name: 'Pagi',
+          lat: -7.3300,
+          lng: 112.7355,
+          portionCount: 100,
+          serveTimeMin: 540,
+          isSynthetic: true,
+        ),
+        School(
+          id: 'siang',
+          name: 'Siang',
+          lat: -7.3200,
+          lng: 112.7355,
+          portionCount: 100,
+          serveTimeMin: 840,
+          isSynthetic: true,
+        ),
+      ];
+      final dataset = MbgDataset(
+        depot: depot,
+        schools: schools,
+        matrix: TravelMatrix.fromHaversine(depot: depot, schools: schools),
+      );
+      const config = ScenarioConfig(
+        vehicleCount: 3,
+        vehicleCapacity: 100,
+        isTrafficJam: false,
+        menuType: MenuType.normal,
+        temperatureLevel: TemperatureLevel.hot,
+      );
+
+      final b1 = B1GreedyBaseline.solve(dataset: dataset, config: config);
+      final perRoute = B1GreedyBaseline.evaluateRoutes(
+        methodName: 'per rute',
+        routes: b1.routes,
+        dataset: dataset,
+        config: config,
+      );
+
+      expect(b1.routes.map((r) => r.length), [1, 1, 0]);
+      expect(b1.schedules[2].cookFinishMin, isNull);
+      expect(b1.schedules[0].cookFinishMin, perRoute.schedules[0].cookFinishMin);
+      expect(b1.schedules[1].cookFinishMin, b1.schedules[0].cookFinishMin);
+      expect(b1.schedules[1].cookStartMin, b1.schedules[0].cookStartMin);
+      // Departure stays the same; the food just waits longer.
+      expect(b1.schedules[1].departureMin, perRoute.schedules[1].departureMin);
+      expect(
+        b1.schedules[1].stops.single.foodAgeMin,
+        840 - b1.schedules[0].cookFinishMin!,
+      );
+      expect(b1.schedules[1].stops.single.isUnsafe, isTrue);
+      expect(b1.costBreakdown.unsafePortions, 100);
+      expect(perRoute.costBreakdown.unsafePortions, 0);
+    });
+
     test('handles empty schools and rejects non-positive vehicleCount', () {
       const depot = School(
         id: kDepotId,

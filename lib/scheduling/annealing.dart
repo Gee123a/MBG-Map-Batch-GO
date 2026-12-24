@@ -4,14 +4,17 @@ import 'dart:math' as math;
 /// dalam urutan kunjungan. Dipasang dari luar (mis. `MbgCostFunction`).
 typedef RoutesCost = double Function(List<List<int>> routes);
 
-/// Parameter Simulated Annealing. Default sesuai rencana tim:
-/// suhu 50.0 turun ke 0.05 dalam 20000 iterasi.
+/// Parameter Simulated Annealing: suhu 500.0 turun ke 0.05 dalam 20000 iterasi.
+///
+/// Proposal memulai dari suhu 50.0 dan menyebut parameter ini akan di-tuning.
+/// Hasil tuning memilih 500.0.
 class AnnealingConfig {
   const AnnealingConfig({
-    this.startTemperature = 50.0,
+    this.startTemperature = 500.0,
     this.endTemperature = 0.05,
     this.iterations = 20000,
     this.seed = 42,
+    this.swapProbability = 0.5,
   });
 
   final double startTemperature;
@@ -20,6 +23,10 @@ class AnnealingConfig {
 
   /// Seed tetap supaya hasil bisa diulang.
   final int seed;
+
+  /// Peluang (0..1) memakai gerakan tukar dua pemberhentian. Sisanya memakai
+  /// gerakan pindah satu pemberhentian.
+  final double swapProbability;
 }
 
 class AnnealingResult {
@@ -39,8 +46,12 @@ class AnnealingResult {
 
 /// Simulated Annealing untuk penempatan pemberhentian ke rute.
 ///
-/// Gerakan tetangga: pindahkan satu pemberhentian ke posisi acak, bisa di
-/// rute yang sama atau rute lain. Jumlah rute tetap sama.
+/// Gerakan tetangga, dipilih acak tiap iterasi:
+/// - pindah: satu pemberhentian ke posisi acak di rute mana pun;
+/// - tukar: dua pemberhentian bertukar tempat, di rute yang sama atau berbeda.
+///
+/// Tukar diperlukan saat muatan hampir penuh: memindahkan satu sekolah saja
+/// membuat kendaraan tujuan kelebihan muatan. Jumlah rute tetap sama.
 class SimulatedAnnealing {
   SimulatedAnnealing([this.config = const AnnealingConfig()]);
 
@@ -104,12 +115,45 @@ class SimulatedAnnealing {
     if (c.endTemperature > c.startTemperature) {
       throw ArgumentError('suhu akhir tidak boleh lebih besar dari suhu awal');
     }
+    if (!(c.swapProbability >= 0 && c.swapProbability <= 1)) {
+      throw ArgumentError.value(
+        c.swapProbability,
+        'swapProbability',
+        'harus di antara 0 dan 1',
+      );
+    }
   }
 
-  /// Salinan baru dengan satu pemberhentian dipindah. Mengembalikan [routes]
-  /// yang sama (identitas sama) jika gerakan tidak mengubah apa pun, dan null
-  /// jika tidak ada pemberhentian sama sekali.
+  /// Salinan baru setelah satu gerakan. Mengembalikan [routes] yang sama
+  /// (identitas sama) jika gerakan tidak mengubah apa pun, dan null jika tidak
+  /// ada pemberhentian sama sekali.
   List<List<int>>? _neighbour(List<List<int>> routes, math.Random rng) {
+    final p = config.swapProbability;
+    return p > 0 && rng.nextDouble() < p
+        ? _swap(routes, rng)
+        : _relocate(routes, rng);
+  }
+
+  /// Menukar dua pemberhentian yang dipilih merata dari semua rute.
+  List<List<int>>? _swap(List<List<int>> routes, math.Random rng) {
+    final places = [
+      for (var r = 0; r < routes.length; r++)
+        for (var i = 0; i < routes[r].length; i++) (route: r, pos: i),
+    ];
+    if (places.isEmpty) return null;
+
+    final a = places[rng.nextInt(places.length)];
+    final b = places[rng.nextInt(places.length)];
+    if (a == b) return routes;
+
+    final next = _copy(routes);
+    next[a.route][a.pos] = routes[b.route][b.pos];
+    next[b.route][b.pos] = routes[a.route][a.pos];
+    return next;
+  }
+
+  /// Memindahkan satu pemberhentian ke posisi acak.
+  List<List<int>>? _relocate(List<List<int>> routes, math.Random rng) {
     final nonEmpty = [
       for (var r = 0; r < routes.length; r++)
         if (routes[r].isNotEmpty) r,

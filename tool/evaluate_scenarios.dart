@@ -33,6 +33,179 @@ class _MethodMetrics {
   final int elapsedMs;
 }
 
+/// Seeds SA per skenario untuk uji H1-H4 (proposal 2.2: hasil dirata-rata).
+const _saSeeds = [1, 2, 3, 4, 5];
+
+/// Rata-rata satu metode pada satu skenario, atas semua [_saSeeds].
+class _SeedMean {
+  double unsafe = 0, highRisk = 0, overload = 0, distanceKm = 0;
+  int worstMs = 0;
+
+  void add(OptimizationResult result, [int elapsedMs = 0]) {
+    final cb = result.costBreakdown;
+    unsafe += cb.unsafePortions / _saSeeds.length;
+    highRisk += cb.highRiskPortions / _saSeeds.length;
+    overload += cb.overloadPortions / _saSeeds.length;
+    distanceKm += cb.totalDistanceKm / _saSeeds.length;
+    if (elapsedMs > worstMs) worstMs = elapsedMs;
+  }
+}
+
+/// Menjalankan semua metode dengan [_saSeeds] pada satu skenario.
+///
+/// `SA` mulai dari k-means saja, jadi tidak memakai rute B1/B3.
+/// `SA tanpa BN` sama, tetapi penalti risiko tinggi dikeluarkan dari biaya.
+/// `B2` matang bersamaan (proposal: tanpa jadwal masak); `B2 jadwal` memakai
+/// rute yang sama dengan jadwal masak mundur per rute.
+Map<String, _SeedMean> _runSeeds(
+  MbgDataset dataset,
+  ScenarioConfig config,
+  CookingTimes times,
+) {
+  final means = {
+    for (final m in ['SA', 'SA tanpa BN', 'B1', 'B2', 'B2 jadwal', 'B3'])
+      m: _SeedMean(),
+  };
+  OptimizationResult evaluate(List<List<int>> routes) => evaluateRouteIndices(
+        routes: routes,
+        dataset: dataset,
+        config: config,
+        times: times,
+      );
+
+  for (final seed in _saSeeds) {
+    final annealing = AnnealingConfig(seed: seed);
+    final start = _kmeansStart(dataset, config, seed);
+    final watch = Stopwatch()..start();
+    final sa = SimulatedAnnealing(annealing).run(
+      initialRoutes: start,
+      cost: buildRoutesCost(dataset: dataset, config: config, times: times),
+    );
+    watch.stop();
+    final withoutBn = SimulatedAnnealing(annealing).run(
+      initialRoutes: start,
+      cost: (routes) {
+        final cb = evaluate(routes).costBreakdown;
+        return cb.totalCost - cb.highRiskPenalty;
+      },
+    );
+    final b2 = B2SaDistanceBaseline.solve(
+      dataset: dataset,
+      config: config,
+      annealingConfig: annealing,
+      times: times,
+    );
+    means['SA']!.add(evaluate(sa.routes), watch.elapsedMilliseconds);
+    means['SA tanpa BN']!.add(evaluate(withoutBn.routes));
+    means['B1']!.add(
+      B1GreedyBaseline.solve(dataset: dataset, config: config, times: times),
+    );
+    means['B2']!.add(
+      B1GreedyBaseline.evaluateRoutes(
+        methodName: 'B2 matang bersamaan',
+        routes: b2.routes,
+        dataset: dataset,
+        config: config,
+        times: times,
+        cookTogether: true,
+      ),
+    );
+    means['B2 jadwal']!.add(b2);
+    means['B3']!.add(
+      B3RouteThenScheduleBaseline.solve(
+        dataset: dataset,
+        config: config,
+        annealingConfig: annealing,
+        times: times,
+      ),
+    );
+  }
+  return means;
+}
+
+/// Mencetak hasil uji H1-H4 dengan bunyi hipotesis asli dari proposal.
+void _printHypotheses(
+  List<_EvalSpec> specs,
+  List<int> totals,
+  List<Map<String, _SeedMean>> rows,
+) {
+  String safe(int i, String m) =>
+      ((1 - rows[i][m]!.unsafe / totals[i]) * 100).toStringAsFixed(1);
+
+  print('=== HYPOTHESES_START ===');
+  print('## Porsi aman (%), rata-rata ${_saSeeds.length} seed SA\n');
+  print('| # | Skenario | SA | B1 | B2 | B2 jadwal | B3 |');
+  print('|---|---|---:|---:|---:|---:|---:|');
+  for (var i = 0; i < rows.length; i++) {
+    print(
+      '| ${i + 1} | ${specs[i].name} | ${safe(i, 'SA')} | ${safe(i, 'B1')} '
+      '| ${safe(i, 'B2')} | ${safe(i, 'B2 jadwal')} | ${safe(i, 'B3')} |',
+    );
+  }
+
+  print('\n## Porsi berisiko tinggi, jarak, dan kelebihan muatan\n');
+  print(
+    '| # | Skenario | Total porsi | Risiko SA | Risiko SA tanpa BN '
+    '| km SA | km B3 | Lebih muatan SA | Lebih muatan B3 | ms SA terlama |',
+  );
+  print('|---|---|---:|---:|---:|---:|---:|---:|---:|---:|');
+  for (var i = 0; i < rows.length; i++) {
+    final sa = rows[i]['SA']!, noBn = rows[i]['SA tanpa BN']!;
+    final b3 = rows[i]['B3']!;
+    print(
+      '| ${i + 1} | ${specs[i].name} | ${totals[i]} '
+      '| ${sa.highRisk.toStringAsFixed(0)} | ${noBn.highRisk.toStringAsFixed(0)} '
+      '| ${sa.distanceKm.toStringAsFixed(1)} | ${b3.distanceKm.toStringAsFixed(1)} '
+      '| ${sa.overload.toStringAsFixed(0)} | ${b3.overload.toStringAsFixed(0)} '
+      '| ${sa.worstMs} |',
+    );
+  }
+
+  // Lebih sedikit lebih baik untuk kedua metrik ini.
+  String score(String other, double Function(_SeedMean) metric) {
+    var win = 0, tie = 0, lose = 0;
+    for (final r in rows) {
+      final diff = metric(r['SA']!) - metric(r[other]!);
+      if (diff.abs() < 1e-6) {
+        tie++;
+      } else if (diff < 0) {
+        win++;
+      } else {
+        lose++;
+      }
+    }
+    return '$win unggul, $tie seri, $lose kalah';
+  }
+
+  double sum(String m, double Function(_SeedMean) metric) =>
+      rows.fold(0, (total, r) => total + metric(r[m]!));
+
+  print('\n## Ringkasan H1-H4 (SA dibanding pembanding)\n');
+  for (final m in ['B1', 'B2', 'B2 jadwal']) {
+    print('- H1 porsi aman vs $m: ${score(m, (x) => x.unsafe)}');
+  }
+  print('- H2 porsi aman vs B3: ${score('B3', (x) => x.unsafe)}');
+  print(
+    '- H2 jarak rata-rata: SA '
+    '${(sum('SA', (x) => x.distanceKm) / rows.length).toStringAsFixed(1)} km, B3 '
+    '${(sum('B3', (x) => x.distanceKm) / rows.length).toStringAsFixed(1)} km',
+  );
+  print(
+    '- H3 porsi berisiko tinggi vs tanpa BN: '
+    '${score('SA tanpa BN', (x) => x.highRisk)}; total '
+    '${sum('SA', (x) => x.highRisk).toStringAsFixed(0)} vs '
+    '${sum('SA tanpa BN', (x) => x.highRisk).toStringAsFixed(0)}',
+  );
+  final worst = rows.map((r) => r['SA']!.worstMs).reduce((a, b) => a > b ? a : b);
+  print('- H4 waktu terlama satu kali SA: $worst ms (komputer uji, bukan ponsel)');
+  for (final m in rows.first.keys) {
+    print(
+      '- Total porsi tidak aman $m: ${sum(m, (x) => x.unsafe).toStringAsFixed(0)}',
+    );
+  }
+  print('=== HYPOTHESES_END ===');
+}
+
 int _vehiclesUsed(OptimizationResult result) =>
     result.routes.where((r) => r.isNotEmpty).length;
 
@@ -234,6 +407,8 @@ void main() {
 
     const times = CookingTimes();
     final rows = <Map<String, _MethodMetrics>>[];
+    final seedRows = <Map<String, _SeedMean>>[];
+    final totals = <int>[];
 
     for (final spec in specs) {
       final dataset = spec.syntheticCount == null
@@ -327,6 +502,9 @@ void main() {
         methodName: 'Utama-Multi',
       );
       swMulti.stop();
+
+      seedRows.add(_runSeeds(dataset, spec.config, times));
+      totals.add(b1.costBreakdown.totalPortions);
 
       rows.add({
         'Utama': _MethodMetrics(
@@ -428,6 +606,8 @@ void main() {
       );
     }
     print('=== SUMMARY_END ===');
+
+    _printHypotheses(specs, totals, seedRows);
 
     expect(specs.length, greaterThanOrEqualTo(20));
   });

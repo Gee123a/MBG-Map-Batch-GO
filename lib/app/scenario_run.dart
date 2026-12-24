@@ -36,8 +36,14 @@ class ScenarioRun {
     MethodChoice.b3RouteThenSchedule => comparisons[2],
   };
 
-  /// True jika data yang dipakai hasil generator, bukan data nyata.
-  bool get isSynthetic => selection.dataset.syntheticCount != null;
+  /// True jika ada sekolah hasil generator, termasuk data sintetis yang
+  /// kemudian diubah pengguna.
+  bool get isSynthetic =>
+      selection.dataset.syntheticCount != null ||
+      dataset.schools.any((s) => s.isSynthetic);
+
+  /// True jika data diisi pengguna (waktu tempuh perkiraan Haversine).
+  bool get isUserCustom => selection.dataset == DatasetChoice.userCustom;
 
   /// Total porsi semua sekolah dalam dataset.
   int get totalPortions =>
@@ -60,7 +66,7 @@ class ScenarioRunner {
     AnnealingConfig annealingConfig = const AnnealingConfig(),
     CookingTimes times = const CookingTimes(),
   }) async {
-    final dataset = await _loadDataset(selection.dataset);
+    final dataset = await loadDataset(selection.dataset);
     final b1 = B1GreedyBaseline.solve(
       dataset: dataset,
       config: selection.config,
@@ -184,7 +190,14 @@ class ScenarioRunner {
     );
   }
 
-  static Future<MbgDataset> _loadDataset(DatasetChoice choice) async {
+  /// Data untuk [choice]. Data pengguna yang belum ada atau rusak diganti
+  /// data bawaan.
+  static Future<MbgDataset> loadDataset(DatasetChoice choice) async {
+    if (choice == DatasetChoice.userCustom) {
+      final saved = await UserDatasetStore.load();
+      if (saved != null) return saved.toMbgDataset();
+      return MbgDataLoader.loadDataset();
+    }
     final count = choice.syntheticCount;
     if (count == null) {
       return MbgDataLoader.loadDataset();

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:mbg_map_batch_go/data/data.dart';
 import 'package:mbg_map_batch_go/risk/cost_function.dart';
 import 'package:mbg_map_batch_go/scheduling/cooking_schedule.dart';
@@ -10,6 +12,9 @@ import 'baseline_result.dart';
 /// picking the closest unvisited school that fits `config.vehicleCapacity`.
 /// Any leftover schools when only the last vehicle remains are appended to it
 /// so all schools are served and capacity overload is reflected in the cost.
+///
+/// Per proposal (Tabel 3), B1 mirrors current practice: the whole kitchen
+/// finishes cooking at one time, early enough for the most urgent route.
 class B1GreedyBaseline {
   const B1GreedyBaseline._();
 
@@ -68,20 +73,25 @@ class B1GreedyBaseline {
       dataset: dataset,
       config: config,
       times: times,
+      cookTogether: true,
     );
   }
 
   /// Evaluates a list of [routes] using backward cooking schedules and
   /// [MbgCostFunction]. Distance is summed along `depot -> stop1 -> ... -> stopN`.
+  ///
+  /// With [cookTogether], every route shares the earliest cooking finish, so
+  /// food for later routes waits in the kitchen. Departures do not change.
   static OptimizationResult evaluateRoutes({
     required String methodName,
     required List<List<School>> routes,
     required MbgDataset dataset,
     required ScenarioConfig config,
     CookingTimes times = const CookingTimes(),
+    bool cookTogether = false,
   }) {
-    final schedules = <RouteSchedule>[];
-    final costInputs = <VehicleRouteCostInput>[];
+    var schedules = <RouteSchedule>[];
+    final distancesKm = <double>[];
 
     for (var v = 0; v < routes.length; v++) {
       final route = routes[v];
@@ -94,13 +104,7 @@ class B1GreedyBaseline {
             stops: [],
           ),
         );
-        costInputs.add(
-          VehicleRouteCostInput(
-            vehicleLabel: 'K${v + 1}',
-            stops: const [],
-            distanceKm: 0.0,
-          ),
-        );
+        distancesKm.add(0.0);
         continue;
       }
 
@@ -127,32 +131,33 @@ class B1GreedyBaseline {
         prevId = school.id;
       }
 
-      final schedule = buildBackwardSchedule(
-        stops: scheduleStops,
-        legMinutes: legMinutes,
-        times: times,
-      );
-      schedules.add(schedule);
-
-      final stopInputs = <StopEvaluationInput>[];
-      for (var i = 0; i < route.length; i++) {
-        stopInputs.add(
-          StopEvaluationInput(
-            school: route[i],
-            arrivalTimeMin: schedule.stops[i].arrivalMin,
-            foodAgeMinutes: schedule.stops[i].foodAgeMin,
-          ),
-        );
-      }
-
-      costInputs.add(
-        VehicleRouteCostInput(
-          vehicleLabel: 'K${v + 1}',
-          stops: stopInputs,
-          distanceKm: distanceKm,
+      schedules.add(
+        buildBackwardSchedule(
+          stops: scheduleStops,
+          legMinutes: legMinutes,
+          times: times,
         ),
       );
+      distancesKm.add(distanceKm);
     }
+
+    if (cookTogether) schedules = _shareCookFinish(schedules, times);
+
+    final costInputs = [
+      for (var v = 0; v < routes.length; v++)
+        VehicleRouteCostInput(
+          vehicleLabel: 'K${v + 1}',
+          stops: [
+            for (var i = 0; i < routes[v].length; i++)
+              StopEvaluationInput(
+                school: routes[v][i],
+                arrivalTimeMin: schedules[v].stops[i].arrivalMin,
+                foodAgeMinutes: schedules[v].stops[i].foodAgeMin,
+              ),
+          ],
+          distanceKm: distancesKm[v],
+        ),
+    ];
 
     final breakdown = MbgCostFunction.evaluate(
       routes: costInputs,
@@ -167,6 +172,40 @@ class B1GreedyBaseline {
       schedules: schedules,
       costBreakdown: breakdown,
     );
+  }
+
+  /// Moves every non-empty route to the earliest cooking finish among them.
+  static List<RouteSchedule> _shareCookFinish(
+    List<RouteSchedule> schedules,
+    CookingTimes times,
+  ) {
+    final finishes = schedules.map((s) => s.cookFinishMin).whereType<double>();
+    if (finishes.isEmpty) return schedules;
+    final cookFinish = finishes.reduce(math.min);
+
+    return [
+      for (final s in schedules)
+        if (s.stops.isEmpty)
+          s
+        else
+          RouteSchedule(
+            cookStartMin: cookFinish - times.cookDurationMin,
+            cookFinishMin: cookFinish,
+            departureMin: s.departureMin,
+            stops: [
+              for (final stop in s.stops)
+                ScheduledStop(
+                  id: stop.id,
+                  arrivalMin: stop.arrivalMin,
+                  serveTimeMin: stop.serveTimeMin,
+                  foodAgeMin: stop.serveTimeMin - cookFinish,
+                  isLate: stop.isLate,
+                  isUnsafe:
+                      stop.serveTimeMin - cookFinish > times.maxFoodAgeMin,
+                ),
+            ],
+          ),
+    ];
   }
 
   static School _pickNearest({
