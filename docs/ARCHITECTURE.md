@@ -33,7 +33,7 @@ docs/                       # PRD, ARCHITECTURE, DESIGN, TECH_STACK
 | `arrivalLeadTimeMin` | `10.0` | `lib/risk/cost_function.dart` | `risk`, `scheduling` |
 | `maxFoodAgeMin` | `240.0` | `lib/scheduling/cooking_schedule.dart` & `lib/risk/portion_risk_bn.dart` | `risk`, `scheduling` |
 | `AnnealingConfig` | `500.0 → 0.05`, `20000` iter, `swapProbability = 0.5` | `lib/scheduling/annealing.dart` | `scheduling`, `baselines` |
-| `applyKitchenQueue` / `CookingPlan` | antrean satu dapur `1000` porsi/jam *(asumsi tim)* | `lib/scheduling/cooking_schedule.dart` | `scheduling`, `baselines`, `app` |
+| `applyKitchenQueue` / `CookingPlan` | antrean satu dapur `1000` porsi/jam *(asumsi tim)* | `lib/scheduling/cooking_schedule.dart` (antrean), `lib/baselines/b1_greedy.dart` (`CookingPlan`) | `scheduling`, `baselines`, `app` |
 | `MapConfig.routePalette` | palet warna rute (usulan) | `lib/map/map_config.dart` | `map` |
 
 ## 3. Integration contracts
