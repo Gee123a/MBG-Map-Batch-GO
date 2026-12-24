@@ -102,7 +102,10 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
   }
 
   void _runScenario(InputSelection selection) {
-    final future = ScenarioRunner.run(selection);
+    // Hitungan memakai thread tampilan. Tunggu satu frame dulu, supaya
+    // "Sedang menghitung…" sempat muncul sebelum layar berhenti merespons.
+    final future = WidgetsBinding.instance.endOfFrame
+        .then((_) => ScenarioRunner.run(selection));
     setState(() {
       _activeSelection = selection;
       _run = future;
@@ -482,6 +485,15 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
                           const Text(
                             'Jarak km dihitung dari matriks perkiraan, bukan jarak jalan sebenarnya.',
                             style: TextStyle(
+                              fontSize: 12,
+                              color: AppPalette.textMuted,
+                            ),
+                          ),
+                          Text(
+                            'Waktu hitung semua metode di perangkat ini: '
+                            '${(data.computeTime.inMilliseconds / 1000).toStringAsFixed(2)} detik.',
+                            key: const ValueKey('compute-time'),
+                            style: const TextStyle(
                               fontSize: 12,
                               color: AppPalette.textMuted,
                             ),
@@ -1001,6 +1013,14 @@ class _ScheduleTimelineSection extends StatelessWidget {
             fontWeight: FontWeight.w700,
             color: AppPalette.text,
           ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Satu dapur memasak rute bergantian, '
+          '${const CookingTimes().kitchenPortionsPerHour.round()} porsi per jam '
+          '(asumsi tim).',
+          key: const ValueKey('kitchen-assumption'),
+          style: const TextStyle(fontSize: 12, color: AppPalette.textMuted),
         ),
         const SizedBox(height: 8),
         for (var v = 0; v < selected.routes.length; v++)

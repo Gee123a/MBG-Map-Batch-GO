@@ -17,6 +17,7 @@ class ScenarioRun {
     required this.selection,
     required this.integrated,
     required this.comparisons,
+    this.computeTime = Duration.zero,
   });
 
   final MbgDataset dataset;
@@ -27,6 +28,9 @@ class ScenarioRun {
 
   /// Hasil B1, B2, dan B3, dalam urutan itu.
   final List<OptimizationResult> comparisons;
+
+  /// Lama menghitung semua metode di perangkat ini, tanpa memuat data (H4).
+  final Duration computeTime;
 
   /// Hasil untuk metode yang dipilih di layar Input.
   OptimizationResult get selectedResult => switch (selection.method) {
@@ -67,6 +71,7 @@ class ScenarioRunner {
     CookingTimes times = const CookingTimes(),
   }) async {
     final dataset = await loadDataset(selection.dataset);
+    final watch = Stopwatch()..start();
     final b1 = B1GreedyBaseline.solve(
       dataset: dataset,
       config: selection.config,
@@ -91,11 +96,13 @@ class ScenarioRunner {
       times: times,
       seedResults: [b1, b3],
     );
+    watch.stop();
     return ScenarioRun(
       dataset: dataset,
       selection: selection,
       integrated: integrated,
       comparisons: [b1, b2, b3],
+      computeTime: watch.elapsed,
     );
   }
 

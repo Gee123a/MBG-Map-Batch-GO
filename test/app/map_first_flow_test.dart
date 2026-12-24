@@ -236,6 +236,46 @@ void main() {
     );
 
     testWidgets(
+      '1b. Kartu kendaraan menampilkan muatan, dan rute dimasak bergantian',
+      (tester) async {
+        await _pumpWorkspace(tester);
+        await _expandSheetToFull(tester);
+        await _scrollSheetTo(
+          tester,
+          find.byKey(const ValueKey('kitchen-assumption')),
+        );
+        expect(find.textContaining('1000 porsi per jam'), findsOneWidget);
+        await _scrollSheetTo(tester, find.textContaining('Muatan ').first);
+        expect(
+          find.textContaining(RegExp(r'^Muatan \d+/800 porsi$')),
+          findsWidgets,
+        );
+
+        await _scrollSheetTo(tester, find.byKey(const ValueKey('compute-time')));
+        expect(find.textContaining(RegExp(r'\d+\.\d\d detik')), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      '1c. Tombol hitung nonaktif selama hitungan berjalan',
+      (tester) async {
+        await _pumpWorkspace(tester);
+        await _expandSheetToFull(tester);
+        final apply = find.widgetWithText(FilledButton, 'Terapkan & Hitung');
+        await _scrollSheetTo(tester, apply);
+
+        await tester.tap(apply);
+        await tester.pump();
+        final busy = find.widgetWithText(FilledButton, 'Sedang menghitung…');
+        expect(busy, findsOneWidget);
+        expect(tester.widget<FilledButton>(busy).onPressed, isNull);
+
+        await _waitForScenario(tester);
+        expect(find.text('Sedang menghitung…'), findsNothing);
+      },
+    );
+
+    testWidgets(
       '2. Mengetuk marker sekolah membuka kartu detail lalu bisa ditutup',
       (tester) async {
         await _pumpWorkspace(tester);

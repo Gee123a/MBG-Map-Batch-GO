@@ -39,6 +39,7 @@ void main() {
         B3RouteThenScheduleBaseline.methodLabel,
       ]);
       expect(run.isSynthetic, isFalse);
+      expect(run.computeTime, greaterThan(Duration.zero));
       for (final c in run.comparisons) {
         final ids = c.routes.expand((r) => r.map((s) => s.id)).toList();
         expect(ids.toSet().length, 6);
