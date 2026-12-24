@@ -36,8 +36,11 @@ class ScenarioRun {
     MethodChoice.b3RouteThenSchedule => comparisons[2],
   };
 
-  /// True jika data yang dipakai hasil generator, bukan data nyata.
+  /// True jika data yang dipakai hasil generator, bukan data nyata/pengguna.
   bool get isSynthetic => selection.dataset.syntheticCount != null;
+
+  /// True jika data diisi pengguna (waktu tempuh perkiraan Haversine).
+  bool get isUserCustom => selection.dataset == DatasetChoice.userCustom;
 
   /// Total porsi semua sekolah dalam dataset.
   int get totalPortions =>
@@ -185,6 +188,11 @@ class ScenarioRunner {
   }
 
   static Future<MbgDataset> _loadDataset(DatasetChoice choice) async {
+    if (choice == DatasetChoice.userCustom) {
+      final saved = await UserDatasetStore.load();
+      if (saved != null) return saved.toMbgDataset();
+      return MbgDataLoader.loadDataset();
+    }
     final count = choice.syntheticCount;
     if (count == null) {
       return MbgDataLoader.loadDataset();

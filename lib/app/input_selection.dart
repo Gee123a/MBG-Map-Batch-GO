@@ -3,20 +3,23 @@ import 'package:mbg_map_batch_go/data/data.dart';
 /// Sumber sekolah yang dipilih di layar Input.
 enum DatasetChoice {
   real6,
+  userCustom,
   synthetic10,
   synthetic15,
   synthetic20;
 
   String get label => switch (this) {
     DatasetChoice.real6 => 'Nyata (6 sekolah SPPG Jemur Wonosari)',
+    DatasetChoice.userCustom => 'Data pengguna (dapur & sekolah)',
     DatasetChoice.synthetic10 => 'Sintetis (10 sekolah)',
     DatasetChoice.synthetic15 => 'Sintetis (15 sekolah)',
     DatasetChoice.synthetic20 => 'Sintetis (20 sekolah)',
   };
 
-  /// Jumlah sekolah untuk data sintetis, null untuk data nyata.
+  /// Jumlah sekolah untuk data sintetis, null untuk data nyata & pengguna.
   int? get syntheticCount => switch (this) {
     DatasetChoice.real6 => null,
+    DatasetChoice.userCustom => null,
     DatasetChoice.synthetic10 => 10,
     DatasetChoice.synthetic15 => 15,
     DatasetChoice.synthetic20 => 20,

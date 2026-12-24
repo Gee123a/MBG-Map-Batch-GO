@@ -10,6 +10,7 @@ import '../app_palette.dart';
 import '../input_selection.dart';
 import '../scenario_run.dart';
 import 'result_screen.dart';
+import 'school_form_sheets.dart';
 
 /// Ruang kerja utama berbasis peta satu layar (Map-First Workspace).
 ///
@@ -178,6 +179,104 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
     });
   }
 
+  Future<UserDataset> _resolveEditableDataset(ScenarioRun? data) async {
+    if (_activeSelection.dataset == DatasetChoice.userCustom) {
+      final saved = await UserDatasetStore.load();
+      if (saved != null) return saved;
+    }
+    final base = data?.dataset ?? await MbgDataLoader.loadDataset();
+    final copiedSchools = [
+      for (final s in base.schools)
+        School(
+          id: s.id,
+          name: s.name,
+          lat: s.lat,
+          lng: s.lng,
+          portionCount: s.portionCount,
+          serveTimeMin: s.serveTimeMin,
+          isSynthetic: false,
+        ),
+    ];
+    return UserDataset(depot: base.depot, schools: copiedSchools);
+  }
+
+  Future<void> _openSchoolList(ScenarioRun? data) async {
+    final initial = await _resolveEditableDataset(data);
+    if (!mounted) return;
+    final totalCap =
+        _activeSelection.config.vehicleCount *
+        _activeSelection.config.vehicleCapacity;
+    final updated = await showSchoolListSheet(
+      context,
+      initialDataset: initial,
+      totalCapacity: totalCap,
+    );
+    if (updated == null || !mounted) return;
+
+    try {
+      await UserDatasetStore.save(updated);
+    } catch (_) {
+      // Tetap lanjut jalankan di memori bila penyimpanan gagal.
+    }
+    if (!mounted) return;
+    setState(() {
+      _draftDataset = DatasetChoice.userCustom;
+    });
+    _runScenario(
+      InputSelection(
+        dataset: DatasetChoice.userCustom,
+        method: _activeSelection.method,
+        config: _activeSelection.config,
+      ),
+    );
+    _animateSheet(_halfSize);
+  }
+
+  Future<void> _editSelectedSchool(ScenarioRun data, School school) async {
+    final editable = await _resolveEditableDataset(data);
+    if (!mounted) return;
+    final res = await showSchoolFormSheet(
+      context,
+      depot: editable.depot,
+      existingSchools: editable.schools,
+      totalCapacity: data.totalCapacity,
+      existing: school,
+    );
+    if (res == null || !mounted) return;
+
+    final nextSchools = List<School>.from(editable.schools);
+    if (res.deletedId != null) {
+      nextSchools.removeWhere((s) => s.id == res.deletedId);
+    } else if (res.school != null) {
+      final idx = nextSchools.indexWhere((s) => s.id == res.school!.id);
+      if (idx >= 0) {
+        nextSchools[idx] = res.school!;
+      } else {
+        nextSchools.add(res.school!);
+      }
+    }
+    final err = UserDatasetValidation.dataset(editable.depot, nextSchools);
+    if (err != null) return;
+
+    final updated = UserDataset(depot: editable.depot, schools: nextSchools);
+    try {
+      await UserDatasetStore.save(updated);
+    } catch (_) {
+      // Tetap lanjut jalankan di memori.
+    }
+    if (!mounted) return;
+    setState(() {
+      _draftDataset = DatasetChoice.userCustom;
+    });
+    _runScenario(
+      InputSelection(
+        dataset: DatasetChoice.userCustom,
+        method: _activeSelection.method,
+        config: _activeSelection.config,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -215,6 +314,7 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
                 }
               },
               onCapacityTyped: (_) => setState(() {}),
+              onOpenSchoolList: () => _openSchoolList(data),
               onApply: _applyDraft,
             );
           }
@@ -236,8 +336,10 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
                     children: [
                       _TopParamBar(
                         selection: _activeSelection,
+                        schoolCount: data?.dataset.schools.length,
                         isOverCapacity: data?.isOverCapacity ?? false,
                         running: _running,
+                        onTapDataset: () => _openSchoolList(data),
                         onTapParam: () => _animateSheet(_fullSize),
                       ),
                       if (data != null) ...[
@@ -323,6 +425,8 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
                             _SelectedSchoolSpotlight(
                               data: data,
                               schoolId: _selectedSchoolId!,
+                              onEdit: (school) =>
+                                  _editSelectedSchool(data, school),
                               onClose: () =>
                                   setState(() => _selectedSchoolId = null),
                             ),
@@ -408,18 +512,24 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
 class _TopParamBar extends StatelessWidget {
   const _TopParamBar({
     required this.selection,
+    this.schoolCount,
     required this.isOverCapacity,
     required this.running,
+    required this.onTapDataset,
     required this.onTapParam,
   });
 
   final InputSelection selection;
+  final int? schoolCount;
   final bool isOverCapacity;
   final bool running;
+  final VoidCallback onTapDataset;
   final VoidCallback onTapParam;
 
   String get _datasetShort => switch (selection.dataset) {
     DatasetChoice.real6 => '6 Sekolah',
+    DatasetChoice.userCustom =>
+      schoolCount != null ? '$schoolCount Sekolah' : 'Data pengguna',
     DatasetChoice.synthetic10 => '10 Sintetis',
     DatasetChoice.synthetic15 => '15 Sintetis',
     DatasetChoice.synthetic20 => '20 Sintetis',
@@ -453,10 +563,15 @@ class _TopParamBar extends StatelessWidget {
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    _MiniChip(
-                      label: _datasetShort,
-                      bg: AppPalette.primary,
-                      fg: Colors.white,
+                    InkWell(
+                      key: const ValueKey('dataset-chip-button'),
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: onTapDataset,
+                      child: _MiniChip(
+                        label: _datasetShort,
+                        bg: AppPalette.primary,
+                        fg: Colors.white,
+                      ),
                     ),
                     _MiniChip(
                       label: '${c.vehicleCount}×${c.vehicleCapacity}',
@@ -674,6 +789,23 @@ class _PeekSummaryHeader extends StatelessWidget {
                     color: AppPalette.text,
                   ),
                 ),
+              )
+            else if (data.isUserCustom)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppPalette.highlight,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: AppPalette.border),
+                ),
+                child: const Text(
+                  'Data pengguna · perkiraan jarak',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppPalette.primary,
+                  ),
+                ),
               ),
           ],
         ),
@@ -735,11 +867,13 @@ class _SelectedSchoolSpotlight extends StatelessWidget {
   const _SelectedSchoolSpotlight({
     required this.data,
     required this.schoolId,
+    required this.onEdit,
     required this.onClose,
   });
 
   final ScenarioRun data;
   final String schoolId;
+  final ValueChanged<School> onEdit;
   final VoidCallback onClose;
 
   @override
@@ -789,6 +923,11 @@ class _SelectedSchoolSpotlight extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+                TextButton(
+                  key: const ValueKey('spotlight-edit-school'),
+                  onPressed: () => onEdit(school),
+                  child: const Text('Ubah'),
                 ),
                 IconButton(
                   onPressed: onClose,
@@ -1070,6 +1209,7 @@ class _ParameterEditorSection extends StatelessWidget {
     required this.onCapacityPreset,
     required this.onVehiclesTyped,
     required this.onCapacityTyped,
+    required this.onOpenSchoolList,
     required this.onApply,
   });
 
@@ -1095,6 +1235,7 @@ class _ParameterEditorSection extends StatelessWidget {
   final ValueChanged<int> onCapacityPreset;
   final ValueChanged<String> onVehiclesTyped;
   final ValueChanged<String> onCapacityTyped;
+  final VoidCallback onOpenSchoolList;
   final VoidCallback onApply;
 
   @override
@@ -1225,6 +1366,15 @@ class _ParameterEditorSection extends StatelessWidget {
                   DropdownMenuItem(value: c, child: Text(c.label)),
               ],
               onChanged: (v) => onDatasetChanged(v ?? draftDataset),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const ValueKey('editor-open-school-list'),
+                onPressed: onOpenSchoolList,
+                icon: const Icon(Icons.edit_location_alt_outlined, size: 18),
+                label: const Text('Ubah dapur & sekolah'),
+              ),
             ),
             const SizedBox(height: 10),
             Wrap(
