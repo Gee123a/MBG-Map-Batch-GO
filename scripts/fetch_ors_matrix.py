@@ -60,12 +60,24 @@ def main() -> None:
     with urllib.request.urlopen(req, timeout=30) as resp:
         result = json.loads(resp.read().decode("utf-8"))
 
+    # ORS returns null for a pair it cannot route. Never store that as 0 minutes.
+    bad = [
+        f"{ids[i]} -> {ids[j]}"
+        for table in (result["durations"], result["distances"])
+        for i, row in enumerate(table)
+        for j, val in enumerate(row)
+        if val is None
+    ]
+    if bad:
+        print("No road route for: " + ", ".join(sorted(set(bad))), file=sys.stderr)
+        sys.exit(1)
+
     durations_min = [
-        [round((val or 0.0) / 60.0, 2) for val in row]
+        [round(val / 60.0, 2) for val in row]
         for row in result["durations"]
     ]
     distances_km = [
-        [round(val or 0.0, 3) for val in row]
+        [round(val, 3) for val in row]
         for row in result["distances"]
     ]
 
@@ -73,6 +85,7 @@ def main() -> None:
     OUT_FILE.write_text(
         json.dumps(
             {
+                "matrix_source": "openrouteservice_driving_car",
                 "location_ids": ids,
                 "durations_min": durations_min,
                 "distances_km": distances_km,

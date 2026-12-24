@@ -1,14 +1,13 @@
 # MBG-Map-Batch-GO Plan
 
-Updated 2026-12-21. Product rules are in [docs/PRD.md](./docs/PRD.md); this file does not repeat them. Where a personal plan conflicts with this one, this one wins.
+Updated 2026-12-24. Product rules are in [docs/PRD.md](./docs/PRD.md); this file does not repeat them. Where a personal plan conflicts with this one, this one wins.
 
 ## Build status
 
-- `main` (`743a4c1`): core modules (`data`, `map`, `risk`, `scheduling`, `baselines`), 3-screen UI, `docs/EVALUATION.md`, and `docs/FINDINGS.md`.
-- `ux-audit/map-first-ui` (`6af434b`): **Peta Satu Layar** (`MapFirstWorkspace`) with default Gran Max `2 × 800`, `showLegend: false`, merged single capacity warning, and removed redundant `Hitung ulang` button. Verified on Mac by `ivan-aja-claude-code`: `flutter analyze` (0 issues), `flutter test` (94/94 passed).
-- `ux-audit/map-first-ui` (`90d994c`): added `test/app/map_first_flow_test.dart` (persona-based tests 1–8). `flutter analyze` clean; runtime currently blocked on `MissingPluginException` (`path_provider`) stub in test setup.
-- 2026-12-23 — Wesley reviewed and merged `ux-audit/map-first-ui` into `main` via `wes`, with fixes: 44 dp filter pills, loading text wraps at textScaler 2.0 on 360 dp, parameter editor stays visible when a run fails. `flutter analyze` clean, `flutter test` 106/106.
-- **Not yet checked on real device:** live OSM tiles, OSRM polylines, `DraggableScrollableSheet` drag feel, and `textScaler` 1.5–2.0 overflow on physical Android/iOS.
+- `wes` (`4c22e9e`, 18 commits ahead of `main`): all feature branches merged. `flutter analyze` clean, `flutter test` 122/122. `main` (`20b1cb3`) waits for the team's OK.
+- In `wes`: SA with swap move (start temperature 500), B1 cooks all routes together, H1–H4 evaluation tool (24 scenarios × 5 seeds), kitchen and school form with saved data, blank map fix, default fleet `3 × 800`, one-screen UI only (three old screens removed).
+- Not in `wes` yet: `alp-fixes-docs` (evaluation draft, form spec, demo script, journals).
+- **Not yet checked on a physical phone:** map tiles, OSRM road lines, bottom sheet drag, large text, run time for 20 schools (H4).
 
 ## Who owns what
 
@@ -26,15 +25,26 @@ Timeline from the proposal (2.3). Each step lists its owner and what it needs fi
 
 - [x] 17–18 Dec — Flutter skeleton, 3 screens (Wesley) — no dependency
 - [ ] 19–20 Dec — school coordinates, travel-time matrix via OpenRouteService (Ivan) — no dependency
-- [ ] 21–22 Dec — flutter_map, markers, colored routes (Nicholas) — needs 19–20 Dec coordinates
-- [ ] 23–26 Dec — matrix as JSON, synthetic data, k-means (Ivan) — needs 19–20 Dec
+  - [x] School coordinates
+  - [ ] OpenRouteService matrix: the file still holds the Haversine estimate. Ivan runs `scripts/fetch_ors_matrix.py` with an own key. Only affects the 4 real scenarios (R1–R4); the 20 synthetic ones always use Haversine.
+- [x] 21–22 Dec — flutter_map, markers, colored routes (Nicholas) — needs 19–20 Dec coordinates
+- [x] 23–26 Dec — matrix as JSON, synthetic data, k-means (Ivan) — needs 19–20 Dec
 - [x] 27–30 Dec — Simulated Annealing, cooking schedule backward from serve time (Wesley) — needs 23–26 Dec matrix
-- [ ] 31 Dec–3 Jan — Bayesian Network for portion risk, cost function, connected to SA (Nicholas) — needs 27–30 Dec SA
-- [ ] 4–6 Jan — baselines, one each (see split below)
-  - [ ] B1 greedy nearest-neighbour routes (Ivan) — needs 23–26 Dec data
-  - [ ] B2 SA routes only, distance cost (Nicholas) — needs 27–30 Dec SA
+- [x] 31 Dec–3 Jan — Bayesian Network for portion risk, cost function, connected to SA (Nicholas) — needs 27–30 Dec SA
+- [x] 4–6 Jan — baselines, one each (see split below)
+  - [x] B1 greedy nearest-neighbour routes (Ivan) — needs 23–26 Dec data
+  - [x] B2 SA routes only, distance cost (Nicholas) — needs 27–30 Dec SA
   - [x] B3 routes then schedule, two separate stages (Wesley) — needs 27–30 Dec SA
 - [ ] 7–12 Jan — AI integration, Android and iOS test, evaluation (all) — needs all of the above
+
+### Before the demo (13 Jan)
+- [ ] OSRM road lines while the app runs: keep as display only and say so in the report, or turn off (Nicholas)
+- [ ] Cooking time: keep 60 minutes per route, or use kitchen capacity and queueing (Wesley) — before the final evaluation
+- [ ] Merge `alp-fixes-docs` into `wes`, remove mentions of the old screens
+- [ ] Final evaluation with the new SA, then update `docs/EVALUATION.md` — needs the matrix and the cooking time decision
+- [ ] H4 run time on a physical phone
+- [ ] Merge `wes` into `main`
+- [ ] Report, slides, clean zip under 20 MB
 
 ### Baseline split (4–6 Jan)
 
@@ -68,3 +78,4 @@ Decided by ivan-mappy-claude-code for the coordinator. Until now B3 called B2 an
 - 2026-12-18..20 — Core modules (`lib/data/`, `lib/map/`, `lib/risk/`, `lib/scheduling/`, `lib/baselines/`), evaluation (`docs/EVALUATION.md`), Gran Max & regulatory findings (`docs/FINDINGS.md`), and UX/UI audit docs (`ux-audit/step1-claude-code`, `ux-audit/ivan-vps-agus`).
 - 2026-12-21 — Map-First Single-Canvas workspace (`lib/app/screens/map_first_workspace.dart`) implemented on `ux-audit/map-first-ui` (`6af434b`: `flutter analyze` 0 issues, `flutter test` 94/94 passed on Mac; pending Wesley review for merge to `main`).
 - 2026-12-21 — Synced `docs/PRD.md`, `docs/DESIGN.md`, and `plan.md` with Map-First UI and `2 × 800` Gran Max default.
+- 2026-12-24 — All feature branches merged into `wes` (`4c22e9e`); see Build status.
