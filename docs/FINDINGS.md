@@ -52,7 +52,7 @@ Sumber: `cdn-web.bgn.go.id/juknis/01KFZQGR85YKY1HRMNDK4RRM1P.pdf` (286 halaman, 
 
 ## 3. Asumsi Tim & Gap terhadap Kondisi Lapangan
 
-1. **Tahap pendinginan (*resting* ≤ 60 menit) belum dimodelkan (SOP 015, bukan juknis):** `CookingTimes` saat ini hanya memiliki `cookDurationMin = 60` dan `loadingMin = 15`, belum memasukkan jendela pendinginan SOP 015/2026 sebelum pemorsian.
+1. **Tahap pendinginan (*resting* ≤ 60 menit) belum dimodelkan (SOP 015, bukan juknis):** Lama masak pada `CookingTimes` kini mengikuti jumlah porsi (**antrean satu dapur `1.000` porsi/jam — asumsi tim, bukan tetap `60` menit per rute**; diterapkan lewat `applyKitchenQueue` / `CookingPlan`) ditambah `loadingMin = 15`, namun belum memasukkan jendela pendinginan SOP 015/2026 sebelum pemorsian.
 2. **Durasi masak (`60` mnt), muat (`15` mnt), dan margin tiba (`10` mnt):** Tetap asumsi parameter tim; tidak ada angka menit baku yang ditemukan di sumber primer yang terbaca.
 3. **Single-rit (`1` kendaraan = `1` rute) vs multi-rit:** Juknis (hal. 46–47) mengatur pengiriman bertahap (2 atau 3 tahap), tetapi tidak menyebut berapa rit per kendaraan. Model sekarang hanya mendukung 1 rit per kendaraan. Ini tetap asumsi sampai ada konfirmasi lapangan.
 4. **Total porsi harian tidak sinkron:** `schools.json` mencatat **1.920 porsi** (6 sekolah), sedangkan wawancara kepala SPPG Jemur Wonosari di *Jawa Pos* menyebut produksi **~3.364 anak / > 4.000 paket/hari** (termasuk kelompok non-sekolah/posyandu).

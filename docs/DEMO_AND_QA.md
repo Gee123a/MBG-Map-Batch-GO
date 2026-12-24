@@ -28,7 +28,7 @@ Panduan latihan singkat untuk memenuhi rubrik **App Demo** dan **Understanding**
    - Tambah 1 sekolah baru (input nama, `lat`/`lng` manual di sekitar Surabaya Selatan, porsi, jam makan) → **`Simpan`** → **`Terapkan & Hitung`** → rute dan jadwal langsung memuat sekolah baru.
 
 6. **Perbandingan Metode B1–B3 & Uji Skala (60 detik):**
-   - Gulir ke tabel **`ComparisonTable` (B1–B3)** → jelaskan kenapa **Metode Utama Terpadu** dibandingkan terhadap B1 (Greedy, matang bersamaan), B2 (SA jarak saja), dan B3 (Rute lalu Jadwal).
+   - Gulir ke tabel **`ComparisonTable` (B1–B3)** → jelaskan kenapa **Metode Utama Terpadu** dibandingkan terhadap B1 (Greedy, kini ikut antre dapur sebelum rute pertama berangkat), B2 (SA jarak saja), dan B3 (Rute lalu Jadwal).
    - Ganti dataset ke **`Sintetis (20 sekolah)`** → tunjukkan label jujur **`Data sintetis`** tetap muncul.
 
 7. **Penutup — Batasan Jujur (30 detik):**
@@ -50,8 +50,10 @@ Panduan latihan singkat untuk memenuhi rubrik **App Demo** dan **Understanding**
    - Data nyata berisi 6 sekolah SPPG Jemur Wonosari (1.920 porsi). Data sintetis (10/15/20 sekolah, radius 6 km, seed tetap `42`) dibuat generator untuk uji skala dan selalu diberi label `Data sintetis`.
 3. **Apa beda Haversine dan OpenRouteService (ORS)?**
    - Haversine menghitung jarak garis lurus × faktor jalan `1.3` pada kecepatan rata-rata `25 km/jam` (selalu jalan offline). ORS mengambil waktu tempuh dan jarak jalan raya asli lewat `scripts/fetch_ors_matrix.py` (butuh API key lokal & internet).
-4. **Kenapa B1 diubah sehingga semua masakan matang bersamaan?**
-   - Agar sesuai proposal ALP sebagai baseline dapur konvensional (batch seragam mengikuti rute paling mendesak), sehingga terlihat dampak jadwal masak mundur per kendaraan pada metode utama.
+4. **Bagaimana aturan memasak B1 dan B2 di evaluasi terbaru (`wes` `1ed1473` / `f3d18fb`)?**
+   - **Sekarang (hasil utama):** B1 dan B2 ikut memakai **antrean satu dapur (`1.000` porsi/jam — asumsi tim, bukan dari proposal)** dan memasak rute bergantian **sebelum rute pertama dimuat** (`CookingPlan.allBeforeFirstRoute`).
+   - **Uji tambahan (sesuai teks literal proposal):** versi *"semua masakan matang bersamaan"* tetap dilaporkan sebagai perbandingan tambahan.
+   - **Catatan jujur:** aturan ini diubah **setelah melihat hasil awal** agar semua metode memakai batas kapasitas dapur yang sama; karena itu **kedua hasil wajib dilaporkan**. *(Angka sementara sebelum matriks ORS final: antre → SA 17/7/0 vs B1 & B2, 14/10/0 vs B3; versi proposal → 5/19/0 vs B1, 6/18/0 vs B2).*
 5. ***(Lintas modul)*** Bagaimana `MbgCostFunction` memprioritaskan keamanan pangan dibanding jarak?
    - Bobot penalti `100.000` untuk rasio porsi tidak aman dan `20.000` untuk risiko tinggi jauh mendominasi penalti muatan (`5.000`) dan jarak tempuh (km).
 6. ***(Bonus)*** Kenapa H1 tidak terbukti di semua 24 skenario? *(angka sementara — matriks Haversine)*

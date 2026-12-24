@@ -3,7 +3,7 @@
 Describes the product **as built** (dan target integrasi penuh per modul). Update it in the same commit as the code.
 
 ## 1. Premise / vision
-MBG-Map-Batch-GO adalah aplikasi Flutter tanpa server untuk menyusun klaster sekolah (k-means), rute kendaraan & jadwal masak mundur (Simulated Annealing: suhu `50.0 → 0.05`, `20.000` iterasi), serta estimasi risiko porsi (Bayesian Network) pada kasus dapur MBG (6 sekolah nyata SPPG Jemur Wonosari + skenario sintetis 10/15/20 sekolah dalam radius 6 km).
+MBG-Map-Batch-GO adalah aplikasi Flutter tanpa server untuk menyusun klaster sekolah (k-means), rute kendaraan & jadwal masak mundur dengan antrean satu dapur `applyKitchenQueue` / `CookingPlan` (`1.000` porsi/jam, asumsi tim; Simulated Annealing: suhu `500.0 → 0.05`, `20.000` iterasi, gerakan *swap*), serta estimasi risiko porsi (Bayesian Network) pada kasus dapur MBG (6 sekolah nyata SPPG Jemur Wonosari + skenario sintetis 10/15/20 sekolah dalam radius 6 km).
 
 ## 2. Core loop / main flow
 Di branch `ux-audit/map-first-ui` (`MapFirstWorkspace`, menggantikan alur tab 1–2–3 di `AppShell`), seluruh alur berjalan dalam **satu kanvas peta (`Peta Satu Layar`)**:
@@ -22,7 +22,7 @@ Di branch `ux-audit/map-first-ui` (`MapFirstWorkspace`, menggantikan alur tab 1�
 | Data sekolah, matriks JSON, generator sintetis, k-means | `lib/data/`, `assets/data/` | 6 sekolah nyata SPPG Jemur Wonosari + generator 10/15/20 radius 6 km (`is_synthetic: true`). Matriks saat ini memakai fallback Haversine karena ORS down. |
 | Peta OSM, marker dapur/sekolah, polyline rute & badge | `lib/map/` | `MbgMapView` dengan `flutter_map` v8, live OSRM fallback ke garis lurus, atribusi OSM. |
 | Bayesian Network risiko porsi & fungsi biaya eksak | `lib/risk/` | BN (umur makanan, menu bertelur/bersantan, suhu; CPT asumsi tim) + rumus biaya eksak proposal. |
-| Simulated Annealing & jadwal masak mundur | `lib/scheduling/` | SA `50.0 → 0.05`, `20.000` iterasi; batas aman tiba `≤ serveTime - 10` dan umur `≤ 240` menit. |
+| Simulated Annealing & jadwal masak mundur | `lib/scheduling/` | SA `500.0 → 0.05`, `20.000` iterasi, *swap*; `applyKitchenQueue` & `CookingPlan` (antrean 1 dapur `1.000` porsi/jam, asumsi tim); batas aman tiba `≤ serveTime - 10` dan umur `≤ 240` menit. |
 | Pembanding B1, B2, B3 & adaptor `buildRoutesCost` | `lib/baselines/` | B1 (`ivan`), B2 (`nik`), B3 (`wes`); sudah terhubung ke `ScenarioRunner` dan tabel `ComparisonTable`. |
 
 ## 4. Key choices for the user

@@ -1,14 +1,14 @@
 # Evaluasi 24 Skenario & Uji Hipotesis H1–H4
 
-> **Status: SEMENTARA (SA lama).** Angka pada dokumen ini berasal dari commit `57fb58d` dengan **SA lama** (`startTemperature = 50.0`, `endTemperature = 0.05`, `iterations = 20000`, tanpa gerakan tukar/swap). Jalankan ulang dengan `flutter test tool/evaluate_scenarios.dart`. Dokumen ini akan diperbarui setelah gerakan tukar SA dan suhu awal baru selesai diuji.
+> **Status: SEMENTARA (SA lama & tabel jarak lama).** Angka tabel pada dokumen ini berasal dari commit `57fb58d` dengan **SA lama** (`startTemperature = 50.0`, `endTemperature = 0.05`, `iterations = 20000`, tanpa gerakan tukar/swap). Jalankan ulang dengan `flutter test tool/evaluate_scenarios.dart` setelah matriks ORS final disetujui. *(Pada `wes` `1ed1473`–`f3d18fb`, aturan antrean dapur `1.000` porsi/jam dan `CookingPlan.allBeforeFirstRoute` sudah diterapkan — angka final akan diperbarui setelah evaluasi ulang.)*
 
 ## 1. Desain Evaluasi
 
 Sebanyak **24 skenario** dijalankan masing-masing dengan **5 seed SA** (`[1, 2, 3, 4, 5]`):
 - **SA (utama independen)**: Simulated Annealing dengan `buildRoutesCost` dari titik awal **k-means saja** (tidak di-seed dari B1 atau B3 agar perbandingan adil dan independen).
 - **SA tanpa BN**: sama seperti SA, tetapi penalti risiko tinggi dari Bayesian Network dikeluarkan dari fungsi biaya (untuk menguji **H3**).
-- **B1 (Greedy)**: *nearest-neighbour*, semua masakan matang bersamaan mengikuti rute paling mendesak (sesuai proposal Tabel 3).
-- **B2 (SA jarak saja)**: SA dengan objektif jarak tempuh saja; semua masakan matang bersamaan (sesuai proposal: tanpa jadwal masak).
+- **B1 (Greedy)**: *nearest-neighbour*. Pada `wes` `1ed1473`, B1 ikut memakai **antrean satu dapur (`1.000` porsi/jam — asumsi tim, tidak ada di proposal)** dan memasak rute bergantian **sebelum rute pertama dimuat** (`CookingPlan.allBeforeFirstRoute`). Versi literal proposal (*"semua masakan matang bersamaan"*) tetap dijalankan sebagai **uji tambahan**; aturan ini diubah **setelah melihat hasil awal** agar semua metode memakai batas dapur yang sama, sehingga **kedua versi wajib dilaporkan**.
+- **B2 (SA jarak saja)**: SA dengan objektif jarak tempuh saja. Sama seperti B1, hasil utama evaluasi memakai **antrean satu dapur `1.000` porsi/jam** sebelum rute pertama dimuat, dengan versi literal proposal (*matang bersamaan*) sebagai **uji tambahan**. *(Aturan B2 di aplikasi masih menunggu izin Nicholas untuk disamakan dengan evaluasi.)*
 - **B2 jadwal (pembanding transparan)**: rute B2 yang sama, tetapi dievaluasi dengan jadwal masak mundur per rute untuk memastikan selisih kinerja tidak semata-mata berasal dari penjadwalan.
 - **B3 (Rute → Jadwal)**: SA rute dengan penalti muatan terlebih dahulu, baru kemudian jadwal masak mundur dihitung terpisah.
 
