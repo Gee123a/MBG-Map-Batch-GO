@@ -5,7 +5,7 @@
 lib/
   main.dart                 # Ivan (single integrator, + pubspec.yaml)
   data/                     # Ivan (School, TravelMatrix, MbgDataLoader, SyntheticSchoolGenerator, KMeansClusterer, ScenarioConfig)
-  app/                      # Wesley (AppShell, InputScreen, MapScreen, ResultScreen, ScenarioRunner)
+  app/                      # Wesley (AppShell, MapFirstWorkspace, school_form_sheets, result_parts, ScenarioRunner)
   scheduling/               # Wesley (SimulatedAnnealing, CookingSchedule)
   map/                      # Nicholas (MbgMapView, MapConfig, MapVehicleRoute)
   risk/                     # Nicholas (PortionRiskBn, MbgCostFunction)
@@ -51,10 +51,10 @@ docs/                       # PRD, ARCHITECTURE, DESIGN, TECH_STACK
 
 ### D. `lib/map/` & `lib/app/`
 - `MbgMapView` menerima `depot`, `schools`, `List<MapVehicleRoute>`, dan callback `onSchoolTap`.
-- `ScenarioRunner.run(InputSelection)` menjalankan metode & mengembalikan `ScenarioRun` untuk `MapScreen` dan `ResultScreen`.
+- `ScenarioRunner.run(InputSelection)` menjalankan metode & mengembalikan `ScenarioRun` untuk `MapFirstWorkspace` (peta `MbgMapView` dan `ComparisonTable` di `result_parts.dart`).
 
 ### E. Runtime lookups
 - `assets/data/schools.json` dan `assets/data/travel_matrix.json` dimuat oleh `MbgDataLoader` lewat `pubspec.yaml` (`assets:`). Mengubah path atau nama key `snake_case` tanpa memperbarui `MbgDataLoader` / `School.fromJson` / `TravelMatrix.fromJson` akan menyebabkan error saat runtime.
 
 ## 4. Data flow
-`assets/data/*.json` (atau `SyntheticSchoolGenerator` + `TravelMatrix.fromHaversine`) → `MbgDataset` → `KMeansClusterer` → `SimulatedAnnealing` (`buildRoutesCost`: `buildBackwardSchedule` ↔ `PortionRiskBn` + `MbgCostFunction`) / `B1..B3` → `OptimizationResult` → `MapScreen` (`MbgMapView`) & `ResultScreen`.
+`assets/data/*.json` (atau `SyntheticSchoolGenerator` / `UserDataset` + `TravelMatrix.fromHaversine`) → `MbgDataset` → `KMeansClusterer` → `SimulatedAnnealing` (`buildRoutesCost`: `buildBackwardSchedule` ↔ `PortionRiskBn` + `MbgCostFunction`) / `B1..B3` → `OptimizationResult` → `MapFirstWorkspace` (`MbgMapView`, `result_parts.dart`).
