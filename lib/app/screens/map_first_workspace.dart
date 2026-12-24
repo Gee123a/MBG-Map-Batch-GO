@@ -9,7 +9,7 @@ import 'package:mbg_map_batch_go/scheduling/scheduling.dart';
 import '../app_palette.dart';
 import '../input_selection.dart';
 import '../scenario_run.dart';
-import 'result_screen.dart';
+import 'result_parts.dart';
 import 'school_form_sheets.dart';
 
 /// Ruang kerja utama berbasis peta satu layar (Map-First Workspace).
