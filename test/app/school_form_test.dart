@@ -99,9 +99,11 @@ void main() {
   testWidgets('opens Dapur & sekolah from chip, adds school with trimmed name, and applies',
       (tester) async {
     _usePhoneViewport(tester);
+    final osrm = _NoopOsrm();
+    addTearDown(osrm.close);
     await tester.pumpWidget(
       MaterialApp(
-        home: MapFirstWorkspace(osrm: _NoopOsrm()),
+        home: MapFirstWorkspace(osrm: osrm),
       ),
     );
     await _waitForWorkspace(tester);
@@ -123,9 +125,20 @@ void main() {
       find.byKey(const ValueKey('school-name-field')),
       '  SD Contoh Baru  ',
     );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('school-location-field')),
+    );
     await tester.enterText(
       find.byKey(const ValueKey('school-location-field')),
       '-7.3290, 112.7401',
+    );
+    await tester.pump();
+
+    // Live distance preview appears under Lokasi.
+    expect(find.textContaining('km dari dapur'), findsOneWidget);
+
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('school-portions-field')),
     );
     await tester.enterText(
       find.byKey(const ValueKey('school-portions-field')),
@@ -133,14 +146,21 @@ void main() {
     );
     await tester.pump();
 
-    // Live distance preview appears under Lokasi.
-    expect(find.textContaining('km dari dapur'), findsOneWidget);
-
     await tester.ensureVisible(find.byKey(const ValueKey('save-school-button')));
     await tester.tap(find.byKey(const ValueKey('save-school-button')));
     await _pumpModal(tester);
 
     expect(find.text('7 sekolah'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('SD Contoh Baru'),
+      120,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .last,
+    );
     expect(find.text('SD Contoh Baru'), findsOneWidget);
 
     // Apply & recalculate.
@@ -160,14 +180,41 @@ void main() {
   testWidgets('edits depot and school, and deletes school with confirmation',
       (tester) async {
     _usePhoneViewport(tester);
+    final initial = await tester.runAsync(() => MbgDataLoader.loadDataset());
+    final userInitial = UserDataset(
+      depot: initial!.depot,
+      schools: [
+        for (final s in initial.schools)
+          School(
+            id: s.id,
+            name: s.name,
+            lat: s.lat,
+            lng: s.lng,
+            portionCount: s.portionCount,
+            serveTimeMin: s.serveTimeMin,
+            isSynthetic: false,
+          ),
+      ],
+    );
+
     await tester.pumpWidget(
       MaterialApp(
-        home: MapFirstWorkspace(osrm: _NoopOsrm()),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => showSchoolListSheet(
+                context,
+                initialDataset: userInitial,
+                totalCapacity: 2400,
+              ),
+              child: const Text('Buka'),
+            ),
+          ),
+        ),
       ),
     );
-    await _waitForWorkspace(tester);
 
-    await tester.tap(find.byKey(const ValueKey('dataset-chip-button')));
+    await tester.tap(find.text('Buka'));
     await _pumpModal(tester);
 
     // Edit depot name.
@@ -263,15 +310,28 @@ void main() {
     expect(find.text('Minimal 1 sekolah harus tersisa'), findsOneWidget);
 
     // Invalid inputs -> errors appear under fields, sheet stays open.
+    await tester.ensureVisible(find.byKey(const ValueKey('school-name-field')));
     await tester.enterText(find.byKey(const ValueKey('school-name-field')), '   ');
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('school-location-field')),
+    );
     await tester.enterText(
       find.byKey(const ValueKey('school-location-field')),
       '-7.3202, 12.7417',
     );
+    await tester.pump();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('school-portions-field')),
+    );
+    await tester.tap(find.byKey(const ValueKey('school-portions-field')));
+    await tester.pump();
     await tester.enterText(
       find.byKey(const ValueKey('school-portions-field')),
       '0',
     );
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const ValueKey('save-school-button')));
+    await tester.tap(find.byKey(const ValueKey('save-school-button')));
     await tester.pump();
 
     expect(find.text('Nama wajib diisi'), findsOneWidget);
@@ -280,6 +340,9 @@ void main() {
     expect(find.text('Ubah sekolah'), findsOneWidget);
 
     // Same coordinates as depot -> specific error under Lokasi.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('school-location-field')),
+    );
     await tester.enterText(
       find.byKey(const ValueKey('school-location-field')),
       '-7.3335, 112.7355',
