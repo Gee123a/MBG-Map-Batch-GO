@@ -139,7 +139,6 @@ Future<SchoolFormResult?> showSchoolFormSheet(
 Future<School?> showDepotFormSheet(
   BuildContext context, {
   required School depot,
-  required List<School> existingSchools,
 }) {
   return showModalBottomSheet<School>(
     context: context,
@@ -151,7 +150,6 @@ Future<School?> showDepotFormSheet(
     ),
     builder: (context) => _DepotFormSheet(
       depot: depot,
-      existingSchools: existingSchools,
     ),
   );
 }
@@ -185,7 +183,6 @@ class _SchoolListSheetState extends State<_SchoolListSheet> {
     final updated = await showDepotFormSheet(
       context,
       depot: _depot,
-      existingSchools: _schools,
     );
     if (updated == null || !mounted) return;
     setState(() {
@@ -512,7 +509,6 @@ class _SchoolFormSheetState extends State<_SchoolFormSheet> {
 
   late int _serveTimeMin = widget.existing?.serveTimeMin ?? 11 * 60;
   String? _serveTimeError;
-  String? _datasetError;
   String? _deleteError;
 
   @override
@@ -579,7 +575,6 @@ class _SchoolFormSheetState extends State<_SchoolFormSheet> {
     final validForm = _formKey.currentState?.validate() ?? false;
     setState(() {
       _serveTimeError = timeErr;
-      _datasetError = null;
       _deleteError = null;
     });
     if (!validForm || timeErr != null) return;
@@ -600,17 +595,6 @@ class _SchoolFormSheetState extends State<_SchoolFormSheet> {
       serveTimeMin: _serveTimeMin,
       isSynthetic: false,
     );
-
-    final nextSchools = [
-      for (final s in widget.existingSchools)
-        if (s.id != id) s,
-      candidate,
-    ];
-    final datasetErr = UserDatasetValidation.dataset(widget.depot, nextSchools);
-    if (datasetErr != null) {
-      setState(() => _datasetError = datasetErr);
-      return;
-    }
 
     Navigator.of(context).pop(SchoolFormResult.saved(candidate));
   }
@@ -765,9 +749,14 @@ class _SchoolFormSheetState extends State<_SchoolFormSheet> {
                       ),
                       keyboardType: TextInputType.number,
                       onChanged: (_) => setState(() {}),
-                      validator: (v) => UserDatasetValidation.portionCount(
-                        int.tryParse(v?.trim() ?? ''),
-                      ),
+                      validator: (v) {
+                        final text = v?.trim() ?? '';
+                        final value = int.tryParse(text);
+                        if (value == null && double.tryParse(text) != null) {
+                          return 'Porsi harus bilangan bulat';
+                        }
+                        return UserDatasetValidation.portionCount(value);
+                      },
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -801,17 +790,6 @@ class _SchoolFormSheetState extends State<_SchoolFormSheet> {
                 totalPortions: projectedTotal,
                 totalCapacity: widget.totalCapacity,
               ),
-              if (_datasetError != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  _datasetError!,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppPalette.danger,
-                  ),
-                ),
-              ],
               const SizedBox(height: 14),
               FilledButton(
                 key: const ValueKey('save-school-button'),
@@ -854,11 +832,9 @@ class _SchoolFormSheetState extends State<_SchoolFormSheet> {
 class _DepotFormSheet extends StatefulWidget {
   const _DepotFormSheet({
     required this.depot,
-    required this.existingSchools,
   });
 
   final School depot;
-  final List<School> existingSchools;
 
   @override
   State<_DepotFormSheet> createState() => _DepotFormSheetState();
@@ -885,23 +861,9 @@ class _DepotFormSheetState extends State<_DepotFormSheet> {
     if (parsed == null) {
       return 'Masukkan koordinat dengan format: lat, lng';
     }
-    final rangeErr =
-        UserDatasetValidation.lat(parsed.lat) ??
+    // Jarak ke sekolah dicek saat Terapkan, supaya dapur bisa pindah kota dulu.
+    return UserDatasetValidation.lat(parsed.lat) ??
         UserDatasetValidation.lng(parsed.lng);
-    if (rangeErr != null) return rangeErr;
-
-    final candidateDepot = School(
-      id: kDepotId,
-      name: _nameController.text.trim().isEmpty
-          ? widget.depot.name
-          : _nameController.text.trim(),
-      lat: parsed.lat,
-      lng: parsed.lng,
-      portionCount: 0,
-      serveTimeMin: 0,
-      isSynthetic: false,
-    );
-    return UserDatasetValidation.dataset(candidateDepot, widget.existingSchools);
   }
 
   Future<void> _pasteLocation() async {

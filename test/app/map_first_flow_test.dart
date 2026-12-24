@@ -9,6 +9,7 @@ import 'package:mbg_map_batch_go/app/screens/map_first_workspace.dart';
 import 'package:mbg_map_batch_go/app/screens/result_screen.dart';
 import 'package:mbg_map_batch_go/data/data.dart';
 import 'package:mbg_map_batch_go/map/map.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Stub layanan OSRM agar widget test tidak menunggu permintaan jaringan
 /// dan langsung mengembalikan rute garis lurus.
@@ -208,6 +209,7 @@ void main() {
   setUp(() {
     // Clear cached asset Futures from previous testWidgets zones.
     rootBundle.clear();
+    SharedPreferences.setMockInitialValues({});
   });
 
   group('Persona: Operator Dapur (perencanaan harian)', () {
