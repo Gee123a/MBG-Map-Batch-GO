@@ -146,6 +146,9 @@ void main() {
     );
     await tester.pump();
 
+    // Kolom yang belum disentuh belum boleh merah.
+    expect(find.text('Porsi harus lebih dari 0'), findsNothing);
+
     // Live distance preview appears under Lokasi.
     expect(find.textContaining('km dari dapur'), findsOneWidget);
 

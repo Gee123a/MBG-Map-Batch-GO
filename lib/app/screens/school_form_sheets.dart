@@ -613,7 +613,6 @@ class _SchoolFormSheetState extends State<_SchoolFormSheet> {
       child: SingleChildScrollView(
         child: Form(
           key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -637,20 +636,27 @@ class _SchoolFormSheetState extends State<_SchoolFormSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               TextFormField(
                 key: const ValueKey('school-name-field'),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 controller: _nameController,
-                decoration: const InputDecoration(labelText: 'Nama sekolah'),
+                decoration: const InputDecoration(
+                  labelText: 'Nama sekolah',
+                  counterText: '',
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                ),
                 maxLength: kMaxNameLength,
                 validator: UserDatasetValidation.name,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 16),
               TextFormField(
                 key: const ValueKey('school-location-field'),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 controller: _locationController,
                 decoration: InputDecoration(
                   labelText: 'Lokasi (lat, lng)',
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
                   hintText: '-7.3290, 112.7401',
                   suffixIcon: IconButton(
                     onPressed: _pasteLocation,
@@ -682,16 +688,18 @@ class _SchoolFormSheetState extends State<_SchoolFormSheet> {
                   ],
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: TextFormField(
                       key: const ValueKey('school-portions-field'),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       controller: _portionsController,
                       decoration: const InputDecoration(
                         labelText: 'Jumlah porsi',
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
                         suffixText: 'porsi',
                       ),
                       keyboardType: TextInputType.number,
@@ -872,7 +880,6 @@ class _DepotFormSheetState extends State<_DepotFormSheet> {
       child: SingleChildScrollView(
         child: Form(
           key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -896,20 +903,27 @@ class _DepotFormSheetState extends State<_DepotFormSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               TextFormField(
                 key: const ValueKey('depot-name-field'),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 controller: _nameController,
-                decoration: const InputDecoration(labelText: 'Nama dapur'),
+                decoration: const InputDecoration(
+                  labelText: 'Nama dapur',
+                  counterText: '',
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                ),
                 maxLength: kMaxNameLength,
                 validator: UserDatasetValidation.name,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 16),
               TextFormField(
                 key: const ValueKey('depot-location-field'),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 controller: _locationController,
                 decoration: InputDecoration(
                   labelText: 'Lokasi (lat, lng)',
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
                   hintText: '-7.3335, 112.7355',
                   suffixIcon: IconButton(
                     onPressed: _pasteLocation,
