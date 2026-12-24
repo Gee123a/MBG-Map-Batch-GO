@@ -6,6 +6,24 @@ import 'package:mbg_map_batch_go/scheduling/cooking_schedule.dart';
 
 import 'baseline_result.dart';
 
+/// How the single kitchen cooks for all routes in
+/// [B1GreedyBaseline.evaluateRoutes]. Departures are the same in every plan;
+/// food that is ready early waits in the kitchen.
+enum CookingPlan {
+  /// Routes are cooked one after another, each as late as its own deadline
+  /// allows ([applyKitchenQueue]).
+  perRoute,
+
+  /// No schedule per route: everything is cooked before the most urgent route
+  /// is loaded, one route after another in route order.
+  allBeforeFirstRoute,
+
+  /// Proposal wording ("semua masakan matang bersamaan") taken literally: all
+  /// food is ready at the same moment, without the kitchen speed limit.
+  /// Only used as an extra test in the evaluation.
+  allAtOnce,
+}
+
 /// Baseline B1: Greedy nearest-neighbour routing without joint optimization.
 ///
 /// Builds up to `config.vehicleCount` routes starting from the depot, always
@@ -13,8 +31,10 @@ import 'baseline_result.dart';
 /// Any leftover schools when only the last vehicle remains are appended to it
 /// so all schools are served and capacity overload is reflected in the cost.
 ///
-/// Per proposal (Tabel 3), B1 mirrors current practice: the whole kitchen
-/// finishes cooking at one time, early enough for the most urgent route.
+/// Per proposal (Tabel 3), B1 mirrors current practice without a cooking
+/// schedule per route: all food is ready before the most urgent route is
+/// loaded. The team decided that B1 shares the kitchen speed limit with the
+/// other methods, see [CookingPlan.allBeforeFirstRoute].
 class B1GreedyBaseline {
   const B1GreedyBaseline._();
 
@@ -73,25 +93,21 @@ class B1GreedyBaseline {
       dataset: dataset,
       config: config,
       times: times,
-      cookTogether: true,
+      cookingPlan: CookingPlan.allBeforeFirstRoute,
     );
   }
 
   /// Evaluates a list of [routes] using backward cooking schedules and
   /// [MbgCostFunction]. Distance is summed along `depot -> stop1 -> ... -> stopN`.
   ///
-  /// One kitchen cooks for all routes, so by default routes are cooked one
-  /// after another ([applyKitchenQueue]). With [cookTogether], everything is
-  /// one batch that finishes at the earliest route's cooking finish. Either
-  /// way, food that is ready early waits in the kitchen and departures do not
-  /// change.
+  /// [cookingPlan] sets how the kitchen cooks for these routes.
   static OptimizationResult evaluateRoutes({
     required String methodName,
     required List<List<School>> routes,
     required MbgDataset dataset,
     required ScenarioConfig config,
     CookingTimes times = const CookingTimes(),
-    bool cookTogether = false,
+    CookingPlan cookingPlan = CookingPlan.perRoute,
   }) {
     var schedules = <RouteSchedule>[];
     final distancesKm = <double>[];
@@ -148,13 +164,19 @@ class B1GreedyBaseline {
       for (final route in routes)
         route.fold<int>(0, (sum, school) => sum + school.portionCount),
     ];
-    schedules = cookTogether
-        ? _shareCookFinish(schedules, portions, times)
-        : applyKitchenQueue(
-            schedules: schedules,
-            portions: portions,
-            times: times,
-          );
+    schedules = switch (cookingPlan) {
+      CookingPlan.allAtOnce => _shareCookFinish(schedules, portions, times),
+      CookingPlan.allBeforeFirstRoute => applyKitchenQueue(
+          schedules: _shareCookFinish(schedules, portions, times),
+          portions: portions,
+          times: times,
+        ),
+      CookingPlan.perRoute => applyKitchenQueue(
+          schedules: schedules,
+          portions: portions,
+          times: times,
+        ),
+    };
 
     final costInputs = [
       for (var v = 0; v < routes.length; v++)
@@ -187,7 +209,7 @@ class B1GreedyBaseline {
     );
   }
 
-  /// Cooks all [portions] as one batch, ready for the most urgent route.
+  /// Gives every route the cooking finish of the most urgent route.
   static List<RouteSchedule> _shareCookFinish(
     List<RouteSchedule> schedules,
     List<int> portions,

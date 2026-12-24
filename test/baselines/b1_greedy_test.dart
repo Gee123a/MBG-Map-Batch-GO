@@ -78,7 +78,7 @@ void main() {
       expect(result.costBreakdown.totalDistanceKm, greaterThan(0.0));
     });
 
-    test('all routes finish cooking together, at the most urgent route', () {
+    test('all food is cooked in turn, before the most urgent route is loaded', () {
       const depot = School(
         id: kDepotId,
         name: 'Depot',
@@ -132,18 +132,30 @@ void main() {
 
       expect(b1.routes.map((r) => r.length), [1, 1, 0]);
       expect(b1.schedules[2].cookFinishMin, isNull);
-      expect(b1.schedules[0].cookFinishMin, perRoute.schedules[0].cookFinishMin);
-      expect(b1.schedules[1].cookFinishMin, b1.schedules[0].cookFinishMin);
-      expect(b1.schedules[1].cookStartMin, b1.schedules[0].cookStartMin);
+      // 100 portions take 6 minutes, so 'pagi' is done 6 minutes earlier.
+      final deadline = perRoute.schedules[0].cookFinishMin!;
+      expect(b1.schedules[1].cookFinishMin, deadline);
+      expect(b1.schedules[1].cookStartMin, closeTo(deadline - 6, 1e-9));
+      expect(b1.schedules[0].cookFinishMin, closeTo(deadline - 6, 1e-9));
       // Departure stays the same; the food just waits longer.
       expect(b1.schedules[1].departureMin, perRoute.schedules[1].departureMin);
       expect(
         b1.schedules[1].stops.single.foodAgeMin,
-        840 - b1.schedules[0].cookFinishMin!,
+        840 - deadline,
       );
       expect(b1.schedules[1].stops.single.isUnsafe, isTrue);
       expect(b1.costBreakdown.unsafePortions, 100);
       expect(perRoute.costBreakdown.unsafePortions, 0);
+
+      final atOnce = B1GreedyBaseline.evaluateRoutes(
+        methodName: 'sekaligus',
+        routes: b1.routes,
+        dataset: dataset,
+        config: config,
+        cookingPlan: CookingPlan.allAtOnce,
+      );
+      expect(atOnce.schedules[0].cookFinishMin, deadline);
+      expect(atOnce.schedules[1].cookFinishMin, deadline);
     });
 
     test('handles empty schools and rejects non-positive vehicleCount', () {

@@ -55,15 +55,27 @@ class _SeedMean {
 ///
 /// `SA` mulai dari k-means saja, jadi tidak memakai rute B1/B3.
 /// `SA tanpa BN` sama, tetapi penalti risiko tinggi dikeluarkan dari biaya.
-/// `B2` matang bersamaan (proposal: tanpa jadwal masak); `B2 jadwal` memakai
-/// rute yang sama dengan jadwal masak mundur per rute.
+/// `B1` dan `B2` tanpa jadwal masak per rute: semua masakan matang sebelum
+/// rute paling mendesak dimuat, dengan antrean dapur yang sama seperti SA.
+/// `B1 sekaligus` dan `B2 sekaligus` adalah uji tambahan: bunyi proposal
+/// "matang bersamaan" secara harfiah, tanpa batas kecepatan dapur.
+/// `B2 jadwal` memakai rute B2 dengan jadwal masak mundur per rute.
 Map<String, _SeedMean> _runSeeds(
   MbgDataset dataset,
   ScenarioConfig config,
   CookingTimes times,
 ) {
   final means = {
-    for (final m in ['SA', 'SA tanpa BN', 'B1', 'B2', 'B2 jadwal', 'B3'])
+    for (final m in [
+      'SA',
+      'SA tanpa BN',
+      'B1',
+      'B2',
+      'B3',
+      'B2 jadwal',
+      'B1 sekaligus',
+      'B2 sekaligus',
+    ])
       m: _SeedMean(),
   };
   OptimizationResult evaluate(List<List<int>> routes) => evaluateRouteIndices(
@@ -97,19 +109,21 @@ Map<String, _SeedMean> _runSeeds(
     );
     means['SA']!.add(evaluate(sa.routes), watch.elapsedMilliseconds);
     means['SA tanpa BN']!.add(evaluate(withoutBn.routes));
-    means['B1']!.add(
-      B1GreedyBaseline.solve(dataset: dataset, config: config, times: times),
-    );
-    means['B2']!.add(
-      B1GreedyBaseline.evaluateRoutes(
-        methodName: 'B2 matang bersamaan',
-        routes: b2.routes,
-        dataset: dataset,
-        config: config,
-        times: times,
-        cookTogether: true,
-      ),
-    );
+    final b1 =
+        B1GreedyBaseline.solve(dataset: dataset, config: config, times: times);
+    OptimizationResult withPlan(OptimizationResult r, CookingPlan plan) =>
+        B1GreedyBaseline.evaluateRoutes(
+          methodName: r.methodName,
+          routes: r.routes,
+          dataset: dataset,
+          config: config,
+          times: times,
+          cookingPlan: plan,
+        );
+    means['B1']!.add(b1);
+    means['B2']!.add(withPlan(b2, CookingPlan.allBeforeFirstRoute));
+    means['B1 sekaligus']!.add(withPlan(b1, CookingPlan.allAtOnce));
+    means['B2 sekaligus']!.add(withPlan(b2, CookingPlan.allAtOnce));
     means['B2 jadwal']!.add(b2);
     means['B3']!.add(
       B3RouteThenScheduleBaseline.solve(
@@ -134,12 +148,16 @@ void _printHypotheses(
 
   print('=== HYPOTHESES_START ===');
   print('## Porsi aman (%), rata-rata ${_saSeeds.length} seed SA\n');
-  print('| # | Skenario | SA | B1 | B2 | B2 jadwal | B3 |');
-  print('|---|---|---:|---:|---:|---:|---:|');
+  print(
+    '| # | Skenario | SA | B1 | B2 | B3 | B2 jadwal | B1 sekaligus '
+    '| B2 sekaligus |',
+  );
+  print('|---|---|---:|---:|---:|---:|---:|---:|---:|');
   for (var i = 0; i < rows.length; i++) {
     print(
       '| ${i + 1} | ${specs[i].name} | ${safe(i, 'SA')} | ${safe(i, 'B1')} '
-      '| ${safe(i, 'B2')} | ${safe(i, 'B2 jadwal')} | ${safe(i, 'B3')} |',
+      '| ${safe(i, 'B2')} | ${safe(i, 'B3')} | ${safe(i, 'B2 jadwal')} '
+      '| ${safe(i, 'B1 sekaligus')} | ${safe(i, 'B2 sekaligus')} |',
     );
   }
 
@@ -181,7 +199,7 @@ void _printHypotheses(
       rows.fold(0, (total, r) => total + metric(r[m]!));
 
   print('\n## Ringkasan H1-H4 (SA dibanding pembanding)\n');
-  for (final m in ['B1', 'B2', 'B2 jadwal']) {
+  for (final m in ['B1', 'B2', 'B2 jadwal', 'B1 sekaligus', 'B2 sekaligus']) {
     print('- H1 porsi aman vs $m: ${score(m, (x) => x.unsafe)}');
   }
   print('- H2 porsi aman vs B3: ${score('B3', (x) => x.unsafe)}');
