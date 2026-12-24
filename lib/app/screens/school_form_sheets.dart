@@ -28,6 +28,62 @@ class SchoolFormResult {
   final String? deletedId;
 }
 
+/// Dialog ya/tidak yang dipakai form dapur dan sekolah.
+Future<bool> _confirm(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String action,
+  Color? actionColor,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: AppPalette.card,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: AppPalette.text,
+        ),
+      ),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          // Tema aplikasi melebarkan tombol, di dialog cukup selebar teks.
+          style: FilledButton.styleFrom(
+            backgroundColor: actionColor,
+            minimumSize: const Size(88, 44),
+          ),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(action),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
+}
+
+/// Bertanya sebelum data pengguna yang sudah tersimpan diganti.
+Future<bool> confirmReplaceSaved(
+  BuildContext context, {
+  required int savedCount,
+  required int newCount,
+}) => _confirm(
+  context,
+  title: 'Ganti data tersimpan?',
+  message:
+      'Kamu punya data tersimpan berisi $savedCount sekolah. '
+      'Data itu akan diganti dengan $newCount sekolah ini.',
+  action: 'Ganti',
+);
+
 /// Opens the "Dapur & sekolah" list bottom sheet from the top dataset chip.
 ///
 /// Returns an updated [UserDataset] when the user taps **Terapkan & Hitung**,
@@ -36,6 +92,7 @@ Future<UserDataset?> showSchoolListSheet(
   BuildContext context, {
   required UserDataset initialDataset,
   required int totalCapacity,
+  int? savedSchoolCount,
 }) {
   return showModalBottomSheet<UserDataset>(
     context: context,
@@ -48,6 +105,7 @@ Future<UserDataset?> showSchoolListSheet(
     builder: (context) => _SchoolListSheet(
       initialDataset: initialDataset,
       totalCapacity: totalCapacity,
+      savedSchoolCount: savedSchoolCount,
     ),
   );
 }
@@ -102,10 +160,14 @@ class _SchoolListSheet extends StatefulWidget {
   const _SchoolListSheet({
     required this.initialDataset,
     required this.totalCapacity,
+    this.savedSchoolCount,
   });
 
   final UserDataset initialDataset;
   final int totalCapacity;
+
+  /// Jumlah sekolah di data tersimpan yang akan tertimpa, null jika tidak ada.
+  final int? savedSchoolCount;
 
   @override
   State<_SchoolListSheet> createState() => _SchoolListSheetState();
@@ -164,12 +226,22 @@ class _SchoolListSheetState extends State<_SchoolListSheet> {
     });
   }
 
-  void _apply() {
+  Future<void> _apply() async {
     final err = UserDatasetValidation.dataset(_depot, _schools);
     if (err != null) {
       setState(() => _error = err);
       return;
     }
+    final savedCount = widget.savedSchoolCount;
+    if (savedCount != null &&
+        !await confirmReplaceSaved(
+          context,
+          savedCount: savedCount,
+          newCount: _schools.length,
+        )) {
+      return;
+    }
+    if (!mounted) return;
     Navigator.of(context).pop(UserDataset(depot: _depot, schools: _schools));
   }
 
@@ -553,25 +625,14 @@ class _SchoolFormSheetState extends State<_SchoolFormSheet> {
       return;
     }
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Hapus sekolah?'),
-        content: Text('${existing.name} akan dihapus dari daftar.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppPalette.danger),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
+    final confirmed = await _confirm(
+      context,
+      title: 'Hapus sekolah?',
+      message: '${existing.name} akan dihapus dari daftar.',
+      action: 'Hapus',
+      actionColor: AppPalette.danger,
     );
-    if (confirmed == true && mounted) {
+    if (confirmed && mounted) {
       Navigator.of(context).pop(SchoolFormResult.deleted(existing.id));
     }
   }

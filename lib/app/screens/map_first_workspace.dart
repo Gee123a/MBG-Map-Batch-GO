@@ -188,8 +188,16 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
     return UserDataset(depot: base.depot, schools: base.schools);
   }
 
+  /// Jumlah sekolah di data tersimpan yang akan tertimpa kalau data yang
+  /// sedang tampil diubah, atau null kalau tidak ada yang tertimpa.
+  Future<int?> _savedCountAtRisk() async {
+    if (_activeSelection.dataset == DatasetChoice.userCustom) return null;
+    return (await UserDatasetStore.load())?.schools.length;
+  }
+
   Future<void> _openSchoolList(ScenarioRun? data) async {
     final initial = await _resolveEditableDataset(data);
+    final savedCount = await _savedCountAtRisk();
     if (!mounted) return;
     final totalCap =
         _activeSelection.config.vehicleCount *
@@ -198,6 +206,7 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
       context,
       initialDataset: initial,
       totalCapacity: totalCap,
+      savedSchoolCount: savedCount,
     );
     if (updated == null || !mounted) return;
 
@@ -245,6 +254,17 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
     }
     final err = UserDatasetValidation.dataset(editable.depot, nextSchools);
     if (err != null) return;
+
+    final savedCount = await _savedCountAtRisk();
+    if (!mounted) return;
+    if (savedCount != null &&
+        !await confirmReplaceSaved(
+          context,
+          savedCount: savedCount,
+          newCount: nextSchools.length,
+        )) {
+      return;
+    }
 
     final updated = UserDataset(depot: editable.depot, schools: nextSchools);
     try {

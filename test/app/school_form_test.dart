@@ -417,6 +417,59 @@ void main() {
     expect(await UserDatasetStore.load(), isNull);
   });
 
+  testWidgets('data tersimpan hanya diganti setelah dikonfirmasi',
+      (tester) async {
+    _usePhoneViewport(tester);
+    await UserDatasetStore.save(
+      UserDataset(
+        depot: _depotUji,
+        schools: const [
+          School(
+            id: 'user_school_1',
+            name: 'Sekolah Lama',
+            lat: -7.3204,
+            lng: 112.7407,
+            portionCount: 300,
+            serveTimeMin: 720,
+            isSynthetic: false,
+          ),
+        ],
+      ),
+    );
+    final osrm = _NoopOsrm();
+    addTearDown(osrm.close);
+    await tester.pumpWidget(MaterialApp(home: MapFirstWorkspace(osrm: osrm)));
+    await _waitForWorkspace(tester);
+
+    await tester.tap(find.byKey(const ValueKey('dataset-chip-button')));
+    await _pumpModal(tester);
+    final apply = find.byKey(const ValueKey('apply-user-dataset-button'));
+    await tester.tap(apply);
+    await _pumpModal(tester);
+    expect(find.text('Ganti data tersimpan?'), findsOneWidget);
+
+    // Batal: kembali ke daftar, data lama utuh.
+    await tester.tap(find.text('Batal'));
+    await _pumpModal(tester);
+    expect(find.text('Dapur & sekolah'), findsOneWidget);
+    expect((await UserDatasetStore.load())!.schools.single.name, 'Sekolah Lama');
+
+    await tester.tap(apply);
+    await _pumpModal(tester);
+    await tester.tap(find.text('Ganti'));
+    await _pumpModal(tester);
+    await _waitForWorkspace(tester);
+    expect((await UserDatasetStore.load())!.schools.length, 6);
+
+    // Data pengguna sudah aktif, jadi tidak ditanya lagi.
+    await tester.tap(find.byKey(const ValueKey('dataset-chip-button')));
+    await _pumpModal(tester);
+    await tester.tap(apply);
+    await _pumpModal(tester);
+    expect(find.text('Ganti data tersimpan?'), findsNothing);
+    await _waitForWorkspace(tester);
+  });
+
   test('sekolah sintetis yang ikut diubah tetap diberi label sintetis', () async {
     await UserDatasetStore.save(
       UserDataset(
