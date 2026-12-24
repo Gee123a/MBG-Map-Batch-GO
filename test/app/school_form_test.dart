@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbg_map_batch_go/app/input_selection.dart';
 import 'package:mbg_map_batch_go/app/scenario_run.dart';
@@ -345,6 +346,16 @@ void main() {
     expect(find.text('Porsi harus lebih dari 0'), findsOneWidget);
     expect(find.text('Ubah sekolah'), findsOneWidget);
 
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('school-portions-field')),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('school-portions-field')),
+      '300.5',
+    );
+    await tester.pump();
+    expect(find.text('Porsi harus bilangan bulat'), findsOneWidget);
+
     // Same coordinates as depot -> specific error under Lokasi.
     await tester.ensureVisible(
       find.byKey(const ValueKey('school-location-field')),
@@ -415,6 +426,128 @@ void main() {
     await _pumpModal(tester);
     expect(result, isNull);
     expect(await UserDatasetStore.load(), isNull);
+  });
+
+  testWidgets('daftar memakai parameter editor yang belum diterapkan, dan "Data pengguna" baru muncul setelah ada data',
+      (tester) async {
+    _usePhoneViewport(tester);
+    final osrm = _NoopOsrm();
+    addTearDown(osrm.close);
+    await tester.pumpWidget(MaterialApp(home: MapFirstWorkspace(osrm: osrm)));
+    await _waitForWorkspace(tester);
+
+    final dropdown = find.byType(DropdownButtonFormField<DatasetChoice>);
+    List<DatasetChoice?> choices() => tester
+        .widget<DropdownButton<DatasetChoice>>(
+          find.descendant(
+            of: dropdown,
+            matching: find.byType(DropdownButton<DatasetChoice>),
+          ),
+        )
+        .items!
+        .map((item) => item.value)
+        .toList();
+    Future<void> scrollTo(Finder finder) => tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(DraggableScrollableSheet),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('top-param-bar')));
+    await _pumpModal(tester);
+    await scrollTo(find.widgetWithText(TextFormField, '800'));
+    await tester.enterText(find.widgetWithText(TextFormField, '800'), '1100');
+    await tester.pump();
+    final openList = find.byKey(const ValueKey('editor-open-school-list'));
+    await scrollTo(openList);
+    expect(choices(), isNot(contains(DatasetChoice.userCustom)));
+    await tester.tap(openList);
+    // Aset dibaca lewat I/O sungguhan sebelum daftar terbuka.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await _pumpModal(tester);
+    expect(find.textContaining('/ 3300 porsi'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('apply-user-dataset-button')));
+    await _pumpModal(tester);
+    await _waitForWorkspace(tester);
+    expect(find.text('3×1100'), findsOneWidget);
+    await scrollTo(openList);
+    expect(choices(), contains(DatasetChoice.userCustom));
+  });
+
+  testWidgets('dapur bisa pindah kota, dan peta ikut pindah', (tester) async {
+    _usePhoneViewport(tester);
+    final osrm = _NoopOsrm();
+    addTearDown(osrm.close);
+    await tester.pumpWidget(MaterialApp(home: MapFirstWorkspace(osrm: osrm)));
+    await _waitForWorkspace(tester);
+    await tester.tap(find.byKey(const ValueKey('dataset-chip-button')));
+    await _pumpModal(tester);
+
+    Future<void> tapKey(String key) async {
+      final finder = find.byKey(ValueKey(key));
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await _pumpModal(tester);
+    }
+
+    Future<void> type(String key, String text) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.enterText(find.byKey(ValueKey(key)), text);
+      await tester.pump();
+    }
+
+    await tapKey('depot-edit-card');
+    await type('depot-location-field', '-6.2000, 106.8166');
+    await tapKey('save-depot-button');
+    expect(find.text('Ubah dapur'), findsNothing);
+
+    // Sekolah lama masih di Surabaya: Terapkan menjelaskan apa yang salah.
+    await tapKey('apply-user-dataset-button');
+    expect(
+      find.textContaining('km dari dapur, periksa koordinatnya'),
+      findsOneWidget,
+    );
+
+    await tapKey('add-school-button');
+    await type('school-name-field', 'SD Jakarta');
+    await type('school-location-field', '-6.2100, 106.8200');
+    await type('school-portions-field', '200');
+    await tapKey('save-school-button');
+    expect(find.text('7 sekolah'), findsOneWidget);
+
+    for (var left = 6; left >= 1; left--) {
+      await tester.tap(
+        find
+            .byWidgetPredicate(
+              (w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key! as ValueKey<String>).value.startsWith('school-row-'),
+            )
+            .first,
+      );
+      await _pumpModal(tester);
+      await tapKey('delete-school-button');
+      await tester.tap(find.widgetWithText(FilledButton, 'Hapus'));
+      await _pumpModal(tester);
+      expect(find.text('$left sekolah'), findsOneWidget);
+    }
+
+    await tapKey('apply-user-dataset-button');
+    await _waitForWorkspace(tester);
+    final saved = (await UserDatasetStore.load())!;
+    expect(saved.depot.lat, -6.2);
+    expect(saved.schools.single.name, 'SD Jakarta');
+    final center = MapCamera.of(tester.element(find.byType(TileLayer))).center;
+    expect(center.latitude, closeTo(-6.2, 1e-6));
+    expect(center.longitude, closeTo(106.8166, 1e-6));
   });
 
   test('sekolah sintetis yang ikut diubah tetap diberi label sintetis', () async {

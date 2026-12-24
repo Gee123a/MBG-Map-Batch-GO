@@ -66,7 +66,7 @@ class ScenarioRunner {
     AnnealingConfig annealingConfig = const AnnealingConfig(),
     CookingTimes times = const CookingTimes(),
   }) async {
-    final dataset = await _loadDataset(selection.dataset);
+    final dataset = await loadDataset(selection.dataset);
     final b1 = B1GreedyBaseline.solve(
       dataset: dataset,
       config: selection.config,
@@ -190,7 +190,9 @@ class ScenarioRunner {
     );
   }
 
-  static Future<MbgDataset> _loadDataset(DatasetChoice choice) async {
+  /// Data untuk [choice]. Data pengguna yang belum ada atau rusak diganti
+  /// data bawaan.
+  static Future<MbgDataset> loadDataset(DatasetChoice choice) async {
     if (choice == DatasetChoice.userCustom) {
       final saved = await UserDatasetStore.load();
       if (saved != null) return saved.toMbgDataset();

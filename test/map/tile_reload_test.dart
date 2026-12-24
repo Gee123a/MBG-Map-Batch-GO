@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mbg_map_batch_go/app/screens/map_first_workspace.dart';
 import 'package:mbg_map_batch_go/map/map.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Mengalihkan semua HTTPS ke server lokal, jadi tes ini tidak menyentuh OSM.
 class _LocalOnly extends HttpOverrides {
@@ -38,6 +39,7 @@ Future<Uint8List> _tilePng() async {
 void main() {
   // Socket sungguhan tidak jalan di jam palsu testWidgets biasa.
   LiveTestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
 
   testWidgets('peta tetap tampil saat hitungan selesai sebelum tile tiba', (
     tester,

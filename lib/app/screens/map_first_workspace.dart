@@ -67,6 +67,9 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
 
   Future<ScenarioRun>? _run;
   bool _running = false;
+
+  /// Pilihan "Data pengguna" baru ada setelah pengguna menyimpan data.
+  bool _hasSavedData = false;
   ScenarioRun? _resolvedFor;
   Future<List<MapVehicleRoute>>? _resolvedRoutes;
 
@@ -86,6 +89,7 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
       _osrm = widget.osrm!;
     }
     _runScenario(_activeSelection);
+    _checkSavedData();
   }
 
   @override
@@ -146,22 +150,34 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
     _animateSheet(_halfSize);
   }
 
+  /// Parameter yang sedang diisi di editor, atau null kalau belum valid.
+  ScenarioConfig? get _draftConfig {
+    final vehicles = int.tryParse(_vehicleController.text.trim());
+    final capacity = int.tryParse(_capacityController.text.trim());
+    if (InputValidation.vehicleCount(vehicles) != null ||
+        InputValidation.vehicleCapacity(capacity) != null) {
+      return null;
+    }
+    return ScenarioConfig(
+      vehicleCount: vehicles!,
+      vehicleCapacity: capacity!,
+      isTrafficJam: _draftTraffic,
+      menuType: _draftMenu,
+      temperatureLevel: _draftTemp,
+    );
+  }
+
   void _applyDraft() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final vehicles = int.parse(_vehicleController.text.trim());
-    final capacity = int.parse(_capacityController.text.trim());
-    final next = InputSelection(
-      dataset: _draftDataset,
-      method: _draftMethod,
-      config: ScenarioConfig(
-        vehicleCount: vehicles,
-        vehicleCapacity: capacity,
-        isTrafficJam: _draftTraffic,
-        menuType: _draftMenu,
-        temperatureLevel: _draftTemp,
+    final config = _draftConfig;
+    if (config == null) return;
+    _runScenario(
+      InputSelection(
+        dataset: _draftDataset,
+        method: _draftMethod,
+        config: config,
       ),
     );
-    _runScenario(next);
     _animateSheet(_halfSize);
   }
 
@@ -179,49 +195,66 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
     });
   }
 
-  Future<UserDataset> _resolveEditableDataset(ScenarioRun? data) async {
-    if (_activeSelection.dataset == DatasetChoice.userCustom) {
-      final saved = await UserDatasetStore.load();
-      if (saved != null) return saved;
-    }
-    final base = data?.dataset ?? await MbgDataLoader.loadDataset();
+  static Future<UserDataset> _editableDataset(DatasetChoice choice) async {
+    final base = await ScenarioRunner.loadDataset(choice);
     return UserDataset(depot: base.depot, schools: base.schools);
   }
 
-  Future<void> _openSchoolList(ScenarioRun? data) async {
-    final initial = await _resolveEditableDataset(data);
+  Future<void> _checkSavedData() async {
+    final saved = await UserDatasetStore.load();
+    if (mounted) setState(() => _hasSavedData = saved != null);
+  }
+
+  /// Menyimpan data pengguna. False kalau gagal, supaya hasil lama tidak
+  /// ditampilkan seolah-olah memakai data baru.
+  Future<bool> _saveUserDataset(UserDataset dataset) async {
+    try {
+      await UserDatasetStore.save(dataset);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Data gagal disimpan, coba lagi.')),
+        );
+      }
+      return false;
+    }
+    if (!mounted) return false;
+    setState(() {
+      _hasSavedData = true;
+      _draftDataset = DatasetChoice.userCustom;
+    });
+    return true;
+  }
+
+  /// Membuka daftar dengan data dan parameter yang sedang dipilih di editor,
+  /// karena tombolnya juga "Terapkan & Hitung".
+  Future<void> _openSchoolList() async {
+    final config = _draftConfig;
+    if (config == null) {
+      _formKey.currentState?.validate();
+      _animateSheet(_fullSize);
+      return;
+    }
+    final initial = await _editableDataset(_draftDataset);
     if (!mounted) return;
-    final totalCap =
-        _activeSelection.config.vehicleCount *
-        _activeSelection.config.vehicleCapacity;
     final updated = await showSchoolListSheet(
       context,
       initialDataset: initial,
-      totalCapacity: totalCap,
+      totalCapacity: config.vehicleCount * config.vehicleCapacity,
     );
-    if (updated == null || !mounted) return;
-
-    try {
-      await UserDatasetStore.save(updated);
-    } catch (_) {
-      // Tetap lanjut jalankan di memori bila penyimpanan gagal.
-    }
-    if (!mounted) return;
-    setState(() {
-      _draftDataset = DatasetChoice.userCustom;
-    });
+    if (updated == null || !await _saveUserDataset(updated)) return;
     _runScenario(
       InputSelection(
         dataset: DatasetChoice.userCustom,
-        method: _activeSelection.method,
-        config: _activeSelection.config,
+        method: _draftMethod,
+        config: config,
       ),
     );
     _animateSheet(_halfSize);
   }
 
   Future<void> _editSelectedSchool(ScenarioRun data, School school) async {
-    final editable = await _resolveEditableDataset(data);
+    final editable = await _editableDataset(_activeSelection.dataset);
     if (!mounted) return;
     final res = await showSchoolFormSheet(
       context,
@@ -247,15 +280,7 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
     if (err != null) return;
 
     final updated = UserDataset(depot: editable.depot, schools: nextSchools);
-    try {
-      await UserDatasetStore.save(updated);
-    } catch (_) {
-      // Tetap lanjut jalankan di memori.
-    }
-    if (!mounted) return;
-    setState(() {
-      _draftDataset = DatasetChoice.userCustom;
-    });
+    if (!await _saveUserDataset(updated)) return;
     _runScenario(
       InputSelection(
         dataset: DatasetChoice.userCustom,
@@ -279,6 +304,7 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
             return _ParameterEditorSection(
               formKey: _formKey,
               draftDataset: _draftDataset,
+              hasSavedData: _hasSavedData,
               draftMethod: _draftMethod,
               draftTemp: _draftTemp,
               draftMenu: _draftMenu,
@@ -302,7 +328,7 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
                 }
               },
               onCapacityTyped: (_) => setState(() {}),
-              onOpenSchoolList: () => _openSchoolList(data),
+              onOpenSchoolList: () => _openSchoolList(),
               onApply: _applyDraft,
             );
           }
@@ -327,7 +353,7 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
                         schoolCount: data?.dataset.schools.length,
                         isOverCapacity: data?.isOverCapacity ?? false,
                         running: _running,
-                        onTapDataset: () => _openSchoolList(data),
+                        onTapDataset: () => _openSchoolList(),
                         onTapParam: () => _animateSheet(_fullSize),
                       ),
                       if (data != null) ...[
@@ -484,8 +510,12 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
                 if (_vehicleFilter! < allRoutes.length)
                   allRoutes[_vehicleFilter!],
               ];
+        final depot = data.dataset.depot;
         return MbgMapView(
-          depot: data.dataset.depot,
+          // Titik tengah peta hanya dibaca saat dibuat, jadi peta dibuat ulang
+          // kalau dapurnya pindah.
+          key: ValueKey('map-${depot.lat},${depot.lng}'),
+          depot: depot,
           schools: data.dataset.schools,
           routes: visibleRoutes,
           showLegend: false,
@@ -1179,6 +1209,7 @@ class _ParameterEditorSection extends StatelessWidget {
   const _ParameterEditorSection({
     required this.formKey,
     required this.draftDataset,
+    required this.hasSavedData,
     required this.draftMethod,
     required this.draftTemp,
     required this.draftMenu,
@@ -1203,6 +1234,7 @@ class _ParameterEditorSection extends StatelessWidget {
 
   final GlobalKey<FormState> formKey;
   final DatasetChoice draftDataset;
+  final bool hasSavedData;
   final MethodChoice draftMethod;
   final TemperatureLevel draftTemp;
   final MenuType draftMenu;
@@ -1351,7 +1383,8 @@ class _ParameterEditorSection extends StatelessWidget {
               isExpanded: true,
               items: [
                 for (final c in DatasetChoice.values)
-                  DropdownMenuItem(value: c, child: Text(c.label)),
+                  if (c != DatasetChoice.userCustom || hasSavedData)
+                    DropdownMenuItem(value: c, child: Text(c.label)),
               ],
               onChanged: (v) => onDatasetChanged(v ?? draftDataset),
             ),
