@@ -36,8 +36,11 @@ class ScenarioRun {
     MethodChoice.b3RouteThenSchedule => comparisons[2],
   };
 
-  /// True jika data yang dipakai hasil generator, bukan data nyata/pengguna.
-  bool get isSynthetic => selection.dataset.syntheticCount != null;
+  /// True jika ada sekolah hasil generator, termasuk data sintetis yang
+  /// kemudian diubah pengguna.
+  bool get isSynthetic =>
+      selection.dataset.syntheticCount != null ||
+      dataset.schools.any((s) => s.isSynthetic);
 
   /// True jika data diisi pengguna (waktu tempuh perkiraan Haversine).
   bool get isUserCustom => selection.dataset == DatasetChoice.userCustom;

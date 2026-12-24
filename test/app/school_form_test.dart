@@ -86,6 +86,16 @@ Future<void> _waitForWorkspace(WidgetTester tester) async {
   fail('Timed out waiting for MapFirstWorkspace.');
 }
 
+const _depotUji = School(
+  id: kDepotId,
+  name: 'Dapur Uji',
+  lat: -7.3335,
+  lng: 112.7355,
+  portionCount: 0,
+  serveTimeMin: 0,
+  isSynthetic: false,
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -94,6 +104,8 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    // Future aset yang dibuat di jam palsu tes sebelumnya tidak pernah selesai.
+    rootBundle.clear();
   });
 
   testWidgets('opens Dapur & sekolah from chip, adds school with trimmed name, and applies',
@@ -261,15 +273,6 @@ void main() {
   testWidgets('shows validation errors under invalid fields and blocks delete on last school',
       (tester) async {
     _usePhoneViewport(tester);
-    const depot = School(
-      id: kDepotId,
-      name: 'Dapur Uji',
-      lat: -7.3335,
-      lng: 112.7355,
-      portionCount: 0,
-      serveTimeMin: 0,
-      isSynthetic: false,
-    );
     const onlySchool = School(
       id: 'user_school_1',
       name: 'Sekolah Satu',
@@ -279,7 +282,7 @@ void main() {
       serveTimeMin: 720,
       isSynthetic: false,
     );
-    final initial = UserDataset(depot: depot, schools: const [onlySchool]);
+    final initial = UserDataset(depot: _depotUji, schools: const [onlySchool]);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -349,6 +352,95 @@ void main() {
     );
     await tester.pump();
     expect(find.text('Koordinatnya sama dengan dapur'), findsOneWidget);
+  });
+
+  testWidgets('menutup daftar tanpa Terapkan tidak menyimpan apa pun, dan sekolah ke-21 ditolak',
+      (tester) async {
+    _usePhoneViewport(tester);
+    final initial = UserDataset(
+      depot: _depotUji,
+      schools: [
+        for (var i = 1; i <= kMaxUserSchools; i++)
+          School(
+            id: 'user_school_$i',
+            name: 'Sekolah $i',
+            lat: -7.32 - i / 1000,
+            lng: 112.74,
+            portionCount: 100,
+            serveTimeMin: 720,
+            isSynthetic: false,
+          ),
+      ],
+    );
+    UserDataset? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async => result = await showSchoolListSheet(
+                context,
+                initialDataset: initial,
+                totalCapacity: 2400,
+              ),
+              child: const Text('Buka'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Buka'));
+    await _pumpModal(tester);
+
+    await tester.tap(find.byKey(const ValueKey('add-school-button')));
+    await _pumpModal(tester);
+    expect(find.text('Maksimal 20 sekolah'), findsOneWidget);
+    expect(find.byKey(const ValueKey('school-name-field')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('school-row-user_school_1')));
+    await _pumpModal(tester);
+    await tester.enterText(
+      find.byKey(const ValueKey('school-name-field')),
+      'Nama Diubah',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('save-school-button')));
+    await tester.tap(find.byKey(const ValueKey('save-school-button')));
+    await _pumpModal(tester);
+    expect(find.text('Nama Diubah'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Tutup'));
+    await _pumpModal(tester);
+    expect(result, isNull);
+    expect(await UserDatasetStore.load(), isNull);
+  });
+
+  test('sekolah sintetis yang ikut diubah tetap diberi label sintetis', () async {
+    await UserDatasetStore.save(
+      UserDataset(
+        depot: _depotUji,
+        schools: SyntheticSchoolGenerator.generate(
+          count: 10,
+          depotLat: _depotUji.lat,
+          depotLng: _depotUji.lng,
+        ),
+      ),
+    );
+    final run = await ScenarioRunner.run(
+      const InputSelection(
+        dataset: DatasetChoice.userCustom,
+        method: MethodChoice.integrated,
+        config: ScenarioConfig(
+          vehicleCount: 3,
+          vehicleCapacity: 800,
+          isTrafficJam: false,
+          menuType: MenuType.normal,
+          temperatureLevel: TemperatureLevel.hot,
+        ),
+      ),
+      annealingConfig: const AnnealingConfig(iterations: 200, seed: 42),
+    );
+    expect(run.isUserCustom, isTrue);
+    expect(run.isSynthetic, isTrue);
   });
 
   test('ScenarioRunner falls back cleanly when UserDatasetStore.load() is null or corrupted',

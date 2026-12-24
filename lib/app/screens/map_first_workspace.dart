@@ -185,19 +185,7 @@ class _MapFirstWorkspaceState extends State<MapFirstWorkspace> {
       if (saved != null) return saved;
     }
     final base = data?.dataset ?? await MbgDataLoader.loadDataset();
-    final copiedSchools = [
-      for (final s in base.schools)
-        School(
-          id: s.id,
-          name: s.name,
-          lat: s.lat,
-          lng: s.lng,
-          portionCount: s.portionCount,
-          serveTimeMin: s.serveTimeMin,
-          isSynthetic: false,
-        ),
-    ];
-    return UserDataset(depot: base.depot, schools: copiedSchools);
+    return UserDataset(depot: base.depot, schools: base.schools);
   }
 
   Future<void> _openSchoolList(ScenarioRun? data) async {

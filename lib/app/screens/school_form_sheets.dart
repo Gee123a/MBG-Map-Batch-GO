@@ -117,18 +117,7 @@ class _SchoolListSheetState extends State<_SchoolListSheet> {
     widget.initialDataset.schools,
   );
   bool _dirty = false;
-
-  Future<void> _persistIfValid() async {
-    final err = UserDatasetValidation.dataset(_depot, _schools);
-    if (err != null) return;
-    try {
-      await UserDatasetStore.save(
-        UserDataset(depot: _depot, schools: _schools),
-      );
-    } catch (_) {
-      // Ignore storage failures in UI flow; data still applies in memory.
-    }
-  }
+  String? _error;
 
   Future<void> _editDepot() async {
     final updated = await showDepotFormSheet(
@@ -140,17 +129,13 @@ class _SchoolListSheetState extends State<_SchoolListSheet> {
     setState(() {
       _depot = updated;
       _dirty = true;
+      _error = null;
     });
-    await _persistIfValid();
   }
 
   Future<void> _openSchoolForm({School? existing}) async {
     if (existing == null && _schools.length >= kMaxUserSchools) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Maksimal $kMaxUserSchools sekolah.'),
-        ),
-      );
+      setState(() => _error = 'Maksimal $kMaxUserSchools sekolah');
       return;
     }
 
@@ -175,20 +160,17 @@ class _SchoolListSheetState extends State<_SchoolListSheet> {
         }
       }
       _dirty = true;
+      _error = null;
     });
-    await _persistIfValid();
   }
 
-  Future<void> _apply() async {
+  void _apply() {
     final err = UserDatasetValidation.dataset(_depot, _schools);
     if (err != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      setState(() => _error = err);
       return;
     }
-    final dataset = UserDataset(depot: _depot, schools: _schools);
-    await _persistIfValid();
-    if (!mounted) return;
-    Navigator.of(context).pop(dataset);
+    Navigator.of(context).pop(UserDataset(depot: _depot, schools: _schools));
   }
 
   @override
@@ -401,6 +383,17 @@ class _SchoolListSheetState extends State<_SchoolListSheet> {
                 totalPortions: totalPortions,
                 totalCapacity: widget.totalCapacity,
               ),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _error!,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppPalette.danger,
+                  ),
+                ),
+              ],
               const SizedBox(height: 10),
               FilledButton(
                 key: const ValueKey('apply-user-dataset-button'),

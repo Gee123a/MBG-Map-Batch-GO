@@ -118,8 +118,15 @@ Future<void> _scrollSheetToTop(WidgetTester tester) async {
         matching: find.byType(Scrollable),
       )
       .first;
-  tester.state<ScrollableState>(sheetScrollable).position.jumpTo(0);
-  await tester.pump(const Duration(milliseconds: 150));
+  final position = tester.state<ScrollableState>(sheetScrollable).position;
+  // Isi di atas layar bisa bertambah tinggi (20 sekolah), lalu ListView
+  // menggeser balik offset setelah lompatan pertama. Ulangi sampai di atas.
+  for (var i = 0; i < 5; i++) {
+    position.jumpTo(0);
+    await tester.pump(const Duration(milliseconds: 150));
+    if (position.pixels == 0) return;
+  }
+  fail('Bottom sheet tidak sampai ke posisi teratas.');
 }
 
 /// Membuka MapFirstWorkspace di viewport ponsel standar (412×915) dengan stub OSRM.
