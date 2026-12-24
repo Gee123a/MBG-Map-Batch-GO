@@ -8,6 +8,7 @@ Writes `assets/data/travel_matrix.json` in snake_case format.
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 KEY_FILE = ROOT / ".ors_api_key"
 SCHOOLS_FILE = ROOT / "assets" / "data" / "schools.json"
 OUT_FILE = ROOT / "assets" / "data" / "travel_matrix.json"
-ORS_URL = "https://api.openrouteservice.org/v2/matrix/driving-car"
+ORS_URL = "https://api.heigit.org/openrouteservice/v2/matrix/driving-car"
 
 
 def load_api_key() -> str:
@@ -57,8 +58,13 @@ def main() -> None:
         method="POST",
     )
 
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        result = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            result = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.URLError as err:
+        detail = err.read().decode("utf-8", "replace")[:300] if hasattr(err, "read") else ""
+        print(f"ORS request failed: {err} {detail}", file=sys.stderr)
+        sys.exit(1)
 
     # ORS returns null for a pair it cannot route. Never store that as 0 minutes.
     bad = [
