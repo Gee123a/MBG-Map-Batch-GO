@@ -1,10 +1,10 @@
 # Province #5: Kepulauan Riau — Verified SPPG ↔ Named School Pairs
 
-- **Total unique `(SPPG, school)` pairs:** **165** (target: ≥ 100 — **PASS**)
+- **Total unique `(SPPG, school)` pairs:** **164** (target: ≥ 100 — **PASS**)
 - **Regencies / Cities covered:** **7 / 7** (100% coverage)
 - **Distinct SPPG entries:** **45**
 - **Search queries logged across 4 parallel zones:** **232** (`z1`: 66, `z2`: 53, `z3`: 78, `z4`: 35)
-- **Cross-zone duplicates removed:** **23**
+- **Cross-zone duplicates removed:** **24**
 - **Status / Caveats:**
   - Every pair links a publicly named **SPPG** kitchen/yayasan to a publicly named **school** with a real canonical URL.
   - Per-school portion/student counts are included where reported; otherwise the article's aggregate SPPG total is noted.
@@ -20,9 +20,9 @@
 | Kabupaten Lingga | 29 |
 | Kabupaten Karimun | 20 |
 | Kabupaten Bintan | 15 |
-| Kota Tanjungpinang | 15 |
+| Kota Tanjungpinang | 14 |
 | Kabupaten Kepulauan Anambas | 6 |
-| **TOTAL** | **165** |
+| **TOTAL** | **164** |
 
 ## Complete Pair List
 
@@ -192,7 +192,6 @@
 | 162 | Kota Tanjungpinang | SPPG Pinang Kencana (Jl. Mekar Sari) | SDN 016 Tanjungpinang Timur | Part of ~2,523 beneficiaries around Mekar Sari affected by SPPG Pinang Kencana suspension (March 4, 2026) | https://rri.co.id/tanjungpinang/asta-cita/2235105/sppg-pinang-kencana-dihentikan-sementra-operasional-mbg |
 | 163 | Kota Tanjungpinang | SPPG Usman Harun (SPPG Garuda Bakti Pertiwi Usman Harun) | SMA Negeri 1 Tanjungpinang | ~2,000 students; March 12–13, 2026 receipt mark-up dispute (SPPG head Jeremi Cristian stated prices were adjusted to cover unbudgeted plastic mika packaging) | https://ulasfakta.co/dugaan-mark-up-mbg-di-sman-1-tanjungpinang-diklarifikasi-kepala-sppg-akui-harga-dinaikkan-untuk-biaya-mika/ |
 | 164 | Kota Tanjungpinang | SPPG Km 8 (Jl. Raja Haji Fisabilillah depan Al-Baik Km 8) | SMP Negeri 17 Tanjungpinang | Halted Feb 5, 2026 over alleged stale food (not consumed by students); SPPG Km 8 sanctioned/suspended and distribution reassigned to replacement SPPG (Feb 11, 2026) | https://gotvnews.co.id/temuan-dugaan-makanan-basi-di-smpn-17-tanjungpinang-satgas-mbg-hentikan-sementara-mitra-dan-alihkan-distribusi/ |
-| 165 | Kota Tanjungpinang | SPPG Basuki Rahmat | SD 011 Tanjungpinang | Part of 5 schools (3,200 students total; 23 Dec 2025) | https://www.antaranews.com/berita/5319175/sppg-di-kota-tanjungpinang-tak-paksa-sekolah-terima-mbg-selama-libur |
 
 ## Zone Coverage & Query Proof
 
