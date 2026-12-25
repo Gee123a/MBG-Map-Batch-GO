@@ -3,8 +3,8 @@
 - **Total unique `(SPPG, school)` pairs:** **154** (target: ≥ 100 — **PASS**)
 - **Regencies / Cities covered:** **18 / 19** *(Kabupaten Kepulauan Mentawai honestly marked 0 — 3T region with no publicly named SPPG↔school pair yet)*
 - **Distinct SPPG entries:** **48**
-- **Search queries logged across 4 parallel zones:** **331** (`z1`: 69, `z2`: 117, `z3`: 79, `z4`: 66)
-- **Cross-zone duplicates removed:** **37**
+- **Search queries logged across 4 parallel zones:** **270** (`z1`: 69, `z2`: 56, `z3`: 79, `z4`: 66)
+- **Cross-zone duplicates removed:** **0** *(duplicate Zone 2 transcript copy stripped)*
 - **Status / Caveats:**
   - Every pair links a publicly named **SPPG** kitchen/yayasan to a publicly named **school** with a real canonical URL.
   - Per-school portion/student counts are included where reported; otherwise the article's aggregate SPPG total is noted.
@@ -199,6 +199,6 @@
 | Zone | Area Covered | Raw Rows | Queries Logged |
 |---|---|---:|---:|
 | Zone 1 | Padang, Pariaman, Padang Pariaman, Pesisir Selatan, Kepulauan Mentawai | 40 | 69 |
-| Zone 2 | Bukittinggi, Agam, Payakumbuh, Lima Puluh Kota, Padang Panjang | 74 | 117 |
+| Zone 2 | Bukittinggi, Agam, Payakumbuh, Lima Puluh Kota, Padang Panjang | 37 | 56 |
 | Zone 3 | Kota Solok, Kab. Solok, Solok Selatan, Tanah Datar, Sawahlunto | 36 | 79 |
 | Zone 4 | Sijunjung, Dharmasraya, Pasaman, Pasaman Barat + official domains | 41 | 66 |
