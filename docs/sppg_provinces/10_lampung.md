@@ -3,7 +3,7 @@
 - **Unique `(SPPG, school)` pairs:** **113** (target ≥ 100: met)
 - **Regencies / cities covered:** **12 / 15**
 - **Kitchens:** **35**
-- **Web searches logged:** **54**, plus searches inside local news sites
+- **Searches logged:** **54** (45 web searches + 9 searches inside local news sites)
 
 ## Caveats
 
