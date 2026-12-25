@@ -98,9 +98,9 @@
 - **SPPG Pangkalbalam 1:** the eight schools (2,398) plus one posyandu (116) add up to 2,514; the article total is 2,519.
 - **SPPG Mekar Jaya:** the source counts 10 recipients, but one is a mother-and-toddler group, so nine schools are listed.
 - **Incident of 4 May 2026:** soy milk was suspected; no lab result was found.
-- **Zones 1 & 2 overlap:** the two Pangkalpinang kitchens may also be in ivan-vps-agus's list. Remove duplicates when merging.
+- **Zones 1 & 2 overlap:** the five SPPG Taman Sari rows are also in `08_babel_agus.md` (rows 44-48, from a Pemprov Babel press release). SPPG Pangkalbalam 1 is only here.
 - KB, TK, RA and PAUD units are counted as schools. Posyandu are not counted.
-- Official sites: Polri gave the two Pangkalpinang kitchens, the Belitung Timur government site gave Selingsing and Dendang, Kemenag Belitung gave Membalong. BGN, BPOM, Pemprov Babel, Kemendikdasmen and mdrsh.id gave no kitchen-school pair.
+- Official sites: Polri gave the two Pangkalpinang kitchens, the Belitung Timur government site gave Selingsing and Dendang, Kemenag Belitung gave Membalong. BGN, BPOM, Kemendikdasmen and mdrsh.id gave no kitchen-school pair.
 - Coordinates are not geocoded.
 
 ## Left out (kitchen or school not named, or link not stated)
