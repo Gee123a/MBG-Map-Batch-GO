@@ -1,17 +1,18 @@
 # Province #32: Maluku Utara — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **41** (target ≥ 100: **not met** — most Maluku Utara reports publish aggregate regency/city totals, kitchen launch announcements without school rosters, or `tribunnews.com` pages blocked by HTTP 202 bot challenge)
-- **Regencies / cities covered:** **6 / 10** with verified named `(SPPG, school)` pairs (**10 / 10** accounted for with live HTTP 200 operational evidence below)
-- **Kitchens:** **7**
-- **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no template/placeholder portal data such as `sppgmalut.org` which explicitly marks its figures as example data).
+- **Unique `(SPPG, school)` pairs:** **73** (target ≥ 100: **not met**; first pass 41, second pass +32 — most Maluku Utara reports publish aggregate regency/city totals, kitchen launch announcements without school rosters, or `tribunnews.com` pages blocked by HTTP 202 bot challenge)
+- **Regencies / cities covered:** **8 / 10** with verified named `(SPPG, school)` pairs (**10 / 10** accounted for with live HTTP 200 operational evidence below)
+- **Kitchens:** **16**
+- **Verification:** Rows 1–41 (first pass): every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no template/placeholder portal data such as `sppgmalut.org` which explicitly marks its figures as example data).
+- **Second pass (27 Dec 2026):** rows 42–73. Pages were opened with a page-reading tool that summarises them, by Haiku subagents; no `wpr.py` / `probe.py`. An exact-text check of these rows is still to be done.
 
 ## Caveats
 
-- **(†) 0 rows:** none. Every row was verified directly against live HTTP 200 page text.
-- **(‡) 18 rows:** Kab. Halmahera Utara rows 14–31 — source article (`reaksimedia.com`, 17 Feb 2025) refers to the sole kitchen operated by `Yayasan Bakti Rumah Putih` (Desa Gura, Kec. Tobelo) as *"dapur sehat"* rather than using the `SPPG` prefix.
+- **(†) 0 rows:** none. Every first-pass row was verified directly against live HTTP 200 page text.
+- **(‡) 34 rows:** 18 from the first pass and 16 from the second pass. In the second pass, ‡ means the source implies the link or it needs two sources. First pass: Kab. Halmahera Utara rows 14–31 — source article (`reaksimedia.com`, 17 Feb 2025) refers to the sole kitchen operated by `Yayasan Bakti Rumah Putih` (Desa Gura, Kec. Tobelo) as *"dapur sehat"* rather than using the `SPPG` prefix.
 - **(§) 0 rows:** none.
 - **Excluded placeholder portal:** `https://www.sppgmalut.org/` explicitly states *"Seluruh angka pada templat ini berstatus contoh sampai diganti data resmi provinsi"*, so none of its sample figures or entries are used.
-- **Kota Ternate (11 pairs, 2 kitchens):**
+- **Kota Ternate (14 pairs, 5 kitchens; text below is from the first pass):**
   - `SPPG Yayasan Alif Karya Bangsa (Dapur Tafraka, Pulau Hiri)` serves **9** schools whose listed student counts sum to `570` (`26+25+23+69+103+62+49+126+87`), matching the headline exactly.
   - `Dapur MBG Kelurahan Kastela (SPPG Kota Ternate)` serves **2** named schools (`SDN 65 Jambula`, `SDN 59 Foramadiahi`) among 3,857 total daily portions; temporarily suspended pending lab tests after 26 students (and a teacher) experienced mild allergic reactions.
   - Additional HTTP 200 operational evidence (no named schools): `SPPG Polres Ternate` (Kel. Takoma, Kec. Ternate Tengah, launched 13 Feb 2026: https://polresternate.com/presiden-ri-dan-kapolri-resmikan-sppg-polres-ternate-kapolres-siap-sukseskan-mbg-di-kota-ternate/) and `SPPG Sango` (1,060 portions/day, open evaluation with Yayasan Walisongo Maluku Utara, 7–9 May 2026: https://halmaherapost.com/2026/05/09/program-mbg-di-ternate-mulai-dievaluasi-secara-terbuka/).
@@ -21,35 +22,44 @@
 - **Kabupaten Halmahera Barat (1 pair, 1 kitchen):**
   - `SPPG Yayasan Peduli Generasi Penerus (Desa Tuguis, Kec. Ibu Utara)` distributes 1,707 packages across 33 schools in 15 villages (24 volunteers), with `SD Negeri 60 Halmahera Barat` (Desa Pasalulu) directly named.
   - Additional HTTP 200 operational evidence (no named schools): 4 SPPG kitchens in Kec. Jailolo (`Guaemadu`, `Jalan Baru`, `Hoku-Hoku`, `Galala`, ~200 workers total, 4 Aug 2026: https://fajarmalut.com/sebut-dapur-mbg-buka-ratusan-lapangan-kerja/).
-- **Kabupaten Halmahera Utara (18 pairs, 1 kitchen `‡`):**
+- **Kabupaten Halmahera Utara (25 pairs, 2 kitchens; text below is from the first pass):**
   - `Yayasan Bakti Rumah Putih (Desa Gura, Kec. Tobelo)` `‡` serves **18** named schools whose listed portion counts sum to `2,939` (`63+37+150+118+58+228+179+290+51+106+294+203+70+542+252+55+153+90`), matching the article total exactly.
-- **Kabupaten Pulau Morotai (1 pair, 1 kitchen):**
+- **Kabupaten Pulau Morotai (10 pairs, 2 kitchens; text below is from the first pass):**
   - `SPPG Desa Juanga (Kec. Morotai Selatan)` provides 3,015 boxes across 17 schools in 4 villages, with `SDN Unggulan 1 Kab. Pulau Morotai` directly named at launch (17 Feb 2025).
   - Additional HTTP 200 operational evidence (no named schools): 8 prepared kitchens (`SPPG Darame`, `SPPG Gotalamo-Daruba`, `SPPG Morotai Timur`, `SPPG Sopi Morotai Jaya`, plus 3 hybrid SPPGs in `Koloray`, `Galo-Galo`, `Ngele-Ngele`: https://www.cermat.co.id/empat-dapur-mbg-di-morotai-segera-beroperasi-layani-4-000-penerima/; https://www.narasitimur.id/2025/10/23/morotai-tuntaskan-persiapan-program-mbg-akhir-tahun-ini/) and `SPPG Kenari` (Kec. Morotai Utara, 3B service, 7 Jun 2026: https://www.portalmalut.com/sppg-kenari-di-pulau-morotai-mulai-layani-kelompok-3b/).
 - **Kabupaten Pulau Taliabu (9 pairs, 1 kitchen):**
   - `SPPG Sahu (Desa Sahu, Kec. Taliabu Utara)` distributed 1,001 Ramadan dry packages (864 students + 137 teachers) across 9 named schools (23 Feb 2026). Original spelling preserved (`Paud Panghaya Indah`, `Paud Bina Bakiki`, `SMP N 2 Talut`, `SMP N3 Talut`, `SD Inpres 2`).
-- **Additional regencies with HTTP 200 operational evidence only (0 named pairs — excluded from pairs table):**
+- **Additional regencies with HTTP 200 operational evidence only (first pass; Kepulauan Sula and Halmahera Selatan gained pairs in the second pass):**
   - **Kabupaten Halmahera Tengah:** Dapur MBG first launch at Desa Air Salobar, Kec. Weda Selatan (Yayasan Darul Mujaddid, 8 Nov 2025; 2,213 TK/SD/SMP students, no schools named: https://haltengkab.go.id/ht/bupati-halteng-resmikan-dapur-mbg-pertama-di-air-salobar-investasi-sosial-ekonomi-untuk-pemenuhan-gizi-anak-dan-pemberdayaan-masyarakat/).
   - **Kabupaten Halmahera Timur:** 3 SPPGs launched in Feb 2026 (`SPPG Mekarsari`, `SPPG Dakaino`, `SPPG Rawamangun`, no schools named: https://ambon.antaranews.com/berita/315350/polres-halmahera-timur-luncurkan-tiga-sppg; https://kabartimur.com/sekda-halmahera-timur-resmikan-tiga-sppg-dukung-program-makan-bergizi-gratis/; https://porostimur.com/sekda-haltim-resmikan-tiga-sppg-di-mekarsari-dukung-program-mbg-dan-penurunan-stunting/3/).
   - **Kabupaten Kepulauan Sula:** 8 operating SPPGs in `Kabau`, `Waibau`, `Waipa`, `Mangon`, `Fukweu`, `Kou`, `Capalulu`, and `Fogi` (31 May 2026: https://rri.co.id/ternate/regional/2458211/delapan-unit-sppg-kini-beroperasi-di-kepulauan-sula); `SPPG Emalamo` (Desa Wai Ipa, Kec. Sanana, launched 26 Jan 2026, 2,321 beneficiaries: https://kasedata.id/program-mbg-resmi-dimulai-di-kepulauan-sula/; https://humas.polri.go.id/news/detail/2258636-kapolres-kepulauan-sula-hadiri-grand-opening-sppg-emalamo-di-desa-wai-ipa); `SPPG Yayasan Kemala Bhayangkari Polres Kepulauan Sula` (Desa Falabisahaya, Kec. Mangoli Utara, 13 May 2026: https://polressula.com/jaga-sula-polres-kepulauan-sula-resmikan-sppg-di-falabisahaya-dukung-program-makan-bergizi-gratis/); 13-point 3T kitchen survey (13 Nov 2025: https://kepulauansulakab.go.id/kunjungan-sekda-muhlis-soamole-dan-satgas-mbg-tinjau-kesiapan-13-titik-dapur-3t-di-kepulauan-sula/).
   - **Kabupaten Halmahera Selatan:** MBG distribution to 3T areas confirmed (no named SPPG or school: https://www.beritasatu.com/multimedia/3048389/penyaluran-mbg-ke-wilayah-3-t-di-halmahera-selatan).
 - **Other notes:** `lat`/`lng` are not geocoded.
 
+## Second pass (27 Dec 2026)
+
+- **Added:** 32 pairs, from 46 extended searches. Standard searches in the first round found almost nothing new.
+- **Halmahera Selatan (+10):** SPPG Marabose (8 schools; the kitchen stopped after Idulfitri 2026, so these are former recipients), SPPG Garuda Bakti Nusantara (1) and SPPG Obi (1).
+- **Morotai (+9, all ‡):** the police report lists 9 schools in Morotai Selatan for the foundation Teras Abdi Karya. It names three kitchens in three districts; Darame is the one in Morotai Selatan.
+- **Halmahera Utara (+7):** SPPG Polres Halmahera Utara. **Kepulauan Sula (+3, ‡)** and **Ternate (+3).**
+- **Left out:** MAN 1 and SMPN 2 Ternate for SPPG Tubo (visited on the same day only), and MIN 2 Ternate (no specific kitchen). 23 schools in Halmahera Barat were served from 17 Feb 2025, but no page names their kitchen (https://www.nuansamalut.com/2025/02/18/perdana-1-707-siswa-di-halmahera-barat-nikmati-makan-bergizi-gratis/).
+- **Why still below 100:** SPPG Tubo (10 schools) and SPPG Sango (10) have only one named school each here. The Haliyora page that may list more for Tubo is behind a bot check.
+
 ## Summary by regency / city
 
 | Regency / City | Pairs | Kitchens |
 |---|---:|---:|
-| Kota Ternate | 11 | 2 |
+| Kota Ternate | 14 | 5 |
 | Kota Tidore Kepulauan | 1 | 1 |
 | Kabupaten Halmahera Barat | 1 | 1 |
 | Kabupaten Halmahera Tengah | 0 | 0 |
-| Kabupaten Halmahera Utara | 18 | 1 |
-| Kabupaten Halmahera Selatan | 0 | 0 |
+| Kabupaten Halmahera Utara | 25 | 2 |
+| Kabupaten Halmahera Selatan | 10 | 3 |
 | Kabupaten Halmahera Timur | 0 | 0 |
-| Kabupaten Kepulauan Sula | 0 | 0 |
-| Kabupaten Pulau Morotai | 1 | 1 |
+| Kabupaten Kepulauan Sula | 3 | 1 |
+| Kabupaten Pulau Morotai | 10 | 2 |
 | Kabupaten Pulau Taliabu | 9 | 1 |
-| **Total** | **41** | **7** |
+| **Total** | **73** | **16** |
 
 ## Pairs
 
@@ -96,3 +106,35 @@
 | 39 | Kabupaten Pulau Taliabu | SPPG Sahu (Desa Sahu, Kec. Taliabu Utara) | SMK N 3 Taliabu | 23 Feb 2026 (1,001 Ramadan dry packages = 864 students + 137 teachers across 9 schools) | https://www.cermat.co.id/1001-paket-mbg-resmi-didistribusikan-untuk-sekolah-di-desa-sahu-pulau-taliabu/ |
 | 40 | Kabupaten Pulau Taliabu | SPPG Sahu (Desa Sahu, Kec. Taliabu Utara) | SD Inpres 2 | 23 Feb 2026 (1,001 Ramadan dry packages = 864 students + 137 teachers across 9 schools) | https://www.cermat.co.id/1001-paket-mbg-resmi-didistribusikan-untuk-sekolah-di-desa-sahu-pulau-taliabu/ |
 | 41 | Kabupaten Pulau Taliabu | SPPG Sahu (Desa Sahu, Kec. Taliabu Utara) | SMP N3 Talut | 23 Feb 2026 (1,001 Ramadan dry packages = 864 students + 137 teachers across 9 schools) | https://www.cermat.co.id/1001-paket-mbg-resmi-didistribusikan-untuk-sekolah-di-desa-sahu-pulau-taliabu/ |
+| 42 | Kabupaten Halmahera Selatan | SPPG Marabose (Dapur SPPG Marabose, Desa Marabose) | SMA Negeri 1 Halmahera Selatan | Kitchen run by Yayasan Muhammad Ravi Al-Khaidar; operated from Aug 2025, halted after Idulfitri 2026 (about 2 months); no portions stated; article 21 May 2026 | https://www.lugopost.id/2026/05/makan-bergizi-gratis-mandek-ribuan.html |
+| 43 | Kabupaten Halmahera Selatan | SPPG Marabose (Dapur SPPG Marabose, Desa Marabose) | SD Negeri Marabose | 8 schools listed in total; no portions; halted after Idulfitri 2026 | https://www.lugopost.id/2026/05/makan-bergizi-gratis-mandek-ribuan.html |
+| 44 | Kabupaten Halmahera Selatan | SPPG Marabose (Dapur SPPG Marabose, Desa Marabose) | SMP Negeri 69 Halmahera Selatan | no portions; halted after Idulfitri 2026 | https://www.lugopost.id/2026/05/makan-bergizi-gratis-mandek-ribuan.html |
+| 45 | Kabupaten Halmahera Selatan | SPPG Marabose (Dapur SPPG Marabose, Desa Marabose) | SMA Misbahul Aulad Marabose | no portions; halted after Idulfitri 2026 | https://www.lugopost.id/2026/05/makan-bergizi-gratis-mandek-ribuan.html |
+| 46 | Kabupaten Halmahera Selatan | SPPG Marabose (Dapur SPPG Marabose, Desa Marabose) | SD Negeri Hidayat | no portions; halted after Idulfitri 2026 | https://www.lugopost.id/2026/05/makan-bergizi-gratis-mandek-ribuan.html |
+| 47 | Kabupaten Halmahera Selatan | SPPG Marabose (Dapur SPPG Marabose, Desa Marabose) | SD Negeri Labuha | no portions; halted after Idulfitri 2026 | https://www.lugopost.id/2026/05/makan-bergizi-gratis-mandek-ribuan.html |
+| 48 | Kabupaten Halmahera Selatan | SPPG Marabose (Dapur SPPG Marabose, Desa Marabose) | SD Negeri 68 Halmahera Selatan | no portions; halted after Idulfitri 2026 | https://www.lugopost.id/2026/05/makan-bergizi-gratis-mandek-ribuan.html |
+| 49 | Kabupaten Halmahera Selatan | SPPG Marabose (Dapur SPPG Marabose, Desa Marabose) | SD Negeri 8 Halmahera Selatan | no portions; halted after Idulfitri 2026 | https://www.lugopost.id/2026/05/makan-bergizi-gratis-mandek-ribuan.html |
+| 50 | Kota Ternate | SPPG Sango (Yayasan Walisongo Maluku Utara) | SMP Negeri 2 Ternate | 1,060 portions/day to this school; kitchen serves 10 schools (2 SMP, 8 SD), about 2,400 portions/day total; only this school named; 7 May 2026; deliveries running | https://www.narasitimur.id/2026/05/07/rakor-sppg-sango-bahas-distribusi-dan-kualitas-layanan-mbg/ |
+| 51 | Kota Ternate | SPPG Yayasan Ad-Dhuha Ternate Tengah | SMK Negeri 5 Kota Ternate | 17 students suspected poisoned (16 class XII Asisten Keperawatan 2, 1 Askep 1); 22 Jul 2025; no portions for this school; kitchen total 3,199 students across unnamed schools in Ternate Selatan; deliveries had begun (‡) | https://www.kadera.id/2025/07/27/diduga-keracunan-mbg-sampel-darah-17-siswa-smkn-5-ternate-diperiksa/ |
+| 52 | Kabupaten Halmahera Utara | SPPG Polres Halmahera Utara | TK Advent Tobelo | 15 students; 1,358 total across 7 schools; article 25 May 2026; distribution under way | https://rri.co.id/ternate/asta-cita/2442657/sppg-polres-halmahera-utara-layani-1358-penerima-manfaat |
+| 53 | Kabupaten Halmahera Utara | SPPG Polres Halmahera Utara | SD SLB Tobelo | 22 students; 25 May 2026 | https://rri.co.id/ternate/asta-cita/2442657/sppg-polres-halmahera-utara-layani-1358-penerima-manfaat |
+| 54 | Kabupaten Halmahera Utara | SPPG Polres Halmahera Utara | SLB Tobelo | 60 students; 25 May 2026 | https://rri.co.id/ternate/asta-cita/2442657/sppg-polres-halmahera-utara-layani-1358-penerima-manfaat |
+| 55 | Kabupaten Halmahera Utara | SPPG Polres Halmahera Utara | SD Advent Tobelo | 129 students; 25 May 2026 | https://rri.co.id/ternate/asta-cita/2442657/sppg-polres-halmahera-utara-layani-1358-penerima-manfaat |
+| 56 | Kabupaten Halmahera Utara | SPPG Polres Halmahera Utara | SMP Advent Tobelo | 126 students; 25 May 2026 | https://rri.co.id/ternate/asta-cita/2442657/sppg-polres-halmahera-utara-layani-1358-penerima-manfaat |
+| 57 | Kabupaten Halmahera Utara | SPPG Polres Halmahera Utara | SMAN 6 Tobelo | 850 students; 25 May 2026 | https://rri.co.id/ternate/asta-cita/2442657/sppg-polres-halmahera-utara-layani-1358-penerima-manfaat |
+| 58 | Kabupaten Halmahera Utara | SPPG Polres Halmahera Utara | SMKN 1 Tobelo | 156 students; 25 May 2026 | https://rri.co.id/ternate/asta-cita/2442657/sppg-polres-halmahera-utara-layani-1358-penerima-manfaat |
+| 59 | Kabupaten Pulau Morotai | SPPG Yayasan Teras Abdi Karya (SPPG Desa Darame, Kec. Morotai Selatan) | TK Aisyiyah | 35 students; article lists 9 schools, 1,282 beneficiaries; kitchen-to-school mapping not stated, linked only by Kec. Morotai Selatan; 11 Jun 2026; police monitoring (‡) | https://polresmorotai.com/monitoring-penyaluran-makanan-bergizi-oleh-satuan-pelayanan-pemenuhan-gizi-sppg-yayasan-teras-abdi-karya-di-kabupaten-pulau-morotai-berjalan-lancar-dan-tertib/ |
+| 60 | Kabupaten Pulau Morotai | SPPG Yayasan Teras Abdi Karya (SPPG Desa Darame, Kec. Morotai Selatan) | TK Ar-Rahman | 48 students; 11 Jun 2026 (‡) | https://polresmorotai.com/monitoring-penyaluran-makanan-bergizi-oleh-satuan-pelayanan-pemenuhan-gizi-sppg-yayasan-teras-abdi-karya-di-kabupaten-pulau-morotai-berjalan-lancar-dan-tertib/ |
+| 61 | Kabupaten Pulau Morotai | SPPG Yayasan Teras Abdi Karya (SPPG Desa Darame, Kec. Morotai Selatan) | PAUD RA Haji Ahmad | 63 students; 11 Jun 2026 (‡) | https://polresmorotai.com/monitoring-penyaluran-makanan-bergizi-oleh-satuan-pelayanan-pemenuhan-gizi-sppg-yayasan-teras-abdi-karya-di-kabupaten-pulau-morotai-berjalan-lancar-dan-tertib/ |
+| 62 | Kabupaten Pulau Morotai | SPPG Yayasan Teras Abdi Karya (SPPG Desa Darame, Kec. Morotai Selatan) | SD Muhammadiyah | 143 students; 11 Jun 2026 (‡) | https://polresmorotai.com/monitoring-penyaluran-makanan-bergizi-oleh-satuan-pelayanan-pemenuhan-gizi-sppg-yayasan-teras-abdi-karya-di-kabupaten-pulau-morotai-berjalan-lancar-dan-tertib/ |
+| 63 | Kabupaten Pulau Morotai | SPPG Yayasan Teras Abdi Karya (SPPG Desa Darame, Kec. Morotai Selatan) | MIS Haji Ahmad Syukur | 163 students; 11 Jun 2026 (‡) | https://polresmorotai.com/monitoring-penyaluran-makanan-bergizi-oleh-satuan-pelayanan-pemenuhan-gizi-sppg-yayasan-teras-abdi-karya-di-kabupaten-pulau-morotai-berjalan-lancar-dan-tertib/ |
+| 64 | Kabupaten Pulau Morotai | SPPG Yayasan Teras Abdi Karya (SPPG Desa Darame, Kec. Morotai Selatan) | MIN 2 Pulau Morotai | 535 students; 11 Jun 2026 (‡) | https://polresmorotai.com/monitoring-penyaluran-makanan-bergizi-oleh-satuan-pelayanan-pemenuhan-gizi-sppg-yayasan-teras-abdi-karya-di-kabupaten-pulau-morotai-berjalan-lancar-dan-tertib/ |
+| 65 | Kabupaten Pulau Morotai | SPPG Yayasan Teras Abdi Karya (SPPG Desa Darame, Kec. Morotai Selatan) | SMP Muhammadiyah | 60 students; 11 Jun 2026 (‡) | https://polresmorotai.com/monitoring-penyaluran-makanan-bergizi-oleh-satuan-pelayanan-pemenuhan-gizi-sppg-yayasan-teras-abdi-karya-di-kabupaten-pulau-morotai-berjalan-lancar-dan-tertib/ |
+| 66 | Kabupaten Pulau Morotai | SPPG Yayasan Teras Abdi Karya (SPPG Desa Darame, Kec. Morotai Selatan) | SMA Muhammadiyah | 127 students; 11 Jun 2026 (‡) | https://polresmorotai.com/monitoring-penyaluran-makanan-bergizi-oleh-satuan-pelayanan-pemenuhan-gizi-sppg-yayasan-teras-abdi-karya-di-kabupaten-pulau-morotai-berjalan-lancar-dan-tertib/ |
+| 67 | Kabupaten Pulau Morotai | SPPG Yayasan Teras Abdi Karya (SPPG Desa Darame, Kec. Morotai Selatan) | SMK Pariwisata | 108 students, listed as transfer (pengalihan); 11 Jun 2026 (‡) | https://polresmorotai.com/monitoring-penyaluran-makanan-bergizi-oleh-satuan-pelayanan-pemenuhan-gizi-sppg-yayasan-teras-abdi-karya-di-kabupaten-pulau-morotai-berjalan-lancar-dan-tertib/ |
+| 68 | Kabupaten Halmahera Selatan | SPPG Yayasan Garuda Bakti Nusantara | SD Negeri 9 Halmahera Selatan | Only school named of 27 schools in 6-8 villages, Kec. Botang Lomang; 2,356 packages/day per caption; 26 Oct 2026; deliveries under way; boat distribution (‡) | https://www.antarafoto.com/id/view/2893351/distribusi-mbg-ke-wilayah-3t-di-halmahera-selatan |
+| 69 | Kabupaten Kepulauan Sula | SPPG Emalamo (Desa Wai Ipa, Kec. Sanana) | SD Negeri 1 Wai Ipa | first delivery (Pengantaran Perdana) 28 Jan 2026; no portions stated; kitchen named in same report, sentence does not name it (‡) | https://potretone.com/dari-dapur-sederhana-di-wai-ipa-harapan-gizi-untuk-masa-depan-anak-kepulauan-sula-dihidangkan/ |
+| 70 | Kabupaten Kepulauan Sula | SPPG Emalamo (Desa Wai Ipa, Kec. Sanana) | SD Negeri 2 Wai Ipa | first delivery 28 Jan 2026; no portions stated (‡) | https://potretone.com/dari-dapur-sederhana-di-wai-ipa-harapan-gizi-untuk-masa-depan-anak-kepulauan-sula-dihidangkan/ |
+| 71 | Kabupaten Kepulauan Sula | SPPG Emalamo (Desa Wai Ipa, Kec. Sanana) | SMP Negeri 6 Sanana | first delivery 28 Jan 2026; no portions stated (‡) | https://potretone.com/dari-dapur-sederhana-di-wai-ipa-harapan-gizi-untuk-masa-depan-anak-kepulauan-sula-dihidangkan/ |
+| 72 | Kota Ternate | Dapur umum MBG Kelurahan Tubo (SPPG Tubo) | SMA Negeri 4 Kota Ternate | same visit, 28 May 2025; no portions; ternatehits (1,108-1,178 students) not fetched (403) (‡) | https://ambon.antaranews.com/berita/270589/wagub-malut-tinjau-pembagian-mbg-dan-dapur-umum-di-ternate |
+| 73 | Kabupaten Halmahera Selatan | SPPG Dapur Sehat Kecamatan Obi (SPPG Obi) | SMK Global Pratama Obi | 59 students (grades 10-12) served 21 Apr 2025; kitchen head Mohammad Rafli; district total 3,458 portions; 5 villages; no sentence joins kitchen and school (‡) | https://suarajelata.com/2025/05/03/59-siswa-smk-global-pratama-obi-halsel-terima-manfaat-mbg/ |
