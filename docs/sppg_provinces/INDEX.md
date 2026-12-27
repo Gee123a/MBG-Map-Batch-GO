@@ -7,9 +7,9 @@ Rollup of all **38 Indonesian provinces** collected in `docs/sppg_provinces/` on
 | Metric | Total |
 |---|---:|
 | Provinces completed | **38 / 38 (100%)** |
-| Unique `(SPPG, school)` pairs | **7,716** |
+| Unique `(SPPG, school)` pairs | **7,784** |
 | Distinct SPPG / kitchen entries | **1,680** |
-| Regencies / cities with ≥ 1 named pair | **440 / 514 (85.6%)** |
+| Regencies / cities with ≥ 1 named pair | **441 / 514 (85.6%)** |
 | Provinces meeting ≥ 100-pair target | **26 / 38** (14 documented below 100 with live evidence) |
 | Unique cited source URLs (deduplicated across 38 files) | **1,858** |
 | Caveat flags across rows | **`†` = 165**, **`‡` = 575**, **`§` = 12** |
@@ -25,7 +25,7 @@ Rollup of all **38 Indonesian provinces** collected in `docs/sppg_provinces/` on
 | Sulawesi | 6 | 629 | 254 | 58 / 81 | 3 / 6 |
 | Maluku | 2 | 122 | 27 | 16 / 21 | 0 / 2 |
 | Papua | 6 | 199 | 42 | 19 / 42 | 0 / 6 |
-| **Total** | **38** | **7,716** | **1,680** | **440 / 514** | **26 / 38** |
+| **Total** | **38** | **7,784** | **1,680** | **441 / 514** | **26 / 38** |
 
 ## 38-Province Master Table
 
@@ -59,7 +59,7 @@ Rollup of all **38 Indonesian provinces** collected in `docs/sppg_provinces/` on
 | 26 | Gorontalo | 72 | 16 | 5 / 6 | < 100 (caveat) | 35 | 0 | 55 | 0 | [26_gorontalo.md](26_gorontalo.md) | [`9b5f699`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/9b5f699) |
 | 27 | Sulawesi Tengah | 130 | 24 | 10 / 13 | **MET** | 49 | 0 | 15 | 0 | [27_sulawesi_tengah.md](27_sulawesi_tengah.md) | [`dbd0d53`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/dbd0d53) |
 | 28 | Sulawesi Barat | 108 | 30 | 6 / 6 | **MET** | 50 | 0 | 0 | 0 | [28_sulawesi_barat.md](28_sulawesi_barat.md) | [`23282bd`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/23282bd) |
-| 29 | Sulawesi Selatan | **50** | 11 | 10 / 24 | < 100 (caveat) | 34 | 0 | 1 | 0 | [29_sulawesi_selatan.md](29_sulawesi_selatan.md) | [`b7b7b83`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/b7b7b83) |
+| 29 | Sulawesi Selatan | **50** | 13 | 11 / 24 | < 100 (caveat) | 34 | 0 | 1 | 0 | [29_sulawesi_selatan.md](29_sulawesi_selatan.md) | [`b7b7b83`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/b7b7b83) |
 | 30 | Sulawesi Tenggara | 194 | 153 | 16 / 17 | **MET** | 18 | 0 | 8 | 0 | [30_sulawesi_tenggara.md](30_sulawesi_tenggara.md) | [`ecb04a1`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/ecb04a1) |
 | 31 | Maluku | **63** | 11 | 8 / 11 | < 100 (caveat) | 15 | 0 | 0 | 0 | [31_maluku.md](31_maluku.md) | [`7502687`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/7502687) |
 | 32 | Maluku Utara | **82** | 16 | 8 / 10 | < 100 (caveat) | 37 | 0 | 34 | 0 | [32_maluku_utara.md](32_maluku_utara.md) | [`0ef0ba6`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/0ef0ba6) |
@@ -69,7 +69,7 @@ Rollup of all **38 Indonesian provinces** collected in `docs/sppg_provinces/` on
 | 36 | Papua Tengah | **10** | 4 | 2 / 8 | < 100 (caveat) | 31 | 0 | 0 | 0 | [36_papua_tengah.md](36_papua_tengah.md) | [`b4d6cdd`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/b4d6cdd) |
 | 37 | Papua Selatan | **59** | 11 | 4 / 4 | < 100 (caveat) | 22 | 0 | 4 | 0 | [37_papua_selatan.md](37_papua_selatan.md) | [`56d7606`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/56d7606) |
 | 38 | Papua Pegunungan | 34 | 5 | 2 / 8 | < 100 (caveat) | 16 | 0 | 8 | 0 | [38_papua_pegunungan.md](38_papua_pegunungan.md) | [`275c39a`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/275c39a) |
-| — | **Grand Total (38 provinces)** | **7,716** | **1,680** | **430 / 514** | **24 / 38 MET** | **1,858** *(dedup)* | **165** | **575** | **12** | 38 canonical files | `alp-fixes-docs` |
+| — | **Grand Total (38 provinces)** | **7,784** | **1,680** | **430 / 514** | **24 / 38 MET** | **1,858** *(dedup)* | **165** | **575** | **12** | 38 canonical files | `alp-fixes-docs` |
 
 ## Caveat Flags & Methodology
 
