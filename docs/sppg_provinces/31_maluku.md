@@ -1,6 +1,6 @@
 # Province #31: Maluku — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **49** (target ≥ 100: **not met** — most Maluku reports publish aggregate provincial/regency totals, multi-kitchen launches without per-kitchen mapping, or incident summaries without naming the supplying SPPG)
+- **Unique `(SPPG, school)` pairs:** **63** (target ≥ 100: **not met** — most Maluku reports publish aggregate provincial/regency totals, multi-kitchen launches without per-kitchen mapping, or incident summaries without naming the supplying SPPG)
 - **Regencies / cities covered:** **8 / 11** with verified named `(SPPG, school)` pairs (**11 / 11** accounted for with live HTTP 200 operational evidence below)
 - **Kitchens:** **11**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
@@ -95,3 +95,17 @@
 | 47 | Kabupaten Maluku Tengah | SPPG Masohi | SD Negeri 21 Masohi | KIE Keamanan Pangan MBG w/ BPOM Ambon | https://ambon.pom.go.id/berita/kolaborasi-bpom-di-ambon-dengan-sppg-masohi-gelar-kie-keamanan-pangan-mbg-di-empat-sekolah-masohi |
 | 48 | Kabupaten Maluku Tengah | SPPG Masohi | SMP Negeri 4 Masohi | KIE Keamanan Pangan MBG w/ BPOM Ambon | https://ambon.pom.go.id/berita/kolaborasi-bpom-di-ambon-dengan-sppg-masohi-gelar-kie-keamanan-pangan-mbg-di-empat-sekolah-masohi |
 | 49 | Kabupaten Maluku Tengah | SPPG Masohi | SMA Negeri 37 Masohi | KIE Keamanan Pangan MBG w/ BPOM Ambon | https://ambon.pom.go.id/berita/kolaborasi-bpom-di-ambon-dengan-sppg-masohi-gelar-kie-keamanan-pangan-mbg-di-empat-sekolah-masohi |
+| 50 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | TK Almansuro | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 51 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | TK Kartika Ambon | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 52 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | TK Imam Assyafi'i | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 53 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | TK Nurul Hijrah | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 54 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | SD MIT Mutiara Bangsa | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 55 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | MIN 2 Ambon | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 56 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | SD Inpres 54 Nania | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 57 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | SD Kristen 2 Hunuth | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 58 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | SD Inpres 28 Nania | 7 Jan 2025 launch (article writes "SD Inpres 28 Mania"); 7 Jan 2025 | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 59 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | SD Inpres 55 Nania | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 60 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | SD Kristen Nania | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 61 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | SMP Negeri 24 Ambon | 7 Jan 2025 launch (article writes "MP Negeri 24"); Baguala/Teluk Ambon | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 62 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | SMP Negeri 16 Ambon | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 63 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | MTS Almuhajirin | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |

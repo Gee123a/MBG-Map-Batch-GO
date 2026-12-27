@@ -1,6 +1,6 @@
 # Province #36: Papua Tengah — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **7** (target ≥ 100: **not met** — Papua Tengah BGN reporting is almost entirely aggregate-only; as of May 2026 five of eight regencies had no BGN SPPG facility yet, and early launches in Puncak and Intan Jaya did not attribute meals to a named BGN SPPG kitchen)
+- **Unique `(SPPG, school)` pairs:** **10** (target ≥ 100: **not met** — Papua Tengah BGN reporting is almost entirely aggregate-only; as of May 2026 five of eight regencies had no BGN SPPG facility yet, and early launches in Puncak and Intan Jaya did not attribute meals to a named BGN SPPG kitchen)
 - **Regencies / cities covered:** **2 / 8** with verified named `(SPPG, school)` pairs (**8 / 8** accounted for with live HTTP 200 operational evidence below)
 - **Kitchens:** **4**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
@@ -66,3 +66,6 @@
 | 5 | Kabupaten Nabire | SPPG Bumi Wonorejo | SMP Negeri 2 Nabire | 575 warga sekolah (Mitra Beatrix Edowai; 8 Jan 2026) | https://rri.co.id/nabire/makan-bergizi-gratis/2094723/sppg-bumi-wonorejo-gandeng-orang-asli-papua |
 | 6 | Kabupaten Nabire | SPPG Oyehe 002 (Yayasan Gerbang Terang Timur) | SMA Negeri 1 Nabire | Clarification 7 Mar 2026 on viral banana & egg snack video | https://infonabire.com/klarifikasi-sppg-oyehe-002-viral-pisang-telur-mbg-sma-1-nabire/ |
 | 7 | Kabupaten Mimika | SPPG Yayasan Patriot Solidaritas Nusantara | SD Inpres Nawaripi | Distrik Wania; 715 students; first stage launched late Jul 2025 | https://papuatengah.antaranews.com/berita/69181/baru-satu-sppg-tangani-program-mbg-di-mimika |
+| 8 | Kabupaten Nabire | SPPG Sriwini 01 (Yayasan DDI Bukit Cenderawasih Nabire) | TK Al-Muhajirin | 13 Oct 2025 launch (870 students across 3 schools) | https://www.nabire.net/wakil-bupati-nabire-apresiasi-semangat-generasi-muda-dalam-program-makanan-bergizi/ |
+| 9 | Kabupaten Nabire | SPPG Sriwini 01 (Yayasan DDI Bukit Cenderawasih Nabire) | TK Raudhatul Athfal | 13 Oct 2025 launch (870 students across 3 schools) | https://www.nabire.net/wakil-bupati-nabire-apresiasi-semangat-generasi-muda-dalam-program-makanan-bergizi/ |
+| 10 | Kabupaten Nabire | SPPG Sriwini 01 (Yayasan DDI Bukit Cenderawasih Nabire) | SD Negeri Inpres Sriwini | 13 Oct 2025 launch (870 students across 3 schools) | https://www.nabire.net/wakil-bupati-nabire-apresiasi-semangat-generasi-muda-dalam-program-makanan-bergizi/ |

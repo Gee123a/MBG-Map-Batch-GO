@@ -1,6 +1,6 @@
 # Province #34: Papua Barat — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **43** (target ≥ 100: **not met** — most Papua Barat reporting publishes aggregate provincial/regency totals, kitchen counts without per-school rosters, or launch articles without explicit single-kitchen attribution)
+- **Unique `(SPPG, school)` pairs:** **45** (target ≥ 100: **not met** — most Papua Barat reporting publishes aggregate provincial/regency totals, kitchen counts without per-school rosters, or launch articles without explicit single-kitchen attribution)
 - **Regencies / cities covered:** **4 / 7** with verified named `(SPPG, school)` pairs (**7 / 7** accounted for with live HTTP 200 operational evidence below)
 - **Kitchens:** **5**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
@@ -92,3 +92,5 @@
 | 41 | Kabupaten Manokwari Selatan | SPPG Ransiki Manokwari Selatan | SMP Negeri 6 Oransbari ‡ | Ombudsman Papua Barat MBG monitoring | https://ombudsman.go.id/perwakilan/news/r/pwk--kawal-mbg-ombudsman-papbar-tinjau-sekolah-dan-dapur-umum |
 | 42 | Kabupaten Manokwari Selatan | SPPG Ransiki Manokwari Selatan | SMP Negeri 2 Ransiki ‡ | Ombudsman Papua Barat MBG monitoring | https://ombudsman.go.id/perwakilan/news/r/pwk--kawal-mbg-ombudsman-papbar-tinjau-sekolah-dan-dapur-umum |
 | 43 | Kabupaten Manokwari Selatan | SPPG Ransiki Manokwari Selatan | SMA Negeri 1 Ransiki ‡ | Ombudsman Papua Barat MBG monitoring | https://ombudsman.go.id/perwakilan/news/r/pwk--kawal-mbg-ombudsman-papbar-tinjau-sekolah-dan-dapur-umum |
+| 44 | Kabupaten Manokwari | SPPG Taman Ria (Manokwari) | SD Inpres 22 Wosi | 740 bread packs pulled after moldy bread complaint; DPRK hearing 20 Jan 2026 | https://taburapos.co/2026/01/22/roti-menu-mbg-di-sd-inpres-22-wosi-yang-berjamur-rapelan-bulan-desember/ |
+| 45 | Kabupaten Manokwari Selatan | SPPG Cabang Ransiki | SD Inpres 51 Sabri | 8 students suspected food poisoning; service paused pending lab test (5 Dec 2025) | https://taburapos.co/2025/12/07/delapan-8-murid-sd-diduga-keracunan-program-mbg-di-sppg-ransiki-dihentikan-sementara/ |

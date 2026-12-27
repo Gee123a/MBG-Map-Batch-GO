@@ -1,6 +1,6 @@
 # Province #25: Sulawesi Utara — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **86** (target ≥ 100: **not met** — `manado.tribunnews.com` returns HTTP 202 JS-challenge, `humas.polri.go.id` is an SPA shell, and several local portals only publish aggregate school/student counts without per-school rosters)
+- **Unique `(SPPG, school)` pairs:** **87** (target ≥ 100: **not met** — `manado.tribunnews.com` returns HTTP 202 JS-challenge, `humas.polri.go.id` is an SPA shell, and several local portals only publish aggregate school/student counts without per-school rosters)
 - **Regencies / cities covered:** **11 / 15** with verified pairs (**15 / 15** accounted for with live HTTP 200 operational evidence below)
 - **Kitchens:** **20**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows).
@@ -137,3 +137,4 @@
 | 84 | Kota Tomohon | SPPG Kakaskasen Satu | SD GMIM Kinilow | 1 Mar 2026; MBG recipient school | https://nusantarainfo.net/siswa-dan-guru-penerima-manfaat-apresiasi-sppg-kakaskasen-satu-menu-mbg-dinilai-lezat-dan-bergizi/ |
 | 85 | Kabupaten Minahasa Utara | SPPG Airmadidi Atas | SMPN 2 Airmadidi | 26-27 Nov 2025; 82 hospitalized, SPPG suspended | https://detikmanado.com/kasus-dugaan-keracunan-mbg-siswa-minahasa-utara-operasional-sppg-airmadidi-atas-dihentikan/ |
 | 86 | Kabupaten Bolaang Mongondow Utara | SPPG Yayasan Bintauna Lipu Kotabiku (Desa Tombolango) | SD Negeri 4 Sangkub ‡ | 26 Jan 2026; MBG launch venue in Desa Tombolango | https://liputankawanua.com/2026/01/bupati-boltara-dr-sirajudin-lasena-launching-program-mbg-di-sd-negeri-4-sangkub-desa-tombolango/ |
+| 87 | Kota Bitung | SPPG Apela Satu Ranowulu (Yayasan Manguni Sejahtera Abadi) | SDN Inpres 5/81 Apela | 17 Jun 2025 launch lunch distribution (3,129 total beneficiaries across 34 schools) | https://editorialsulutnews.co.id/dapur-makan-bergizi-resmi-hadir-di-ranowulu-bitung-layani-ribuan-siswa-dan-ibu-hamil/ |

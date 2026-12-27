@@ -54,20 +54,20 @@ Rollup of all **38 Indonesian provinces** collected in `docs/sppg_provinces/` on
 | 21 | Kalimantan Tengah | 138 | 31 | 14 / 14 | **MET** | 41 | 23 | 98 | 0 | [21_kalimantan_tengah.md](21_kalimantan_tengah.md) | [`04e3e32`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/04e3e32) |
 | 22 | Kalimantan Selatan | 158 | 32 | 13 / 13 | **MET** | 37 | 28 | 53 | 0 | [22_kalimantan_selatan.md](22_kalimantan_selatan.md) | [`b6eca52`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/b6eca52) |
 | 23 | Kalimantan Timur | 106 | 18 | 9 / 10 | **MET** | 22 | 0 | 12 | 0 | [23_kalimantan_timur.md](23_kalimantan_timur.md) | [`64de864`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/64de864) |
-| 24 | Kalimantan Utara | 57 | 18 | 5 / 5 | < 100 (caveat) | 30 | 0 | 25 | 0 | [24_kalimantan_utara.md](24_kalimantan_utara.md) | [`9a90c47`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/9a90c47) |
-| 25 | Sulawesi Utara | 86 | 20 | 11 / 15 | < 100 (caveat) | 49 | 0 | 21 | 0 | [25_sulawesi_utara.md](25_sulawesi_utara.md) | [`19584d1`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/19584d1) |
+| 24 | Kalimantan Utara | **62** | 18 | 5 / 5 | < 100 (caveat) | 30 | 0 | 25 | 0 | [24_kalimantan_utara.md](24_kalimantan_utara.md) | [`9a90c47`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/9a90c47) |
+| 25 | Sulawesi Utara | **87** | 20 | 11 / 15 | < 100 (caveat) | 49 | 0 | 21 | 0 | [25_sulawesi_utara.md](25_sulawesi_utara.md) | [`19584d1`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/19584d1) |
 | 26 | Gorontalo | 72 | 16 | 5 / 6 | < 100 (caveat) | 35 | 0 | 55 | 0 | [26_gorontalo.md](26_gorontalo.md) | [`9b5f699`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/9b5f699) |
 | 27 | Sulawesi Tengah | 130 | 24 | 10 / 13 | **MET** | 49 | 0 | 15 | 0 | [27_sulawesi_tengah.md](27_sulawesi_tengah.md) | [`dbd0d53`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/dbd0d53) |
 | 28 | Sulawesi Barat | 108 | 30 | 6 / 6 | **MET** | 50 | 0 | 0 | 0 | [28_sulawesi_barat.md](28_sulawesi_barat.md) | [`23282bd`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/23282bd) |
-| 29 | Sulawesi Selatan | 39 | 11 | 10 / 24 | < 100 (caveat) | 34 | 0 | 1 | 0 | [29_sulawesi_selatan.md](29_sulawesi_selatan.md) | [`b7b7b83`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/b7b7b83) |
+| 29 | Sulawesi Selatan | **50** | 11 | 10 / 24 | < 100 (caveat) | 34 | 0 | 1 | 0 | [29_sulawesi_selatan.md](29_sulawesi_selatan.md) | [`b7b7b83`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/b7b7b83) |
 | 30 | Sulawesi Tenggara | 194 | 153 | 16 / 17 | **MET** | 18 | 0 | 8 | 0 | [30_sulawesi_tenggara.md](30_sulawesi_tenggara.md) | [`ecb04a1`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/ecb04a1) |
-| 31 | Maluku | 49 | 11 | 8 / 11 | < 100 (caveat) | 15 | 0 | 0 | 0 | [31_maluku.md](31_maluku.md) | [`7502687`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/7502687) |
-| 32 | Maluku Utara | 73 | 16 | 8 / 10 | < 100 (caveat) | 37 | 0 | 34 | 0 | [32_maluku_utara.md](32_maluku_utara.md) | [`0ef0ba6`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/0ef0ba6) |
-| 33 | Papua | 39 | 8 | 3 / 9 | < 100 (caveat) | 22 | 0 | 1 | 0 | [33_papua.md](33_papua.md) | [`7502687`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/7502687) |
-| 34 | Papua Barat | 43 | 5 | 4 / 7 | < 100 (caveat) | 26 | 0 | 26 | 0 | [34_papua_barat.md](34_papua_barat.md) | [`7502687`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/7502687) |
+| 31 | Maluku | **63** | 11 | 8 / 11 | < 100 (caveat) | 15 | 0 | 0 | 0 | [31_maluku.md](31_maluku.md) | [`7502687`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/7502687) |
+| 32 | Maluku Utara | **82** | 16 | 8 / 10 | < 100 (caveat) | 37 | 0 | 34 | 0 | [32_maluku_utara.md](32_maluku_utara.md) | [`0ef0ba6`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/0ef0ba6) |
+| 33 | Papua | **57** | 8 | 3 / 9 | < 100 (caveat) | 22 | 0 | 1 | 0 | [33_papua.md](33_papua.md) | [`7502687`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/7502687) |
+| 34 | Papua Barat | **45** | 5 | 4 / 7 | < 100 (caveat) | 26 | 0 | 26 | 0 | [34_papua_barat.md](34_papua_barat.md) | [`7502687`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/7502687) |
 | 35 | Papua Barat Daya | 22 | 9 | 4 / 6 | < 100 (caveat) | 30 | 0 | 5 | 0 | [35_papua_barat_daya.md](35_papua_barat_daya.md) | [`c646485`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/c646485) |
-| 36 | Papua Tengah | 7 | 4 | 2 / 8 | < 100 (caveat) | 31 | 0 | 0 | 0 | [36_papua_tengah.md](36_papua_tengah.md) | [`b4d6cdd`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/b4d6cdd) |
-| 37 | Papua Selatan | 54 | 11 | 4 / 4 | < 100 (caveat) | 22 | 0 | 4 | 0 | [37_papua_selatan.md](37_papua_selatan.md) | [`56d7606`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/56d7606) |
+| 36 | Papua Tengah | **10** | 4 | 2 / 8 | < 100 (caveat) | 31 | 0 | 0 | 0 | [36_papua_tengah.md](36_papua_tengah.md) | [`b4d6cdd`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/b4d6cdd) |
+| 37 | Papua Selatan | **59** | 11 | 4 / 4 | < 100 (caveat) | 22 | 0 | 4 | 0 | [37_papua_selatan.md](37_papua_selatan.md) | [`56d7606`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/56d7606) |
 | 38 | Papua Pegunungan | 34 | 5 | 2 / 8 | < 100 (caveat) | 16 | 0 | 8 | 0 | [38_papua_pegunungan.md](38_papua_pegunungan.md) | [`275c39a`](https://github.com/Gee123a/MBG-Map-Batch-GO/commit/275c39a) |
 | — | **Grand Total (38 provinces)** | **7,716** | **1,680** | **430 / 514** | **24 / 38 MET** | **1,858** *(dedup)* | **165** | **575** | **12** | 38 canonical files | `alp-fixes-docs` |
 

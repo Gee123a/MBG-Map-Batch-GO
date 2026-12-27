@@ -1,6 +1,6 @@
 # Province #24: Kalimantan Utara — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **57** (target ≥ 100: **not met**; first pass 34, second pass +23 — smallest province in Indonesia with 5 regencies/cities and 57 SPPGs total as of Oct 2026; local reporting rarely publishes full per-kitchen school rosters)
+- **Unique `(SPPG, school)` pairs:** **62** (target ≥ 100: **not met**; first pass 34, second pass +23 — smallest province in Indonesia with 5 regencies/cities and 57 SPPGs total as of Oct 2026; local reporting rarely publishes full per-kitchen school rosters)
 - **Regencies / cities covered:** **5 / 5** (100%)
 - **Kitchens:** **18**
 - **Verification:** Rows 1–34 (first pass): every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows).
@@ -99,3 +99,8 @@
 | 55 | Kabupaten Malinau | SPPG Muhammadiyah Malinau | SDN 005 Malinau Kota | 2,551 total beneficiaries (students, teachers, posyandu); service halted 11 Mar 2026 for undisbursed funds; article 13 Mar 2026; RRI 31 Mar 2026 says operations resumed | https://radartarakan.jawapos.com/malinau/2603130011/dana-mbg-belum-cair-dapur-tutup-sementara |
 | 56 | Kabupaten Malinau | SPPG Muhammadiyah Malinau | SMA Negeri 1 Malinau | 2,551 total beneficiaries (students, teachers, posyandu); service halted 11 Mar 2026 for undisbursed funds; article 13 Mar 2026; RRI 31 Mar 2026 says operations resumed | https://radartarakan.jawapos.com/malinau/2603130011/dana-mbg-belum-cair-dapur-tutup-sementara |
 | 57 | Kabupaten Nunukan | SPPG Nunukan Tengah | SDN 002 Nunukan | 592 students; kitchen on Jl. Persemaian, Kel. Nunukan Tengah; article 13 Jan 2026 says kitchen just started and school had just begun receiving | https://rri.co.id/nunukan/asta-cita/2102598/kini-siswa-sdn-002-nunukan-terima-manfaat-mbg |
+| 58 | Kabupaten Nunukan | SPPG Tanjung Karang (Kec. Sebatik) | SDN 01 Sebatik | Scheduled launch venue for Teras Dapur SPPG Tanjung Karang (21 Jan 2026) | https://liputankaltara.com/kepala-bgn-dijadwalkan-resmikan-mbg-teras-dapur-sppg-tanjung-karang-sebatik/ |
+| 59 | Kota Tarakan | SPPG Karang Anyar 1 | SMA Negeri 1 Tarakan | 2 Mar 2026 DPRD Kaltara sidak; service halted 6 days after viral menu complaint | https://fokusborneo.com/politik/2026/03/02/dino-andrian-desak-izin-sppg-karang-anyar-1-ditutup-total-bukan-sementara/ |
+| 60 | Kota Tarakan | SPPG Karang Anyar 1 | SMA Nahdlatul Ulama Tarakan | 2 Mar 2026 (article writes "SMA Nahdlatul Ulama"); halted 6 days | https://fokusborneo.com/politik/2026/03/02/dino-andrian-desak-izin-sppg-karang-anyar-1-ditutup-total-bukan-sementara/ |
+| 61 | Kota Tarakan | SPPG Karang Anyar 1 | SDN 034 Tarakan | 2 Mar 2026 (article writes "SDN 034"); halted 6 days | https://fokusborneo.com/politik/2026/03/02/dino-andrian-desak-izin-sppg-karang-anyar-1-ditutup-total-bukan-sementara/ |
+| 62 | Kota Tarakan | SPPG Karang Anyar 1 | TK Ar Royan | 2 Mar 2026; halted 6 days after viral menu complaint | https://fokusborneo.com/politik/2026/03/02/dino-andrian-desak-izin-sppg-karang-anyar-1-ditutup-total-bukan-sementara/ |

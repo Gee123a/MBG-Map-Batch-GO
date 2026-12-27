@@ -1,6 +1,6 @@
 # Province #37: Papua Selatan — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **54** (target ≥ 100: **not met**; first pass 39, second pass +15 — Papua Selatan had only 20 licensed SPPG across four regencies as of October 2026, and most units do not publish per-school rosters online)
+- **Unique `(SPPG, school)` pairs:** **59** (target ≥ 100: **not met**; first pass 39, second pass +15 — Papua Selatan had only 20 licensed SPPG across four regencies as of October 2026, and most units do not publish per-school rosters online)
 - **Regencies / cities covered:** **4 / 4** with verified named `(SPPG, school)` pairs (**100%** regency coverage)
 - **Kitchens:** **11**
 - **Verification:** Rows 1–39 (first pass): every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
@@ -105,3 +105,8 @@
 | 52 | Kabupaten Merauke | SPPG Rimba Jaya 3 | SMP Muhammadiyah Kartosentanan | page lists 6 schools under this kitchen; target 2,274 children; suspended from 1 Apr 2026 (IPAL/hygiene); article 9 Apr 2026 | https://papuaselatanpos.com/2026/04/09/dapur-sppg-mbg-pertama-di-papua-selatan-di-suspend-bgn/ |
 | 53 | Kabupaten Merauke | SPPG Rimba Jaya 3 | SMK Negeri 3 Teknologi dan Rekayasa | page lists 6 schools under this kitchen; target 2,274 children; suspended from 1 Apr 2026 (IPAL/hygiene); article 9 Apr 2026 | https://papuaselatanpos.com/2026/04/09/dapur-sppg-mbg-pertama-di-papua-selatan-di-suspend-bgn/ |
 | 54 | Kabupaten Merauke | SPPG Samkai | SD YPPK Santa Theresia Buti | article (headtopics aggregator, 27 Nov 2026) says kitchen covers 16 schools and 2,736 beneficiaries but names only this one school; link implied; original outlet not found; no per-school count (‡) | https://id.headtopics.com/news/program-mbg-jangkau-wilayah-3t-dapur-sppg-samkai-layani-90228253 |
+| 55 | Kabupaten Merauke | SPPG Dapur Mandiri Putri Papua Selatan | SD Inpres Gudang Arang | 277 students; 4 Aug 2025 launch (3,960 beneficiaries across 8 schools) | https://papuaselatanpos.com/2025/08/05/program-mbg-dimulai-sasar-3-960-penerima-manfaat/ |
+| 56 | Kabupaten Merauke | SPPG Dapur Mandiri Putri Papua Selatan | SD Negeri 1 Merauke | 512 students; 4 Aug 2025 launch (3,960 beneficiaries across 8 schools) | https://papuaselatanpos.com/2025/08/05/program-mbg-dimulai-sasar-3-960-penerima-manfaat/ |
+| 57 | Kabupaten Merauke | SPPG Dapur Mandiri Putri Papua Selatan | SD Negeri 2 Merauke | 597 students; 4 Aug 2025 launch (3,960 beneficiaries across 8 schools) | https://papuaselatanpos.com/2025/08/05/program-mbg-dimulai-sasar-3-960-penerima-manfaat/ |
+| 58 | Kabupaten Merauke | SPPG Dapur Mandiri Putri Papua Selatan | SMA Negeri 2 Merauke | 1,086 students; 4 Aug 2025 launch (3,960 beneficiaries across 8 schools) | https://papuaselatanpos.com/2025/08/05/program-mbg-dimulai-sasar-3-960-penerima-manfaat/ |
+| 59 | Kabupaten Merauke | SPPG Pertama Merauke (Kodim 1707/Merauke) | Ponpes Al Munawaroh Merauke | 668 students; 13 Jan 2025 launch (3,168 students across 7 schools) | https://metromerauke.co/makan-bergizi-gratis-dimulai-di-merauke-ribuan-pelajar-7-sekolah-jadi-targetnya/ |
