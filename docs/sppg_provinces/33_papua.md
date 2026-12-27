@@ -1,8 +1,8 @@
 # Province #33: Papua — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **31** (target ≥ 100: **not met** — most Papua reporting publishes aggregate provincial/regency totals, kitchen launch counts without per-school rosters, or login-gated dashboards like `sagu.papua.go.id`)
+- **Unique `(SPPG, school)` pairs:** **39** (target ≥ 100: **not met** — most Papua reporting publishes aggregate provincial/regency totals, kitchen launch counts without per-school rosters, or login-gated dashboards like `sagu.papua.go.id`)
 - **Regencies / cities covered:** **3 / 9** with verified named `(SPPG, school)` pairs (**9 / 9** accounted for with live HTTP 200 operational evidence below)
-- **Kitchens:** **5**
+- **Kitchens:** **8**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
 
 ## Caveats
@@ -79,3 +79,11 @@
 | 29 | Kabupaten Biak Numfor | SPPG Yayasan Afa Matahari Peduli Papua (Jl. Nasaret No. 23, Sorido) | SMP 5 | Launch 8 Dec 2025 (8th SPPG; 988 students across 3 schools) | https://rri.co.id/biak/makan-bergizi-gratis/2027810/launching-sppg-dan-pembagian-mbg-sd-inpres-sorido-biak |
 | 30 | Kabupaten Biak Numfor | SPPG Sorido II "Dapur Kita" (Yayasan Phinisi Biak Numfor) | SMP Negeri 3 Biak Kota | Launch 29 Jan 2026 (9th SPPG; 15,355 students across 88 of 308 schools) | https://rri.co.id/biak/makan-bergizi-gratis/2143446/resmi-launching-sppg-dapur-kita-salurkan-mbg-di-smpn-3-biak |
 | 31 | Kabupaten Kepulauan Yapen | SPPG Serui (Distrik Anotaurei) | SD Inpres Famboaman | Launch 23 Apr 2025 (Distrik Anotaurei) | https://www.mepago.co/babinsa-serui-dampingi-launching-mbg-perdana-di-sd-inpres-famboaman/ |
+| 32 | Kabupaten Biak Numfor | SPPG Dapur Sehat Wijaya | SD YPK V Yafdas | MBG launch, Biak Numfor | https://biakkab.go.id/berita/peluncuran-program-mbg-di-dua-sekolah-plt-sekda-tekankan-standar-kebersihan-dan-gizi |
+| 33 | Kabupaten Biak Numfor | SPPG Dapur Sehat Awin Minanga | SD Inpres Ridge II Biak | MBG launch, Biak Numfor | https://biakkab.go.id/berita/peluncuran-program-mbg-di-dua-sekolah-plt-sekda-tekankan-standar-kebersihan-dan-gizi |
+| 34 | Kabupaten Kepulauan Yapen | SPPG Kota Serui | SD YPK Emanuel 2 Serui | 8-school distribution roster, Pj Gubernur Papua inspection | https://www.papua.go.id/view-detail-berita-9296/pastikan-mbg-berkualitas-pj-gubernur-papua-agus-fatoni-tinjau-sppg-di-kepulauan-yapen.html |
+| 35 | Kabupaten Kepulauan Yapen | SPPG Kota Serui | SD Inpres 1 Serui | 8-school distribution roster, Pj Gubernur Papua inspection | https://www.papua.go.id/view-detail-berita-9296/pastikan-mbg-berkualitas-pj-gubernur-papua-agus-fatoni-tinjau-sppg-di-kepulauan-yapen.html |
+| 36 | Kabupaten Kepulauan Yapen | SPPG Kota Serui | SD Negeri 1 Serui | 8-school distribution roster, Pj Gubernur Papua inspection | https://www.papua.go.id/view-detail-berita-9296/pastikan-mbg-berkualitas-pj-gubernur-papua-agus-fatoni-tinjau-sppg-di-kepulauan-yapen.html |
+| 37 | Kabupaten Kepulauan Yapen | SPPG Kota Serui | SD Negeri 2 Serui | 8-school distribution roster, Pj Gubernur Papua inspection | https://www.papua.go.id/view-detail-berita-9296/pastikan-mbg-berkualitas-pj-gubernur-papua-agus-fatoni-tinjau-sppg-di-kepulauan-yapen.html |
+| 38 | Kabupaten Kepulauan Yapen | SPPG Kota Serui | SMP Negeri 2 Serui | 8-school distribution roster, Pj Gubernur Papua inspection | https://www.papua.go.id/view-detail-berita-9296/pastikan-mbg-berkualitas-pj-gubernur-papua-agus-fatoni-tinjau-sppg-di-kepulauan-yapen.html |
+| 39 | Kabupaten Kepulauan Yapen | SPPG Kota Serui | SMA Negeri 1 Serui | 8-school distribution roster, Pj Gubernur Papua inspection | https://www.papua.go.id/view-detail-berita-9296/pastikan-mbg-berkualitas-pj-gubernur-papua-agus-fatoni-tinjau-sppg-di-kepulauan-yapen.html |

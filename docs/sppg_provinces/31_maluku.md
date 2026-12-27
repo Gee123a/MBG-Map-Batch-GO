@@ -1,8 +1,8 @@
 # Province #31: Maluku — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **45** (target ≥ 100: **not met** — most Maluku reports publish aggregate provincial/regency totals, multi-kitchen launches without per-kitchen mapping, or incident summaries without naming the supplying SPPG)
-- **Regencies / cities covered:** **7 / 11** with verified named `(SPPG, school)` pairs (**11 / 11** accounted for with live HTTP 200 operational evidence below)
-- **Kitchens:** **10**
+- **Unique `(SPPG, school)` pairs:** **49** (target ≥ 100: **not met** — most Maluku reports publish aggregate provincial/regency totals, multi-kitchen launches without per-kitchen mapping, or incident summaries without naming the supplying SPPG)
+- **Regencies / cities covered:** **8 / 11** with verified named `(SPPG, school)` pairs (**11 / 11** accounted for with live HTTP 200 operational evidence below)
+- **Kitchens:** **11**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
 
 ## Caveats
@@ -91,3 +91,7 @@
 | 43 | Kabupaten Maluku Barat Daya | SPPG Yayasan Nasabe Pangan Bergizi (Asmil Kodim 1511/Pulau Moa, Tiakur) | SMA Negeri 13 MBD | 647 students; launched 24 Feb 2025 (3,487 total across 19 schools) | https://lintas-berita.com/2025/02/24/3-487-siswa-di-maluku-barat-daya-terima-makanan-bergizi-gratis/ |
 | 44 | Kabupaten Maluku Barat Daya | SPPG Yayasan Nasabe Pangan Bergizi (Asmil Kodim 1511/Pulau Moa, Tiakur) | SMK Iresa Anugerah Tiakur | 103 students; launched 24 Feb 2025 (3,487 total across 19 schools) | https://lintas-berita.com/2025/02/24/3-487-siswa-di-maluku-barat-daya-terima-makanan-bergizi-gratis/ |
 | 45 | Kabupaten Maluku Barat Daya | SPPG Yayasan Nasabe Pangan Bergizi (Asmil Kodim 1511/Pulau Moa, Tiakur) | SMK Negeri 7 MBD | 120 students; launched 24 Feb 2025 (3,487 total across 19 schools) | https://lintas-berita.com/2025/02/24/3-487-siswa-di-maluku-barat-daya-terima-makanan-bergizi-gratis/ |
+| 46 | Kabupaten Maluku Tengah | SPPG Masohi | SD Negeri 190 Masohi | KIE Keamanan Pangan MBG w/ BPOM Ambon | https://ambon.pom.go.id/berita/kolaborasi-bpom-di-ambon-dengan-sppg-masohi-gelar-kie-keamanan-pangan-mbg-di-empat-sekolah-masohi |
+| 47 | Kabupaten Maluku Tengah | SPPG Masohi | SD Negeri 21 Masohi | KIE Keamanan Pangan MBG w/ BPOM Ambon | https://ambon.pom.go.id/berita/kolaborasi-bpom-di-ambon-dengan-sppg-masohi-gelar-kie-keamanan-pangan-mbg-di-empat-sekolah-masohi |
+| 48 | Kabupaten Maluku Tengah | SPPG Masohi | SMP Negeri 4 Masohi | KIE Keamanan Pangan MBG w/ BPOM Ambon | https://ambon.pom.go.id/berita/kolaborasi-bpom-di-ambon-dengan-sppg-masohi-gelar-kie-keamanan-pangan-mbg-di-empat-sekolah-masohi |
+| 49 | Kabupaten Maluku Tengah | SPPG Masohi | SMA Negeri 37 Masohi | KIE Keamanan Pangan MBG w/ BPOM Ambon | https://ambon.pom.go.id/berita/kolaborasi-bpom-di-ambon-dengan-sppg-masohi-gelar-kie-keamanan-pangan-mbg-di-empat-sekolah-masohi |

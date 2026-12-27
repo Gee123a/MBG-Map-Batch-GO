@@ -1,14 +1,14 @@
 # Province #34: Papua Barat — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **37** (target ≥ 100: **not met** — most Papua Barat reporting publishes aggregate provincial/regency totals, kitchen counts without per-school rosters, or launch articles without explicit single-kitchen attribution)
-- **Regencies / cities covered:** **3 / 7** with verified named `(SPPG, school)` pairs (**7 / 7** accounted for with live HTTP 200 operational evidence below)
-- **Kitchens:** **4**
+- **Unique `(SPPG, school)` pairs:** **43** (target ≥ 100: **not met** — most Papua Barat reporting publishes aggregate provincial/regency totals, kitchen counts without per-school rosters, or launch articles without explicit single-kitchen attribution)
+- **Regencies / cities covered:** **4 / 7** with verified named `(SPPG, school)` pairs (**7 / 7** accounted for with live HTTP 200 operational evidence below)
+- **Kitchens:** **5**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
 
 ## Caveats
 
 - **(†) 0 rows:** none. Every row was verified directly against live HTTP 200 page text.
-- **(‡) 20 rows:** Kabupaten Kaimana rows 1–20 (`SPPG 1 / Dapur 1 Kota Kaimana (Kodim 1804/Kaimana)`) — `rri.co.id` (17 Feb 2025) prints the full 20-school phase-1 roster summing to `3,217` students overseen by Dandim 1804/Kaimana; `kabartriton.com` (27 May 2025) confirms those 20 schools belong to **Dapur 1 / SPPG 1** (reporting `3,216` students, 1 student difference vs RRI's itemized `3,217`).
+- **(‡) 26 rows:** Kabupaten Kaimana rows 1–20 (`SPPG 1 / Dapur 1 Kota Kaimana (Kodim 1804/Kaimana)`) — `rri.co.id` (17 Feb 2025) prints the full 20-school phase-1 roster summing to `3,217` students overseen by Dandim 1804/Kaimana; `kabartriton.com` (27 May 2025) confirms those 20 schools belong to **Dapur 1 / SPPG 1** (reporting `3,216` students, 1 student difference vs RRI's itemized `3,217`).
 - **(§) 0 rows:** none.
 - **Note on province split:** Papua Barat comprises **7 regencies** (Manokwari, Manokwari Selatan, Pegunungan Arfak, Teluk Bintuni, Teluk Wondama, Fakfak, Kaimana). Kota Sorong, Kab. Sorong, Raja Ampat, Sorong Selatan, Tambrauw, and Maybrat belong to **Papua Barat Daya (#35)** and are excluded here.
 - **Provincial 3T overview (Jul–Oct 2026):** BGN activated **16 SPPG 3T kitchens** across 6 regencies — Fakfak **5**, Manokwari Selatan **4**, Manokwari **2**, Teluk Wondama **2**, Kaimana **2**, Pegunungan Arfak **1** — serving `7,177` beneficiaries in Jul 2026 (`5,844` cited at the Oct 2026 virtual activation), alongside `111,954` non-3T beneficiaries as of Jun 2026 (https://papuatengah.antaranews.com/berita/85289/16-sppg-3t-jangkau-7177-penerima-mbg-di-papua-barat; https://papuatengah.antaranews.com/berita/89907/bgn-aktifkan-16-dapur-sppg-3t-di-provinsi-papua-barat).
@@ -86,3 +86,9 @@
 | 35 | Kabupaten Manokwari | SPPG Makodim 1801/Manokwari | SMP Don Bosco | 65 boxes; 20 Jan 2025 | https://papuatengah.antaranews.com/berita/57674/sasaran-program-mbg-di-manokwari-meningkat-hingga-lebih-dari-3000-siswa |
 | 36 | Kabupaten Manokwari | SPPG Makodim 1801/Manokwari | SMAN 1 Manokwari | 1,490 boxes; 20 Jan 2025 | https://papuatengah.antaranews.com/berita/57674/sasaran-program-mbg-di-manokwari-meningkat-hingga-lebih-dari-3000-siswa |
 | 37 | Kabupaten Fakfak | SPPG Yayasan Lentera Henggi Fakfak / CV. Kencana Tata Boga | SD Inpres Kampung Tanama | 135 students; Distrik Pariwari; 30 Apr 2025 | https://rri.co.id/fak-fak/makan-bergizi-gratis/1487784/mbg-bantu-tingkatkan-gizi-siswa-tanama-fakfak |
+| 38 | Kabupaten Manokwari Selatan | SPPG Ransiki Manokwari Selatan | SD Inpres 111 Wandoki ‡ | Ombudsman Papua Barat MBG monitoring | https://ombudsman.go.id/perwakilan/news/r/pwk--kawal-mbg-ombudsman-papbar-tinjau-sekolah-dan-dapur-umum |
+| 39 | Kabupaten Manokwari Selatan | SPPG Ransiki Manokwari Selatan | SD Inpres 08 Oransbari ‡ | Ombudsman Papua Barat MBG monitoring | https://ombudsman.go.id/perwakilan/news/r/pwk--kawal-mbg-ombudsman-papbar-tinjau-sekolah-dan-dapur-umum |
+| 40 | Kabupaten Manokwari Selatan | SPPG Ransiki Manokwari Selatan | SD Inpres 37 Ransiki ‡ | Ombudsman Papua Barat MBG monitoring | https://ombudsman.go.id/perwakilan/news/r/pwk--kawal-mbg-ombudsman-papbar-tinjau-sekolah-dan-dapur-umum |
+| 41 | Kabupaten Manokwari Selatan | SPPG Ransiki Manokwari Selatan | SMP Negeri 6 Oransbari ‡ | Ombudsman Papua Barat MBG monitoring | https://ombudsman.go.id/perwakilan/news/r/pwk--kawal-mbg-ombudsman-papbar-tinjau-sekolah-dan-dapur-umum |
+| 42 | Kabupaten Manokwari Selatan | SPPG Ransiki Manokwari Selatan | SMP Negeri 2 Ransiki ‡ | Ombudsman Papua Barat MBG monitoring | https://ombudsman.go.id/perwakilan/news/r/pwk--kawal-mbg-ombudsman-papbar-tinjau-sekolah-dan-dapur-umum |
+| 43 | Kabupaten Manokwari Selatan | SPPG Ransiki Manokwari Selatan | SMA Negeri 1 Ransiki ‡ | Ombudsman Papua Barat MBG monitoring | https://ombudsman.go.id/perwakilan/news/r/pwk--kawal-mbg-ombudsman-papbar-tinjau-sekolah-dan-dapur-umum |
