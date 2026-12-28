@@ -1,6 +1,6 @@
 # Province #32: Maluku Utara — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **85** (target ≥ 100: **not met**; first pass 41, second pass +32 — most Maluku Utara reports publish aggregate regency/city totals, kitchen launch announcements without school rosters, or `tribunnews.com` pages blocked by HTTP 202 bot challenge)
+- **Unique `(SPPG, school)` pairs:** **87** (target ≥ 100: **not met**; first pass 41, second pass +32 — most Maluku Utara reports publish aggregate regency/city totals, kitchen launch announcements without school rosters, or `tribunnews.com` pages blocked by HTTP 202 bot challenge)
 - **Regencies / cities covered:** **8 / 10** with verified named `(SPPG, school)` pairs (**10 / 10** accounted for with live HTTP 200 operational evidence below)
 - **Kitchens:** **16**
 - **Verification:** Rows 1–41 (first pass): every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no template/placeholder portal data such as `sppgmalut.org` which explicitly marks its figures as example data).
@@ -150,3 +150,5 @@
 | 83 | Kota Ternate | SPPG Khusus Kota Ternate (Kel. Kastela, Pulau Ternate) | SD Negeri 65 Kota Ternate | 6 Nov 2025 poisoning investigation (27 students); police line sealed kitchen | https://www.kadera.id/2025/11/06/dapur-penyedia-mbg-di-ternate-disegel-polisi-setelah-puluhan-siswa-diduga-keracunan |
 | 84 | Kota Ternate | SPPG Khusus Kota Ternate (Kel. Kastela, Pulau Ternate) | SD Negeri 59 Kota Ternate | 6 Nov 2025 poisoning investigation (1 student); police line sealed kitchen | https://www.kadera.id/2025/11/06/dapur-penyedia-mbg-di-ternate-disegel-polisi-setelah-puluhan-siswa-diduga-keracunan |
 | 85 | Kabupaten Pulau Taliabu | SPPG Lede (Yayasan Alam Taliabu Raya) | SD Inpres 1 Lede | 24 Feb 2026 launch (1,163 packages across 6 schools: 998 students & 165 teachers) | https://www.cermat.co.id/sppg-lede-di-taliabu-salurkan-ribuan-paket-mbg-dan-buku-tulis |
+| 86 | Kabupaten Pulau Taliabu | SPPG Sahu (Desa Sahu, Kec. Taliabu Utara) | SMP N 3 Talut | 23 Feb 2026 distribution (1,001 packages across 9 schools: 864 students & 137 teachers) | https://www.cermat.co.id/1001-paket-mbg-resmi-didistribusikan-untuk-sekolah-di-desa-sahu-pulau-taliabu/ |
+| 87 | Kota Ternate | SPPG Sabia (Kel. Sabia) ‡ | MTs Negeri 1 Kota Ternate | 800 packages/day; 29 Jul 2025 report ('dapur penyedia di Sabia') | https://halmaheraraya.id/ulat-hidup-ditemukan-di-makanan-bergizi-gratis-kepsek-mts-saya-akan-hentikan-sementara-mbg/ |
