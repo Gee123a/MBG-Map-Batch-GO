@@ -1,6 +1,6 @@
 # Province #24: Kalimantan Utara — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **62** (target ≥ 100: **not met**; first pass 34, second pass +23 — smallest province in Indonesia with 5 regencies/cities and 57 SPPGs total as of Oct 2026; local reporting rarely publishes full per-kitchen school rosters)
+- **Unique `(SPPG, school)` pairs:** **69** (target ≥ 100: **not met**; first pass 34, second pass +23 — smallest province in Indonesia with 5 regencies/cities and 57 SPPGs total as of Oct 2026; local reporting rarely publishes full per-kitchen school rosters)
 - **Regencies / cities covered:** **5 / 5** (100%)
 - **Kitchens:** **18**
 - **Verification:** Rows 1–34 (first pass): every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows).
@@ -104,3 +104,10 @@
 | 60 | Kota Tarakan | SPPG Karang Anyar 1 | SMA Nahdlatul Ulama Tarakan | 2 Mar 2026 (article writes "SMA Nahdlatul Ulama"); halted 6 days | https://fokusborneo.com/politik/2026/03/02/dino-andrian-desak-izin-sppg-karang-anyar-1-ditutup-total-bukan-sementara/ |
 | 61 | Kota Tarakan | SPPG Karang Anyar 1 | SDN 034 Tarakan | 2 Mar 2026 (article writes "SDN 034"); halted 6 days | https://fokusborneo.com/politik/2026/03/02/dino-andrian-desak-izin-sppg-karang-anyar-1-ditutup-total-bukan-sementara/ |
 | 62 | Kota Tarakan | SPPG Karang Anyar 1 | TK Ar Royan | 2 Mar 2026; halted 6 days after viral menu complaint | https://fokusborneo.com/politik/2026/03/02/dino-andrian-desak-izin-sppg-karang-anyar-1-ditutup-total-bukan-sementara/ |
+| 63 | Kabupaten Bulungan | SPPG Yayasan Kemala Bhayangkari Polda Kaltara (Jl. Bhayangkara, Tanjung Selor) | TK Kemala Bhayangkari 02 | 84 students; 13 May 2026 Kapolda Kaltara inspection & distribution (1,024 total beneficiaries) | https://fokusborneo.com/tni-polri/2026/05/13/kapolresta-bulungan-dampingi-kapolda-kaltara-tinjau-kesiapan-distribusi-makanan-bergizi-gratis-di-sppg-bhayangkari |
+| 64 | Kabupaten Bulungan | SPPG Yayasan Kemala Bhayangkari Polda Kaltara (Jl. Bhayangkara, Tanjung Selor) | TK Agape | 52 students; 13 May 2026 Kapolda Kaltara inspection & distribution (1,024 total beneficiaries) | https://fokusborneo.com/tni-polri/2026/05/13/kapolresta-bulungan-dampingi-kapolda-kaltara-tinjau-kesiapan-distribusi-makanan-bergizi-gratis-di-sppg-bhayangkari |
+| 65 | Kota Tarakan | SPPG Kampung Bugis I (Yayasan Theodore Harmoni Nusantara) | SMA Negeri 1 Tarakan | 2 Mar 2026 DPRD Kaltara sidak & menu clarification | https://fokusborneo.com/politik/2026/03/02/kecewa-kualitas-menu-mbg-komisi-iv-dprd-kaltara-sidak-ke-sman-1-tarakan |
+| 66 | Kota Tarakan | SPPG 05 Pamusian | SMK Negeri 4 Tarakan | 2 Mar 2026 DPRD Kaltara sidak on bundled Fri/Sat package | https://fokusborneo.com/pendidikan/2026/03/02/menu-mbg-dirapel-dino-andrian-ingatkan-kualitas-gizi-harus-terpenuhi |
+| 67 | Kota Tarakan | SPPG Yayasan Kemala Bhayangkari Polres Tarakan (Jl. Halmahera, Pamusian) | KB TK Si Jempol | 13 Feb 2026 launch (9 schools, 4 Posyandu; 1,439 beneficiaries in week 2) | https://fokusborneo.com/tni-polri/2026/02/13/polres-tarakan-resmikan-sppg-jamin-keamanan-mbg-melalui-fungsi-pengawasan |
+| 68 | Kota Tarakan | SPPG Yayasan Kemala Bhayangkari Polres Tarakan (Jl. Halmahera, Pamusian) | SMK Kesehatan | 13 Feb 2026 launch (9 schools, 4 Posyandu; 1,439 beneficiaries in week 2) | https://fokusborneo.com/tni-polri/2026/02/13/polres-tarakan-resmikan-sppg-jamin-keamanan-mbg-melalui-fungsi-pengawasan |
+| 69 | Kota Tarakan | SPPG Karang Anyar | SD Negeri 024 Karang Anyar | 4 Aug 2025 launch (2,827 students across 3 schools) | https://fokusborneo.com/daerah/2025/08/04/program-makan-bergizi-gratis-diluncurkan-di-sdn-024-tarakan |

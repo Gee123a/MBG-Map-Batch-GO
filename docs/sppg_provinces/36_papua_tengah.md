@@ -1,6 +1,6 @@
 # Province #36: Papua Tengah — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **10** (target ≥ 100: **not met** — Papua Tengah BGN reporting is almost entirely aggregate-only; as of May 2026 five of eight regencies had no BGN SPPG facility yet, and early launches in Puncak and Intan Jaya did not attribute meals to a named BGN SPPG kitchen)
+- **Unique `(SPPG, school)` pairs:** **21** (target ≥ 100: **not met** — Papua Tengah BGN reporting is almost entirely aggregate-only; as of May 2026 five of eight regencies had no BGN SPPG facility yet, and early launches in Puncak and Intan Jaya did not attribute meals to a named BGN SPPG kitchen)
 - **Regencies / cities covered:** **2 / 8** with verified named `(SPPG, school)` pairs (**8 / 8** accounted for with live HTTP 200 operational evidence below)
 - **Kitchens:** **4**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
@@ -69,3 +69,14 @@
 | 8 | Kabupaten Nabire | SPPG Sriwini 01 (Yayasan DDI Bukit Cenderawasih Nabire) | TK Al-Muhajirin | 13 Oct 2025 launch (870 students across 3 schools) | https://www.nabire.net/wakil-bupati-nabire-apresiasi-semangat-generasi-muda-dalam-program-makanan-bergizi/ |
 | 9 | Kabupaten Nabire | SPPG Sriwini 01 (Yayasan DDI Bukit Cenderawasih Nabire) | TK Raudhatul Athfal | 13 Oct 2025 launch (870 students across 3 schools) | https://www.nabire.net/wakil-bupati-nabire-apresiasi-semangat-generasi-muda-dalam-program-makanan-bergizi/ |
 | 10 | Kabupaten Nabire | SPPG Sriwini 01 (Yayasan DDI Bukit Cenderawasih Nabire) | SD Negeri Inpres Sriwini | 13 Oct 2025 launch (870 students across 3 schools) | https://www.nabire.net/wakil-bupati-nabire-apresiasi-semangat-generasi-muda-dalam-program-makanan-bergizi/ |
+| 11 | Kabupaten Nabire | SPPG Nabire Siriwini 02 | SD Inpres 01 Sanoba | 28 Mar 2026 BGN suspension notice naming 6 supplied schools | https://www.nabire.net/kacau-betul-mobil-mbg-dipakai-angkut-sampah-bgn-bekukan-sppg-02-siriwini-nabire |
+| 12 | Kabupaten Nabire | SPPG Nabire Siriwini 02 | SD IT Insan Mandiri | 28 Mar 2026 BGN suspension notice naming 6 supplied schools | https://www.nabire.net/kacau-betul-mobil-mbg-dipakai-angkut-sampah-bgn-bekukan-sppg-02-siriwini-nabire |
+| 13 | Kabupaten Nabire | SPPG Nabire Siriwini 02 | SD YPK Paulus Sanoba | 28 Mar 2026 BGN suspension notice naming 6 supplied schools | https://www.nabire.net/kacau-betul-mobil-mbg-dipakai-angkut-sampah-bgn-bekukan-sppg-02-siriwini-nabire |
+| 14 | Kabupaten Nabire | SPPG Nabire Siriwini 02 | TK Filadelfia | 28 Mar 2026 BGN suspension notice naming 6 supplied schools | https://www.nabire.net/kacau-betul-mobil-mbg-dipakai-angkut-sampah-bgn-bekukan-sppg-02-siriwini-nabire |
+| 15 | Kabupaten Nabire | SPPG Nabire Siriwini 02 | SD YPK Dance Paulus Sanoba | 28 Mar 2026 BGN suspension notice naming 6 supplied schools | https://www.nabire.net/kacau-betul-mobil-mbg-dipakai-angkut-sampah-bgn-bekukan-sppg-02-siriwini-nabire |
+| 16 | Kabupaten Nabire | SPPG Nabire Siriwini 02 | SMP YPK Paulus Sanoba | 28 Mar 2026 BGN suspension notice naming 6 supplied schools | https://www.nabire.net/kacau-betul-mobil-mbg-dipakai-angkut-sampah-bgn-bekukan-sppg-02-siriwini-nabire |
+| 17 | Kabupaten Mimika | SPPG Mimika Baru Pasar Sentral | SMP Negeri 7 Mimika | 2 Oct 2026 report (article writes 'SMP Negeri 7'; suspended after 19 Aug 2025 dispute) | https://koranpapua.id/2026/10/02/dapur-mbg-di-mimika-disuspensi-8-bulan-sebelumnya-layani-lima-sekolah |
+| 18 | Kabupaten Mimika | SPPG Mimika Baru Pasar Sentral | SMP FK | 2 Oct 2026 report (suspended after 19 Aug 2025 dispute) | https://koranpapua.id/2026/10/02/dapur-mbg-di-mimika-disuspensi-8-bulan-sebelumnya-layani-lima-sekolah |
+| 19 | Kabupaten Mimika | SPPG Mimika Baru Pasar Sentral | SMA Taruna Papua | 2 Oct 2026 report (suspended after 19 Aug 2025 dispute) | https://koranpapua.id/2026/10/02/dapur-mbg-di-mimika-disuspensi-8-bulan-sebelumnya-layani-lima-sekolah |
+| 20 | Kabupaten Mimika | SPPG Mimika Baru Pasar Sentral | SD PK Kencana | 2 Oct 2026 report (suspended after 19 Aug 2025 dispute) | https://koranpapua.id/2026/10/02/dapur-mbg-di-mimika-disuspensi-8-bulan-sebelumnya-layani-lima-sekolah |
+| 21 | Kabupaten Nabire | SPPG DDI Bucend Nabarua (Yayasan Darul Daqwa Bukit Cenderawasih) | SMP Negeri 1 Nabire ‡ | 9 Oct 2025 launch hosted at SMP Negeri 1 Nabire | https://www.nabire.net/wakil-bupati-nabire-resmikan-dapur-sppg-ddi-bucend-nabarua-untuk-program-makan-bergizi-gratis |

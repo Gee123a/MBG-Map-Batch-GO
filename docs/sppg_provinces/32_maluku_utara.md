@@ -1,6 +1,6 @@
 # Province #32: Maluku Utara — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **82** (target ≥ 100: **not met**; first pass 41, second pass +32 — most Maluku Utara reports publish aggregate regency/city totals, kitchen launch announcements without school rosters, or `tribunnews.com` pages blocked by HTTP 202 bot challenge)
+- **Unique `(SPPG, school)` pairs:** **85** (target ≥ 100: **not met**; first pass 41, second pass +32 — most Maluku Utara reports publish aggregate regency/city totals, kitchen launch announcements without school rosters, or `tribunnews.com` pages blocked by HTTP 202 bot challenge)
 - **Regencies / cities covered:** **8 / 10** with verified named `(SPPG, school)` pairs (**10 / 10** accounted for with live HTTP 200 operational evidence below)
 - **Kitchens:** **16**
 - **Verification:** Rows 1–41 (first pass): every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no template/placeholder portal data such as `sppgmalut.org` which explicitly marks its figures as example data).
@@ -147,3 +147,6 @@
 | 80 | Kabupaten Kepulauan Sula | SPPG Polri Polres Kepulauan Sula (Mangoli Utara & Barat) | PAUD Hj. Bersehati | 14 portions; 20 Jul 2026 day-1 distribution (848 total portions) | https://polresmorotai.com/sppg-polres-kepulauan-sula-resmi-beroperasi-salurkan-ratusan-porsi-makanan-bergizi-di-mangoli-utara-dan-mangoli-barat/ |
 | 81 | Kabupaten Halmahera Utara | SPPG Polres Halmahera Utara | SMA Negeri 6 Halmahera Utara | 850 packages; 27 Apr 2026 launch distribution (1,051 total packages) | https://reaksimedia.com/implementasi-program-presiden-sppg-polres-halut-salurkan-ribuan-paket-nutrisi-perdana-untuk-pelajar/ |
 | 82 | Kabupaten Halmahera Utara | SPPG Polres Halmahera Utara | SMK Negeri 1 Halmahera Utara | 201 packages; 27 Apr 2026 launch distribution (1,051 total packages) | https://reaksimedia.com/implementasi-program-presiden-sppg-polres-halut-salurkan-ribuan-paket-nutrisi-perdana-untuk-pelajar/ |
+| 83 | Kota Ternate | SPPG Khusus Kota Ternate (Kel. Kastela, Pulau Ternate) | SD Negeri 65 Kota Ternate | 6 Nov 2025 poisoning investigation (27 students); police line sealed kitchen | https://www.kadera.id/2025/11/06/dapur-penyedia-mbg-di-ternate-disegel-polisi-setelah-puluhan-siswa-diduga-keracunan |
+| 84 | Kota Ternate | SPPG Khusus Kota Ternate (Kel. Kastela, Pulau Ternate) | SD Negeri 59 Kota Ternate | 6 Nov 2025 poisoning investigation (1 student); police line sealed kitchen | https://www.kadera.id/2025/11/06/dapur-penyedia-mbg-di-ternate-disegel-polisi-setelah-puluhan-siswa-diduga-keracunan |
+| 85 | Kabupaten Pulau Taliabu | SPPG Lede (Yayasan Alam Taliabu Raya) | SD Inpres 1 Lede | 24 Feb 2026 launch (1,163 packages across 6 schools: 998 students & 165 teachers) | https://www.cermat.co.id/sppg-lede-di-taliabu-salurkan-ribuan-paket-mbg-dan-buku-tulis |

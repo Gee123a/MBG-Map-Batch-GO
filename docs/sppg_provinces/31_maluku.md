@@ -1,6 +1,6 @@
 # Province #31: Maluku — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **63** (target ≥ 100: **not met** — most Maluku reports publish aggregate provincial/regency totals, multi-kitchen launches without per-kitchen mapping, or incident summaries without naming the supplying SPPG)
+- **Unique `(SPPG, school)` pairs:** **67** (target ≥ 100: **not met** — most Maluku reports publish aggregate provincial/regency totals, multi-kitchen launches without per-kitchen mapping, or incident summaries without naming the supplying SPPG)
 - **Regencies / cities covered:** **8 / 11** with verified named `(SPPG, school)` pairs (**11 / 11** accounted for with live HTTP 200 operational evidence below)
 - **Kitchens:** **11**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
@@ -109,3 +109,7 @@
 | 61 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | SMP Negeri 24 Ambon | 7 Jan 2025 launch (article writes "MP Negeri 24"); Baguala/Teluk Ambon | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
 | 62 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | SMP Negeri 16 Ambon | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
 | 63 | Kota Ambon | SPPG Kodam XVI/Pattimura Ambon | MTS Almuhajirin | 7 Jan 2025 launch (2,279 students across 14 schools in Baguala & Teluk Ambon) | https://www.kabartimurnews.com/2025/01/07/14-sekolah-di-ambon-ini-mulai-program-makan-bergizi/ |
+| 64 | Kabupaten Maluku Barat Daya | SPPG Berkat Harmony (Kec. Babar Barat) | SMA Negeri 5 Tepa | 19 Sep 2025 reopening visit (2,086 students in Babar Barat) | https://lintas-berita.com/2025/09/19/sppg-berkat-harmony-beroperasi-kembali-dandim-moa-pastikan-mbg-aman-dikonsumsi-siswa |
+| 65 | Kabupaten Maluku Barat Daya | SPPG Berkat Harmony (Kec. Babar Barat) | SMP Negeri 1 Pulau Babar | 19 Sep 2025 reopening visit (article also notes SMP Negeri 1 Tepa) | https://lintas-berita.com/2025/09/19/sppg-berkat-harmony-beroperasi-kembali-dandim-moa-pastikan-mbg-aman-dikonsumsi-siswa |
+| 66 | Kota Ambon | SPPG Polda Maluku (Lapangan Letkol Pol. Chr. Tahapary) | SD Negeri 32 Ambon | 19 Sep 2025 launch first delivery (article writes 'SD Negeri 32 dan SD Inpres 23 Ambon') | https://www.kabartimurnews.com/2025/09/19/polda-pastikan-kelayakan-dapur-mbg-di-maluku |
+| 67 | Kota Ambon | SPPG Polda Maluku (Lapangan Letkol Pol. Chr. Tahapary) | SD Inpres 23 Ambon | 19 Sep 2025 launch first delivery | https://www.kabartimurnews.com/2025/09/19/polda-pastikan-kelayakan-dapur-mbg-di-maluku |
