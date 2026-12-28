@@ -1,8 +1,8 @@
 # Province #33: Papua — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **61** (target ≥ 100: **not met** — most Papua reporting publishes aggregate provincial/regency totals, kitchen launch counts without per-school rosters, or login-gated dashboards like `sagu.papua.go.id`)
+- **Unique `(SPPG, school)` pairs:** **65** (target ≥ 100: **not met** — most Papua reporting publishes aggregate provincial/regency totals, kitchen launch counts without per-school rosters, or login-gated dashboards like `sagu.papua.go.id`)
 - **Regencies / cities covered:** **3 / 9** with verified named `(SPPG, school)` pairs (**9 / 9** accounted for with live HTTP 200 operational evidence below)
-- **Kitchens:** **8**
+- **Kitchens:** **9**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
 
 ## Caveats
@@ -109,3 +109,7 @@
 | 59 | Kabupaten Kepulauan Yapen | SPPG Kota Serui | TK Fil Adelfia | 31 Jul 2025 Pj Gubernur Papua inspection (3,955 students across 8 schools) | https://www.pasificpos.com/gubernur-papuatinjau-dapur-sppg-di-serui |
 | 60 | Kabupaten Kepulauan Yapen | SPPG Immanuel Serui Kota (Jl. Jenderal Sudirman) | SD YPK Immanuel Serui | 31 Jul 2025 Pj Gubernur Papua inspection (3,955 portions/day across 8 schools) | https://kabarpapua.co/inilah-kunjungan-perdana-pj-gubernur-papua-di-kepulauan-yapen/ |
 | 61 | Kabupaten Kepulauan Yapen | SPPG Immanuel Serui Kota (Jl. Jenderal Sudirman) | SMA Negeri 2 Serui | 31 Jul 2025 Pj Gubernur Papua inspection (3,955 portions/day across 8 schools) | https://kabarpapua.co/inilah-kunjungan-perdana-pj-gubernur-papua-di-kepulauan-yapen/ |
+| 62 | Kota Jayapura | SPPG Distrik Abepura (Papua BGN) | PAUD YPPK Kristus Juru Selamat | 17–18 Mar 2025 Kota Jayapura MBG launch (1,912 students across 4 Abepura schools) | https://kabarpapua.co/peluncuran-mbg-di-kota-jayapura-walikota-abisai-jangan-ada-yang-menolak-makan-bergizi-gratis/ |
+| 63 | Kota Jayapura | SPPG Distrik Abepura (Papua BGN) | SD Negeri Kotaraja | 17–18 Mar 2025 Kota Jayapura MBG launch (1,912 students across 4 Abepura schools) | https://kabarpapua.co/peluncuran-mbg-di-kota-jayapura-walikota-abisai-jangan-ada-yang-menolak-makan-bergizi-gratis/ |
+| 64 | Kota Jayapura | SPPG Distrik Abepura (Papua BGN) | SD Inpres Kotaraja | 17–18 Mar 2025 Kota Jayapura MBG launch (1,912 students across 4 Abepura schools) | https://kabarpapua.co/peluncuran-mbg-di-kota-jayapura-walikota-abisai-jangan-ada-yang-menolak-makan-bergizi-gratis/ |
+| 65 | Kota Jayapura | SPPG Distrik Abepura (Papua BGN) | SD Vim I Kotaraja | 17–18 Mar 2025 Kota Jayapura MBG launch (1,912 students across 4 Abepura schools) | https://kabarpapua.co/peluncuran-mbg-di-kota-jayapura-walikota-abisai-jangan-ada-yang-menolak-makan-bergizi-gratis/ |

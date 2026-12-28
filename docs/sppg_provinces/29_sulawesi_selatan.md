@@ -1,8 +1,8 @@
 # Province #29: Sulawesi Selatan — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **87** (target ≥ 100: **not met** — most Sulawesi Selatan news/government HTTP 200 reports publish aggregate school/student totals, list affected schools across multiple suspended kitchens without per-kitchen attribution, or cover kitchens and schools separately without naming pairs)
+- **Unique `(SPPG, school)` pairs:** **88** (target ≥ 100: **not met** — most Sulawesi Selatan news/government HTTP 200 reports publish aggregate school/student totals, list affected schools across multiple suspended kitchens without per-kitchen attribution, or cover kitchens and schools separately without naming pairs)
 - **Regencies / cities covered:** **10 / 24** with verified named `(SPPG, school)` pairs (**20 / 24** accounted for with live HTTP 200 operational evidence below)
-- **Kitchens:** **11**
+- **Kitchens:** **12**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
 
 ## Caveats
@@ -60,7 +60,7 @@
 | Kabupaten Maros | 9 | 1 |
 | Kabupaten Gowa | 0 | 0 |
 | Kabupaten Takalar | 0 | 0 |
-| Kabupaten Jeneponto | 0 | 0 |
+| Kabupaten Jeneponto | 1 | 1 |
 | Kabupaten Bantaeng | 0 | 0 |
 | Kabupaten Bulukumba | 1 | 1 |
 | Kabupaten Kepulauan Selayar | 0 | 0 |
@@ -171,3 +171,4 @@
 | 85 | Kota Makassar | SPPG Rappocini 2 (Yayasan Prabu Jaya Berkarya Nusantara) | SMA Negeri 2 Makassar | 2 Jun 2025 Mayor inspection (max 3,500 beneficiaries across 2 schools) | https://pedomanrakyat.com/munafri-dapur-mbg-penuhi-standar-gizi-nasional-dan-dukung-pemberdayaan-lokal/ |
 | 86 | Kabupaten Toraja Utara | SPPG Limbong Toraja Utara | SMPN 1 Rantepao | 26 Mar 2026 milk distribution clarification | https://kareba-toraja.com/siswa-di-toraja-utara-terima-susu-tak-layak-konsumsi-sppg-limbong-toraja-utara-akui-ada-kesalahan-distribusi/ |
 | 87 | Kabupaten Bone | SPPG Macege | SMAN 1 Watampone | 22 Jan 2026 menu clarification report | https://www.bonepos.com/2026/01/22/pengelola-sppg-bantah-sajikan-menu-mbg-basi-di-sman-1-bone |
+| 88 | Kabupaten Jeneponto | SPPG Yayasan Naranu Bangun Bangsa (Binamu) | SMP Negeri 1 Binamu | 8 Jan 2025 launch (3,195 portions/day across PAUD–SMA/SMK + pregnant mothers); Principal Basri confirmed delivery | https://www.sulselsatu.com/2025/01/08/berita-utama/siswa-smp-negeri-1-binamu-jeneponto-antusias-terima-program-makan-siang-gratis-dari-presiden.html |

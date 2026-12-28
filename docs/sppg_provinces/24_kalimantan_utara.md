@@ -1,8 +1,8 @@
 # Province #24: Kalimantan Utara — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **92** (target ≥ 100: **not met**; first pass 34, second pass +23 — smallest province in Indonesia with 5 regencies/cities and 57 SPPGs total as of Oct 2026; local reporting rarely publishes full per-kitchen school rosters)
+- **Unique `(SPPG, school)` pairs:** **96** (target ≥ 100: **not met**; first pass 34, second pass +23 — smallest province in Indonesia with 5 regencies/cities and 57 SPPGs total as of Oct 2026; local reporting rarely publishes full per-kitchen school rosters)
 - **Regencies / cities covered:** **5 / 5** (100%)
-- **Kitchens:** **18**
+- **Kitchens:** **19**
 - **Verification:** Rows 1–34 (first pass): every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows).
 - **Second pass (27 Dec 2026):** rows 35–57. Pages were opened with a page-reading tool that summarises them, by Haiku subagents; no `wpr.py` / `probe.py`. An exact-text check of these rows is still to be done.
 
@@ -134,3 +134,7 @@
 | 90 | Kota Tarakan | SPPG Yayasan Sadewa Pejuang Gizi ‡ | TK Inspiratif Tarakan | 14 Mar 2026 foundation CSR report naming 8 MBG recipient schools (‡ foundation-level across 10 Tarakan kitchens) | https://www.metrokaltara.com/hipmi-kaltara-dan-yayasan-sadewa-pejuang-gizi-salurkan-bantuan-rp40-juta-ke-8-sekolah-penerima-mbg/ |
 | 91 | Kota Tarakan | SPPG Yayasan Sadewa Pejuang Gizi ‡ | Ponpes Imam Syafii Tarakan | 14 Mar 2026 foundation CSR report naming 8 MBG recipient schools (‡ foundation-level across 10 Tarakan kitchens) | https://www.metrokaltara.com/hipmi-kaltara-dan-yayasan-sadewa-pejuang-gizi-salurkan-bantuan-rp40-juta-ke-8-sekolah-penerima-mbg/ |
 | 92 | Kota Tarakan | SPPG Yayasan Sadewa Pejuang Gizi ‡ | TK Al Amin Tarakan | 14 Mar 2026 foundation CSR report naming 8 MBG recipient schools (‡ foundation-level across 10 Tarakan kitchens) | https://www.metrokaltara.com/hipmi-kaltara-dan-yayasan-sadewa-pejuang-gizi-salurkan-bantuan-rp40-juta-ke-8-sekolah-penerima-mbg/ |
+| 93 | Kabupaten Nunukan | SPPG Yayasan Bina Pendidikan Yatim (Sebatik Tengah) | SDN 04 Sei Limau | 1 of 4 schools (992 total portions) served by SPPG Yayasan Bina Pendidikan Yatim, Desa Sei Pancang; suspended 1 Oct 2025 for BPOM Tarakan lab testing after 82 students fell ill | https://liputankaltara.com/sampel-menu-mbg-dugaan-keracunan-pelajar-di-sebatik-tengah-di-kirim-ke-bpom-tarakan/ |
+| 94 | Kabupaten Nunukan | SPPG Yayasan Bina Pendidikan Yatim (Sebatik Tengah) | SDN 05 Sei Limau | 1 of 4 schools (992 total portions) served by SPPG Yayasan Bina Pendidikan Yatim, Desa Sei Pancang; suspended 1 Oct 2025 for BPOM Tarakan lab testing | https://liputankaltara.com/sampel-menu-mbg-dugaan-keracunan-pelajar-di-sebatik-tengah-di-kirim-ke-bpom-tarakan/ |
+| 95 | Kabupaten Nunukan | SPPG Yayasan Bina Pendidikan Yatim (Sebatik Tengah) | MI Darul Furqon Tapal Batas | 1 of 4 schools (992 total portions) served by SPPG Yayasan Bina Pendidikan Yatim, Desa Sei Pancang; suspended 1 Oct 2025 for BPOM Tarakan lab testing | https://liputankaltara.com/sampel-menu-mbg-dugaan-keracunan-pelajar-di-sebatik-tengah-di-kirim-ke-bpom-tarakan/ |
+| 96 | Kabupaten Nunukan | SPPG Yayasan Bina Pendidikan Yatim (Sebatik Tengah) | PAUD Ar Rahman Sei Limau | 1 of 4 schools (992 total portions) served by SPPG Yayasan Bina Pendidikan Yatim, Desa Sei Pancang; suspended 1 Oct 2025 for BPOM Tarakan lab testing | https://liputankaltara.com/sampel-menu-mbg-dugaan-keracunan-pelajar-di-sebatik-tengah-di-kirim-ke-bpom-tarakan/ |
