@@ -1,8 +1,8 @@
 # Province #26: Gorontalo — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **74** (target ≥ 100: **not met**; first pass 16, second pass +56 — Gorontalo is a small province with 6 regencies/cities, and most local/official HTTP 200 reports either omit the supplying SPPG name or publish aggregate school/student counts only)
+- **Unique `(SPPG, school)` pairs:** **75** (target ≥ 100: **not met**; first pass 16, second pass +56, Wave 10 +1 — Gorontalo is a small province with 6 regencies/cities, and most local/official HTTP 200 reports either omit the supplying SPPG name or publish aggregate school/student counts only)
 - **Regencies / cities covered:** **5 / 6** with verified named `(SPPG, school)` pairs (**6 / 6** accounted for with live HTTP 200 operational evidence below)
-- **Kitchens:** **16**
+- **Kitchens:** **17**
 - **Verification:** Rows 1–16 (first pass): every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
 - **Second pass (27 Dec 2026):** rows 17–72. Pages were opened with a page-reading tool that summarises them, by Haiku subagents; no `wpr.py` / `probe.py`. An exact-text check of these rows is still to be done.
 
@@ -121,3 +121,4 @@
 | 72 | Kabupaten Boalemo | SPPG Piloliyanga (Kec. Tilamuta) | MAN 1 Boalemo | 3,022 portions to 21 schools on 28 Aug 2025; kitchen name from the 19 Aug 2025 report (‡) | https://lensamiliter.com/makanan-bergizi-untuk-pelajar-babinsa-koramil-1316-01-tilamuta-awasi-pendistribusian/ |
 | 73 | Kabupaten Gorontalo | SPPG Padengo | SMA Negeri 1 Limboto Barat | 400 students; 27 Feb 2026 DPRD Prov. Gorontalo Komisi IV visit | https://hibata.id/parlemen/pelaksanaan-mbg-di-limboto-barat-jadi-sorotan-dprd-siapkan-evaluasi-menyeluruh |
 | 74 | Kabupaten Bone Bolango | SPPG Kecamatan Bulango Timur | SMA Negeri 1 Tapa | 4 Sep 2026 Wagub Gorontalo inspection | https://dailypost.id/news/tinjau-sman-1-tapa-idah-syahidah-minta-menu-makan-bergizi-gratis-lebih-variatif |
+| 75 | Kabupaten Gorontalo | SPPG Telaga (Yayasan Rumah Nurul Ilmi) | SMA Negeri 1 Telaga | 6 Aug 2025 Sekda Kab. Gorontalo inspection following caterpillar incident | https://gorontalopost.co.id/2025/08/07/ulat-ditemukan-di-mbg-kabgor-sekda-langsung-sidak-dapur-umum/ |

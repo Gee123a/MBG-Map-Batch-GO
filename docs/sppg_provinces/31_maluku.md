@@ -1,14 +1,14 @@
 # Province #31: Maluku — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **71** (target ≥ 100: **not met** — most Maluku reports publish aggregate provincial/regency totals, multi-kitchen launches without per-kitchen mapping, or incident summaries without naming the supplying SPPG)
+- **Unique `(SPPG, school)` pairs:** **75** (target ≥ 100: **not met** — most Maluku reports publish aggregate provincial/regency totals, multi-kitchen launches without per-kitchen mapping, or incident summaries without naming the supplying SPPG)
 - **Regencies / cities covered:** **8 / 11** with verified named `(SPPG, school)` pairs (**11 / 11** accounted for with live HTTP 200 operational evidence below)
-- **Kitchens:** **11**
+- **Kitchens:** **12**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
 
 ## Caveats
 
 - **(†) 0 rows:** none. Every row was verified directly against live HTTP 200 page text.
-- **(‡) 0 rows:** none.
+- **(‡) 4 rows:** Wave 10 rows 72–75 (`SPPG Kecamatan Kairatu (SBB)`) — `potretmaluku.id` (21 Oct 2025) refers to *"SPPG setempat"* in Kecamatan Kairatu rather than a specific foundation/unit name.
 - **(§) 0 rows:** none.
 - **Provincial overview (22 Sep 2025):** Pemprov Maluku reported **22 active SPPGs** across 7 regencies/cities — Kota Ambon 7, Maluku Tengah 4, Seram Bagian Barat 5, Buru Selatan 2, Kota Tual 1, Maluku Tenggara 1, and Maluku Barat Daya 1 — alongside 63 suspected food-poisoning cases in September 2025 at `SMP Negeri Tepa` (MBD, 30 students), `SDN 19 Tual` (Kota Tual, 17 students), and `SD Inpres Passo` (Kota Ambon, 16 students) (supplying SPPG names omitted in article, so excluded from pairs table: https://www.antaranews.com/berita/5126436/pemprov-maluku-periksa-penyelenggara-sppg-usai-63-siswa-keracunan-mbg).
 - **Kota Ambon (3 pairs, 3 kitchens):**
@@ -117,3 +117,7 @@
 | 69 | Kabupaten Maluku Barat Daya | SPPG Babar Barat (Yayasan Berkat Harmoni Babar) | SMA Negeri 5 MBD | 12 Sep 2025 Pemkab MBD evaluation meeting (2 students treated) | https://lintas-berita.com/2025/09/13/pemkab-mbd-gelar-rakor-mbg-guna-evaluasi-dan-perbaikan/ |
 | 70 | Kota Ambon | SPPG Panitia Polda Maluku | SD Negeri 1 Ambon | 11 Sep 2025 first delivery to SD Negeri 1 Tanah Tinggi Ambon | https://lintas-berita.com/2025/09/14/geniveva-da-costa-program-pemerintah-makan-bergizi-gratis-yang-dijalani-sdn-1-ambon/ |
 | 71 | Kabupaten Kepulauan Aru | SPPG Yayasan Bina Desa Lestari | TK PAUD Belakang SMP Negeri 1 Dobo | 6 Oct 2025 Kabupaten Kepulauan Aru MBG launch | https://malukupost.com/2025/10/bupati-aru-luncurkan-program-mbg-jamin-gizi-sehat-untuk-kemajuan-pendidikan/ |
+| 72 | Kabupaten Seram Bagian Barat | SPPG Kecamatan Kairatu (SBB) ‡ | SD Inpres Talaga Ratu | 20 Oct 2025 Kairatu incident; SBB closed all MBG kitchens pending inspection | https://potretmaluku.id/pemda-sbb-tutup-semua-dapur-mbg-imbas-dari-keracunan-massal/ |
+| 73 | Kabupaten Seram Bagian Barat | SPPG Kecamatan Kairatu (SBB) ‡ | MIN 2 Seram Bagian Barat | 20 Oct 2025 Kairatu incident; SBB closed all MBG kitchens pending inspection | https://potretmaluku.id/pemda-sbb-tutup-semua-dapur-mbg-imbas-dari-keracunan-massal/ |
+| 74 | Kabupaten Seram Bagian Barat | SPPG Kecamatan Kairatu (SBB) ‡ | SMA Negeri 1 Kairatu | 20 Oct 2025 Kairatu incident; SBB closed all MBG kitchens pending inspection | https://potretmaluku.id/pemda-sbb-tutup-semua-dapur-mbg-imbas-dari-keracunan-massal/ |
+| 75 | Kabupaten Seram Bagian Barat | SPPG Kecamatan Kairatu (SBB) ‡ | TK Talaga Ratu | 20 Oct 2025 Kairatu incident; SBB closed all MBG kitchens pending inspection | https://potretmaluku.id/pemda-sbb-tutup-semua-dapur-mbg-imbas-dari-keracunan-massal/ |

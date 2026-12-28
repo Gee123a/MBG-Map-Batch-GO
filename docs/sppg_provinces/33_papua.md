@@ -1,8 +1,8 @@
 # Province #33: Papua — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **65** (target ≥ 100: **not met** — most Papua reporting publishes aggregate provincial/regency totals, kitchen launch counts without per-school rosters, or login-gated dashboards like `sagu.papua.go.id`)
-- **Regencies / cities covered:** **3 / 9** with verified named `(SPPG, school)` pairs (**9 / 9** accounted for with live HTTP 200 operational evidence below)
-- **Kitchens:** **9**
+- **Unique `(SPPG, school)` pairs:** **71** (target ≥ 100: **not met** — most Papua reporting publishes aggregate provincial/regency totals, kitchen launch counts without per-school rosters, or login-gated dashboards like `sagu.papua.go.id`)
+- **Regencies / cities covered:** **4 / 9** with verified named `(SPPG, school)` pairs (**9 / 9** accounted for with live HTTP 200 operational evidence below)
+- **Kitchens:** **11**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
 
 ## Caveats
@@ -113,3 +113,9 @@
 | 63 | Kota Jayapura | SPPG Distrik Abepura (Papua BGN) | SD Negeri Kotaraja | 17–18 Mar 2025 Kota Jayapura MBG launch (1,912 students across 4 Abepura schools) | https://kabarpapua.co/peluncuran-mbg-di-kota-jayapura-walikota-abisai-jangan-ada-yang-menolak-makan-bergizi-gratis/ |
 | 64 | Kota Jayapura | SPPG Distrik Abepura (Papua BGN) | SD Inpres Kotaraja | 17–18 Mar 2025 Kota Jayapura MBG launch (1,912 students across 4 Abepura schools) | https://kabarpapua.co/peluncuran-mbg-di-kota-jayapura-walikota-abisai-jangan-ada-yang-menolak-makan-bergizi-gratis/ |
 | 65 | Kota Jayapura | SPPG Distrik Abepura (Papua BGN) | SD Vim I Kotaraja | 17–18 Mar 2025 Kota Jayapura MBG launch (1,912 students across 4 Abepura schools) | https://kabarpapua.co/peluncuran-mbg-di-kota-jayapura-walikota-abisai-jangan-ada-yang-menolak-makan-bergizi-gratis/ |
+| 66 | Kabupaten Jayapura | SPPG Jayapura Depapre (Yayasan Kasih Iman Samuel Papua / KISP) | SD YPK Tablanusu | 4–5 Aug 2026 temporary suspension (~2,200 daily portions across Distrik Depapre) | https://jayapurakab.go.id/yayasan-kisp-hentikan-operasional-dapur-mbg-depapre-siap-tanggung-biaya-korban-dan-tunggu-hasil-lab/ |
+| 67 | Kabupaten Jayapura | SPPG Jayapura Depapre (Yayasan Kasih Iman Samuel Papua / KISP) | SD Inpres Depapre | 4–5 Aug 2026 temporary suspension (~2,200 daily portions across Distrik Depapre) | https://jayapurakab.go.id/yayasan-kisp-hentikan-operasional-dapur-mbg-depapre-siap-tanggung-biaya-korban-dan-tunggu-hasil-lab/ |
+| 68 | Kabupaten Jayapura | SPPG Jayapura Depapre (Yayasan Kasih Iman Samuel Papua / KISP) | SMP Negeri 1 Depapre | 4–5 Aug 2026 temporary suspension (~2,200 daily portions across Distrik Depapre) | https://jayapurakab.go.id/yayasan-kisp-hentikan-operasional-dapur-mbg-depapre-siap-tanggung-biaya-korban-dan-tunggu-hasil-lab/ |
+| 69 | Kabupaten Jayapura | SPPG Jayapura Depapre (Yayasan Kasih Iman Samuel Papua / KISP) | SMK Negeri 3 Kemaritiman Depapre | 4–5 Aug 2026 temporary suspension (~2,200 daily portions across Distrik Depapre) | https://jayapurakab.go.id/yayasan-kisp-hentikan-operasional-dapur-mbg-depapre-siap-tanggung-biaya-korban-dan-tunggu-hasil-lab/ |
+| 70 | Kabupaten Jayapura | SPPG Jayapura Depapre (Yayasan Kasih Iman Samuel Papua / KISP) | PAUD Bandeng | 4–5 Aug 2026 temporary suspension (~2,200 daily portions across Distrik Depapre) | https://jayapurakab.go.id/yayasan-kisp-hentikan-operasional-dapur-mbg-depapre-siap-tanggung-biaya-korban-dan-tunggu-hasil-lab/ |
+| 71 | Kota Jayapura | SPPG Dapur Sejahtera (Abepura) | SD YPPK Gembala Baik Abepura | 20–25 Jul 2026 AY 2026/2027 resumption report | https://cenderawasihpos.jawapos.com/berita-utama/25/07/2026/program-mbg-kembali-beroperasi/ |
