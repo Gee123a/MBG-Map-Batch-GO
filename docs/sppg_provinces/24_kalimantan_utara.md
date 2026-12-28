@@ -1,8 +1,8 @@
 # Province #24: Kalimantan Utara — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **96** (target ≥ 100: **not met**; first pass 34, second pass +23 — smallest province in Indonesia with 5 regencies/cities and 57 SPPGs total as of Oct 2026; local reporting rarely publishes full per-kitchen school rosters)
+- **Unique `(SPPG, school)` pairs:** **102** (target ≥ 100: **MET**)
 - **Regencies / cities covered:** **5 / 5** (100%)
-- **Kitchens:** **19**
+- **Kitchens:** **23**
 - **Verification:** Rows 1–34 (first pass): every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows).
 - **Second pass (27 Dec 2026):** rows 35–57. Pages were opened with a page-reading tool that summarises them, by Haiku subagents; no `wpr.py` / `probe.py`. An exact-text check of these rows is still to be done.
 
@@ -138,3 +138,9 @@
 | 94 | Kabupaten Nunukan | SPPG Yayasan Bina Pendidikan Yatim (Sebatik Tengah) | SDN 05 Sei Limau | 1 of 4 schools (992 total portions) served by SPPG Yayasan Bina Pendidikan Yatim, Desa Sei Pancang; suspended 1 Oct 2025 for BPOM Tarakan lab testing | https://liputankaltara.com/sampel-menu-mbg-dugaan-keracunan-pelajar-di-sebatik-tengah-di-kirim-ke-bpom-tarakan/ |
 | 95 | Kabupaten Nunukan | SPPG Yayasan Bina Pendidikan Yatim (Sebatik Tengah) | MI Darul Furqon Tapal Batas | 1 of 4 schools (992 total portions) served by SPPG Yayasan Bina Pendidikan Yatim, Desa Sei Pancang; suspended 1 Oct 2025 for BPOM Tarakan lab testing | https://liputankaltara.com/sampel-menu-mbg-dugaan-keracunan-pelajar-di-sebatik-tengah-di-kirim-ke-bpom-tarakan/ |
 | 96 | Kabupaten Nunukan | SPPG Yayasan Bina Pendidikan Yatim (Sebatik Tengah) | PAUD Ar Rahman Sei Limau | 1 of 4 schools (992 total portions) served by SPPG Yayasan Bina Pendidikan Yatim, Desa Sei Pancang; suspended 1 Oct 2025 for BPOM Tarakan lab testing | https://liputankaltara.com/sampel-menu-mbg-dugaan-keracunan-pelajar-di-sebatik-tengah-di-kirim-ke-bpom-tarakan/ |
+| 97 | Kabupaten Bulungan | SPPG Yayasan Amanah Aksi Insani (YAAI) Tanjung Selor | SDN 006 Jalan Ramania Tanjung Selor | 1 Sep 2025 MBG launch by Wabup Bulungan Kilat (SK Kepala BGN No. 35.2025/187) | https://benuanta.co.id/bulungan/183727/yaai-ditunjuk-jadi-satuan-pelayanan-mbg-di-bulungan/ |
+| 98 | Kabupaten Bulungan | SPPG Yayasan Amanah Aksi Insani (YAAI) Tanjung Selor | MIN Tanjung Selor | 1 Sep 2025 MBG launch inspection by Wabup Bulungan Kilat (SK Kepala BGN No. 35.2025/187) | https://benuanta.co.id/bulungan/183727/yaai-ditunjuk-jadi-satuan-pelayanan-mbg-di-bulungan/ |
+| 99 | Kabupaten Bulungan | SPPG Jalan Mangga Tanjung Selor | SMAN 1 Tanjung Selor | 1 Sep 2025 Gov. Zainal Paliwang inspection (only active SPPG in Bulungan at the time, located at Jl. Mangga) | https://www.metrokaltara.com/tinjau-pelaksanaan-mbg-di-sman-1-tanjung-selor-gubernur-pastikan-distribusi-lancar/ |
+| 100 | Kota Tarakan | SPPG SMA Muhammadiyah Tarakan | SDN 005 Tarakan | 30 Sep 2025 report (1 of 14 schools / 2,966 daily portions; article writes SDN 005) | https://fokusborneo.com/daerah/2025/09/30/kebutuhan-mbg-dapur-sppg-muhammadiyah-tarakan-prioritaskan-penggunaan-bahan-baku-lokal/ |
+| 101 | Kota Tarakan | SPPG SMA Muhammadiyah Tarakan | SDN 035 Tarakan | 30 Sep 2025 report (1 of 14 schools / 2,966 daily portions; article writes SDN 035) | https://fokusborneo.com/daerah/2025/09/30/kebutuhan-mbg-dapur-sppg-muhammadiyah-tarakan-prioritaskan-penggunaan-bahan-baku-lokal/ |
+| 102 | Kabupaten Nunukan | SPPG Pagaluyon (Sembakung Atulai) | SDN 001 Sembakung Atulai | 5 Jun 2026 inauguration & first MBG delivery attended by Wakil Bupati Nunukan | https://www.metrokaltara.com/hadiri-peresmian-wakil-bupati-nunukan-dukung-program-dapur-mbg-pagaluyon-di-sembakung-atulai/ |

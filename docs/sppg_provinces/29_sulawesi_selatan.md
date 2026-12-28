@@ -1,6 +1,6 @@
 # Province #29: Sulawesi Selatan — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **88** (target ≥ 100: **not met** — most Sulawesi Selatan news/government HTTP 200 reports publish aggregate school/student totals, list affected schools across multiple suspended kitchens without per-kitchen attribution, or cover kitchens and schools separately without naming pairs)
+- **Unique `(SPPG, school)` pairs:** **100** (target ≥ 100: **MET**)
 - **Regencies / cities covered:** **10 / 24** with verified named `(SPPG, school)` pairs (**20 / 24** accounted for with live HTTP 200 operational evidence below)
 - **Kitchens:** **12**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
@@ -64,7 +64,7 @@
 | Kabupaten Bantaeng | 0 | 0 |
 | Kabupaten Bulukumba | 1 | 1 |
 | Kabupaten Kepulauan Selayar | 0 | 0 |
-| Kabupaten Sinjai | 2 | 1 |
+| Kabupaten Sinjai | 14 | 2 |
 | Kabupaten Bone | 3 | 1 |
 | Kabupaten Soppeng | 0 | 0 |
 | Kabupaten Wajo | 0 | 0 |
@@ -172,3 +172,15 @@
 | 86 | Kabupaten Toraja Utara | SPPG Limbong Toraja Utara | SMPN 1 Rantepao | 26 Mar 2026 milk distribution clarification | https://kareba-toraja.com/siswa-di-toraja-utara-terima-susu-tak-layak-konsumsi-sppg-limbong-toraja-utara-akui-ada-kesalahan-distribusi/ |
 | 87 | Kabupaten Bone | SPPG Macege | SMAN 1 Watampone | 22 Jan 2026 menu clarification report | https://www.bonepos.com/2026/01/22/pengelola-sppg-bantah-sajikan-menu-mbg-basi-di-sman-1-bone |
 | 88 | Kabupaten Jeneponto | SPPG Yayasan Naranu Bangun Bangsa (Binamu) | SMP Negeri 1 Binamu | 8 Jan 2025 launch (3,195 portions/day across PAUD–SMA/SMK + pregnant mothers); Principal Basri confirmed delivery | https://www.sulselsatu.com/2025/01/08/berita-utama/siswa-smp-negeri-1-binamu-jeneponto-antusias-terima-program-makan-siang-gratis-dari-presiden.html |
+| 89 | Kabupaten Sinjai | SPPG Dapur Sehat Kabupaten Sinjai / Balangnipa 1 (Yayasan Cahaya Langoan Nusantara) | SDN 103 Bontompare | 355 students (198 grades 1–3, 157 grades 4–6); 17 Feb 2025 Sinjai Utara launch (3,118 students across 12 schools) | https://sinjai.info/makan-bergizi-gratis-dimulai-hari-pertama-sasar-tiga-ribu-siswa/ |
+| 90 | Kabupaten Sinjai | SPPG Dapur Sehat Kabupaten Sinjai / Balangnipa 1 (Yayasan Cahaya Langoan Nusantara) | SLBN 1 Sinjai Utara | 83 students; 17 Feb 2025 launch (corroborated 1–2 Dec 2025 suspension list as SLBN 1 Sinjai) | https://sinjai.info/mbg-tidak-tersalur-di-8-sekolah-siswa-bawa-bekal-dari-rumah/ |
+| 91 | Kabupaten Sinjai | SPPG Dapur Sehat Kabupaten Sinjai / Balangnipa 1 (Yayasan Cahaya Langoan Nusantara) | SLB Harapan | 28 students; 17 Feb 2025 launch (corroborated 1–2 Dec 2025 suspension list as SLBN Harapan) | https://sinjai.info/mbg-tidak-tersalur-di-8-sekolah-siswa-bawa-bekal-dari-rumah/ |
+| 92 | Kabupaten Sinjai | SPPG Dapur Sehat Kabupaten Sinjai / Balangnipa 1 (Yayasan Cahaya Langoan Nusantara) | TK Negeri 1 Sinjai Utara | 17 Feb 2025 Sinjai Utara launch (12 schools / 3,118 students) | https://sinjai.info/makan-bergizi-gratis-dimulai-hari-pertama-sasar-tiga-ribu-siswa/ |
+| 93 | Kabupaten Sinjai | SPPG Dapur Sehat Kabupaten Sinjai / Balangnipa 1 (Yayasan Cahaya Langoan Nusantara) | TK Negeri II Sinjai Utara | 17 Feb 2025 Sinjai Utara launch (12 schools / 3,118 students) | https://sinjai.info/makan-bergizi-gratis-dimulai-hari-pertama-sasar-tiga-ribu-siswa/ |
+| 94 | Kabupaten Sinjai | SPPG Dapur Sehat Kabupaten Sinjai / Balangnipa 1 (Yayasan Cahaya Langoan Nusantara) | TK Pembina Sinjai Utara | 17 Feb 2025 launch; corroborated 1 Dec 2025 suspension list (8 schools / 1,721 students) | https://sinjai.info/mbg-tidak-tersalur-di-8-sekolah-siswa-bawa-bekal-dari-rumah/ |
+| 95 | Kabupaten Sinjai | SPPG Dapur Sehat Kabupaten Sinjai / Balangnipa 1 (Yayasan Cahaya Langoan Nusantara) | TK Negeri 10 Sinjai Utara | 17 Feb 2025 launch; corroborated 1 Dec 2025 suspension list (8 schools / 1,721 students) | https://sinjai.info/mbg-tidak-tersalur-di-8-sekolah-siswa-bawa-bekal-dari-rumah/ |
+| 96 | Kabupaten Sinjai | SPPG Dapur Sehat Kabupaten Sinjai / Balangnipa 1 (Yayasan Cahaya Langoan Nusantara) | TK Islam Thoriqul Jannah | 17 Feb 2025 Sinjai Utara launch (12 schools / 3,118 students) | https://sinjai.info/makan-bergizi-gratis-dimulai-hari-pertama-sasar-tiga-ribu-siswa/ |
+| 97 | Kabupaten Sinjai | SPPG Dapur Sehat Kabupaten Sinjai / Balangnipa 1 (Yayasan Cahaya Langoan Nusantara) | SDN 2 Balangnipa | 17 Feb 2025 launch; corroborated 1 Dec 2025 suspension list (8 schools / 1,721 students) | https://sinjai.info/mbg-tidak-tersalur-di-8-sekolah-siswa-bawa-bekal-dari-rumah/ |
+| 98 | Kabupaten Sinjai | SPPG Dapur Sehat Kabupaten Sinjai / Balangnipa 1 (Yayasan Cahaya Langoan Nusantara) | SDN 3 Balangnipa | 17 Feb 2025 launch; corroborated 1 Dec 2025 suspension list (8 schools / 1,721 students) | https://sinjai.info/mbg-tidak-tersalur-di-8-sekolah-siswa-bawa-bekal-dari-rumah/ |
+| 99 | Kabupaten Sinjai | SPPG Dapur Sehat Kabupaten Sinjai / Balangnipa 1 (Yayasan Cahaya Langoan Nusantara) | UPTD SMP Negeri 1 Sinjai | 17 Feb 2025 launch; corroborated 1 Dec 2025 suspension list (8 schools / 1,721 students) | https://sinjai.info/mbg-tidak-tersalur-di-8-sekolah-siswa-bawa-bekal-dari-rumah/ |
+| 100 | Kabupaten Sinjai | SPPG Dapur Sehat Kabupaten Sinjai / Balangnipa 1 (Yayasan Cahaya Langoan Nusantara) | SMAN 5 Sinjai | 17 Feb 2025 launch; corroborated 1 Dec 2025 suspension list (8 schools / 1,721 students) | https://sinjai.info/mbg-tidak-tersalur-di-8-sekolah-siswa-bawa-bekal-dari-rumah/ |
