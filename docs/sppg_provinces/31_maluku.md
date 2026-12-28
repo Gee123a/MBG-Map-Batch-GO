@@ -1,6 +1,6 @@
 # Province #31: Maluku — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **70** (target ≥ 100: **not met** — most Maluku reports publish aggregate provincial/regency totals, multi-kitchen launches without per-kitchen mapping, or incident summaries without naming the supplying SPPG)
+- **Unique `(SPPG, school)` pairs:** **71** (target ≥ 100: **not met** — most Maluku reports publish aggregate provincial/regency totals, multi-kitchen launches without per-kitchen mapping, or incident summaries without naming the supplying SPPG)
 - **Regencies / cities covered:** **8 / 11** with verified named `(SPPG, school)` pairs (**11 / 11** accounted for with live HTTP 200 operational evidence below)
 - **Kitchens:** **11**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
@@ -116,3 +116,4 @@
 | 68 | Kabupaten Maluku Barat Daya | SPPG Babar Barat (Yayasan Berkat Harmoni Babar) | SMP Negeri 1 PP. Babar | 12 Sep 2025 Pemkab MBD evaluation meeting (28 students treated) | https://lintas-berita.com/2025/09/13/pemkab-mbd-gelar-rakor-mbg-guna-evaluasi-dan-perbaikan/ |
 | 69 | Kabupaten Maluku Barat Daya | SPPG Babar Barat (Yayasan Berkat Harmoni Babar) | SMA Negeri 5 MBD | 12 Sep 2025 Pemkab MBD evaluation meeting (2 students treated) | https://lintas-berita.com/2025/09/13/pemkab-mbd-gelar-rakor-mbg-guna-evaluasi-dan-perbaikan/ |
 | 70 | Kota Ambon | SPPG Panitia Polda Maluku | SD Negeri 1 Ambon | 11 Sep 2025 first delivery to SD Negeri 1 Tanah Tinggi Ambon | https://lintas-berita.com/2025/09/14/geniveva-da-costa-program-pemerintah-makan-bergizi-gratis-yang-dijalani-sdn-1-ambon/ |
+| 71 | Kabupaten Kepulauan Aru | SPPG Yayasan Bina Desa Lestari | TK PAUD Belakang SMP Negeri 1 Dobo | 6 Oct 2025 Kabupaten Kepulauan Aru MBG launch | https://malukupost.com/2025/10/bupati-aru-luncurkan-program-mbg-jamin-gizi-sehat-untuk-kemajuan-pendidikan/ |
