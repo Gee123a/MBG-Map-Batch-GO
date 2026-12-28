@@ -1,6 +1,6 @@
 # Province #33: Papua — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **59** (target ≥ 100: **not met** — most Papua reporting publishes aggregate provincial/regency totals, kitchen launch counts without per-school rosters, or login-gated dashboards like `sagu.papua.go.id`)
+- **Unique `(SPPG, school)` pairs:** **61** (target ≥ 100: **not met** — most Papua reporting publishes aggregate provincial/regency totals, kitchen launch counts without per-school rosters, or login-gated dashboards like `sagu.papua.go.id`)
 - **Regencies / cities covered:** **3 / 9** with verified named `(SPPG, school)` pairs (**9 / 9** accounted for with live HTTP 200 operational evidence below)
 - **Kitchens:** **8**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
@@ -107,3 +107,5 @@
 | 57 | Kabupaten Kepulauan Yapen | SPPG Dapur Elim Famboaman (Distrik Anotourei) | PAUD Yerussalem | 22 Apr 2025 launch (1,225 packages across 8 schools) | https://kabarpapua.co/sukses-peluncuran-mbg-di-yapen-bupati-tetap-perhatikan-kualitas-dan-kelayakan-makanan/ |
 | 58 | Kabupaten Kepulauan Yapen | SPPG Kota Serui | TK Pertiwi | 31 Jul 2025 Pj Gubernur Papua inspection (3,955 students across 8 schools) | https://www.pasificpos.com/gubernur-papuatinjau-dapur-sppg-di-serui |
 | 59 | Kabupaten Kepulauan Yapen | SPPG Kota Serui | TK Fil Adelfia | 31 Jul 2025 Pj Gubernur Papua inspection (3,955 students across 8 schools) | https://www.pasificpos.com/gubernur-papuatinjau-dapur-sppg-di-serui |
+| 60 | Kabupaten Kepulauan Yapen | SPPG Immanuel Serui Kota (Jl. Jenderal Sudirman) | SD YPK Immanuel Serui | 31 Jul 2025 Pj Gubernur Papua inspection (3,955 portions/day across 8 schools) | https://kabarpapua.co/inilah-kunjungan-perdana-pj-gubernur-papua-di-kepulauan-yapen/ |
+| 61 | Kabupaten Kepulauan Yapen | SPPG Immanuel Serui Kota (Jl. Jenderal Sudirman) | SMA Negeri 2 Serui | 31 Jul 2025 Pj Gubernur Papua inspection (3,955 portions/day across 8 schools) | https://kabarpapua.co/inilah-kunjungan-perdana-pj-gubernur-papua-di-kepulauan-yapen/ |

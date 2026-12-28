@@ -1,6 +1,6 @@
 # Province #37: Papua Selatan — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **74** (target ≥ 100: **not met**; first pass 39, second pass +15 — Papua Selatan had only 20 licensed SPPG across four regencies as of October 2026, and most units do not publish per-school rosters online)
+- **Unique `(SPPG, school)` pairs:** **75** (target ≥ 100: **not met**; first pass 39, second pass +15 — Papua Selatan had only 20 licensed SPPG across four regencies as of October 2026, and most units do not publish per-school rosters online)
 - **Regencies / cities covered:** **4 / 4** with verified named `(SPPG, school)` pairs (**100%** regency coverage)
 - **Kitchens:** **11**
 - **Verification:** Rows 1–39 (first pass): every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
@@ -125,3 +125,4 @@
 | 72 | Kabupaten Merauke | SPPG Dapur Mandiri Putri Papua Selatan | MI Yapis 1 | 531 students; 4 Aug 2025 launch (3,960 beneficiaries across 8 schools) | https://www.pasificpos.com/program-mbg-dan-pkg-resmi-diluncurkan-di-merauke |
 | 73 | Kabupaten Merauke | SPPG Dapur Mandiri Putri Papua Selatan | MI Yapis 2 | 455 students; 4 Aug 2025 launch (3,960 beneficiaries across 8 schools) | https://www.pasificpos.com/program-mbg-dan-pkg-resmi-diluncurkan-di-merauke |
 | 74 | Kabupaten Merauke | SPPG Dapur Mandiri Putri Papua Selatan | SMP Negeri Gudang Arang | 217 students; 4 Aug 2025 launch (3,960 beneficiaries across 8 schools) | https://www.pasificpos.com/program-mbg-dan-pkg-resmi-diluncurkan-di-merauke |
+| 75 | Kabupaten Merauke | SPPG TNI Korem 174/ATW | SD Inpres Kuprik | 300 portions; 26 Sep 2025 SPPG TNI launch | https://papuaselatanpos.com/2025/09/29/dukung-program-mbg-sppg-tni-dilaunching-di-merauke/ |

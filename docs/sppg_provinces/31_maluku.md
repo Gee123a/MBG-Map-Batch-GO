@@ -1,6 +1,6 @@
 # Province #31: Maluku — SPPG ↔ named school pairs
 
-- **Unique `(SPPG, school)` pairs:** **67** (target ≥ 100: **not met** — most Maluku reports publish aggregate provincial/regency totals, multi-kitchen launches without per-kitchen mapping, or incident summaries without naming the supplying SPPG)
+- **Unique `(SPPG, school)` pairs:** **70** (target ≥ 100: **not met** — most Maluku reports publish aggregate provincial/regency totals, multi-kitchen launches without per-kitchen mapping, or incident summaries without naming the supplying SPPG)
 - **Regencies / cities covered:** **8 / 11** with verified named `(SPPG, school)` pairs (**11 / 11** accounted for with live HTTP 200 operational evidence below)
 - **Kitchens:** **11**
 - **Verification:** Every cited URL returned HTTP 200 and was read directly in Python (no `wpr.py` / `probe.py`, no snippet-only rows, no guessed kitchen-to-school attribution).
@@ -113,3 +113,6 @@
 | 65 | Kabupaten Maluku Barat Daya | SPPG Berkat Harmony (Kec. Babar Barat) | SMP Negeri 1 Pulau Babar | 19 Sep 2025 reopening visit (article also notes SMP Negeri 1 Tepa) | https://lintas-berita.com/2025/09/19/sppg-berkat-harmony-beroperasi-kembali-dandim-moa-pastikan-mbg-aman-dikonsumsi-siswa |
 | 66 | Kota Ambon | SPPG Polda Maluku (Lapangan Letkol Pol. Chr. Tahapary) | SD Negeri 32 Ambon | 19 Sep 2025 launch first delivery (article writes 'SD Negeri 32 dan SD Inpres 23 Ambon') | https://www.kabartimurnews.com/2025/09/19/polda-pastikan-kelayakan-dapur-mbg-di-maluku |
 | 67 | Kota Ambon | SPPG Polda Maluku (Lapangan Letkol Pol. Chr. Tahapary) | SD Inpres 23 Ambon | 19 Sep 2025 launch first delivery | https://www.kabartimurnews.com/2025/09/19/polda-pastikan-kelayakan-dapur-mbg-di-maluku |
+| 68 | Kabupaten Maluku Barat Daya | SPPG Babar Barat (Yayasan Berkat Harmoni Babar) | SMP Negeri 1 PP. Babar | 12 Sep 2025 Pemkab MBD evaluation meeting (28 students treated) | https://lintas-berita.com/2025/09/13/pemkab-mbd-gelar-rakor-mbg-guna-evaluasi-dan-perbaikan/ |
+| 69 | Kabupaten Maluku Barat Daya | SPPG Babar Barat (Yayasan Berkat Harmoni Babar) | SMA Negeri 5 MBD | 12 Sep 2025 Pemkab MBD evaluation meeting (2 students treated) | https://lintas-berita.com/2025/09/13/pemkab-mbd-gelar-rakor-mbg-guna-evaluasi-dan-perbaikan/ |
+| 70 | Kota Ambon | SPPG Panitia Polda Maluku | SD Negeri 1 Ambon | 11 Sep 2025 first delivery to SD Negeri 1 Tanah Tinggi Ambon | https://lintas-berita.com/2025/09/14/geniveva-da-costa-program-pemerintah-makan-bergizi-gratis-yang-dijalani-sdn-1-ambon/ |
