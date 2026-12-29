@@ -1,6 +1,7 @@
 export 'data_loader.dart';
 export 'geo_utils.dart';
 export 'kmeans_clusterer.dart';
+export 'osrm_matrix_service.dart';
 export 'scenario_config.dart';
 export 'school.dart';
 export 'sppg_catalog.dart';
