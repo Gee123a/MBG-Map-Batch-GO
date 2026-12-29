@@ -3,6 +3,7 @@ export 'geo_utils.dart';
 export 'kmeans_clusterer.dart';
 export 'scenario_config.dart';
 export 'school.dart';
+export 'sppg_catalog.dart';
 export 'synthetic_school_generator.dart';
 export 'travel_matrix.dart';
 export 'user_dataset.dart';
