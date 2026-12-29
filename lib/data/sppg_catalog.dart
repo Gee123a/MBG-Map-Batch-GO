@@ -1,14 +1,21 @@
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
-const String kSppgPairsAssetPath = 'assets/data/sppg_pairs_all.json';
+const String kSppgShardDir = 'assets/data/sppg_by_province';
 const String kSppgSummaryAssetPath =
     'assets/data/sppg_summary_by_province.json';
 const String kGeocodedCrosscheckAssetPath =
     'assets/data/geocoded_crosscheck.json';
 
-/// A single verified `(SPPG, school)` pair from the 38-province sweep.
+/// Returns the asset path for a single province shard (`01.json`..`38.json`).
+String sppgProvinceShardPath(int provinceNo) {
+  final padded = provinceNo.toString().padLeft(2, '0');
+  return '$kSppgShardDir/$padded.json';
+}
+
+/// A single verified `(SPPG, school)` pair from a per-province shard.
 class SppgPair {
   const SppgPair({
     required this.provinceNo,
@@ -65,7 +72,7 @@ class SppgPair {
   }
 }
 
-/// Province-level coverage summary matching `INDEX.md`.
+/// Province-level coverage summary (`12 KB` total — safe for 2–3 GB RAM startup).
 class SppgProvinceSummary {
   const SppgProvinceSummary({
     required this.provinceNo,
@@ -203,7 +210,7 @@ class GeocodedAnchor {
   }
 }
 
-/// All verified recipient schools grouped under one `(province, regency, SPPG)` kitchen.
+/// Verified recipient schools grouped under one `(province, regency, SPPG)` kitchen.
 class SppgKitchenGroup {
   const SppgKitchenGroup({
     required this.provinceNo,
@@ -219,33 +226,129 @@ class SppgKitchenGroup {
   final String regencyCity;
   final String sppg;
   final List<SppgPair> pairs;
-
-  /// Number of recipient schools in this kitchen with a cross-checked coordinate anchor.
   final int anchoredCount;
 
   int get schoolCount => pairs.length;
   bool get hasAnyAnchor => anchoredCount > 0;
-  bool get allSchoolsAnchored => anchoredCount == pairs.length && pairs.isNotEmpty;
+  bool get allSchoolsAnchored =>
+      anchoredCount == pairs.length && pairs.isNotEmpty;
 }
 
-/// In-memory index of all 7,971 verified SPPG↔school pairs, 38 province
-/// summaries, and 45 cross-checked geocoded anchor points.
+/// Indexed single-province slice loaded lazily from `assets/data/sppg_by_province/`.
+///
+/// Pre-indexes regencies and kitchens once on load so dropdown/list lookups are `O(1)`
+/// without scanning all 7,971 pairs or holding unused provinces in RAM.
+class SppgProvinceIndex {
+  SppgProvinceIndex._({
+    required this.provinceNo,
+    required this.province,
+    required this.pairs,
+    required this.regencies,
+    required Map<String, List<SppgKitchenGroup>> kitchensByRegencyKey,
+  }) : _kitchensByRegencyKey = kitchensByRegencyKey;
+
+  final int provinceNo;
+  final String province;
+  final List<SppgPair> pairs;
+  final List<String> regencies;
+  final Map<String, List<SppgKitchenGroup>> _kitchensByRegencyKey;
+
+  int get pairCount => pairs.length;
+
+  /// `O(1)` lookup of kitchens inside a specific regency/city.
+  List<SppgKitchenGroup> kitchensInRegency(String regencyCity) {
+    return _kitchensByRegencyKey[regencyCity.trim().toLowerCase()] ?? const [];
+  }
+
+  /// All kitchens in this loaded province shard.
+  List<SppgKitchenGroup> get allKitchens {
+    return [
+      for (final reg in regencies)
+        ...(_kitchensByRegencyKey[reg.toLowerCase()] ?? const []),
+    ];
+  }
+
+  factory SppgProvinceIndex.fromRawJson({
+    required String shardJson,
+    required GeocodedAnchor? Function(String schoolName) anchorLookup,
+  }) {
+    final root = jsonDecode(shardJson) as Map<String, dynamic>;
+    final provinceNo = root['province_no'] as int;
+    final province = root['province'] as String;
+    final pairs = (root['pairs'] as List<dynamic>)
+        .map((e) => SppgPair.fromJson(e as Map<String, dynamic>))
+        .toList();
+
+    final grouped = <String, Map<String, List<SppgPair>>>{};
+    final regencyDisplay = <String, String>{};
+    for (final p in pairs) {
+      final rKey = p.regencyCity.trim().toLowerCase();
+      regencyDisplay.putIfAbsent(rKey, () => p.regencyCity);
+      final byKitchen = grouped.putIfAbsent(rKey, () => {});
+      byKitchen.putIfAbsent(p.sppg, () => []).add(p);
+    }
+
+    final sortedKeys = regencyDisplay.keys.toList()
+      ..sort((a, b) => regencyDisplay[a]!.compareTo(regencyDisplay[b]!));
+    final kitchensByRegencyKey = <String, List<SppgKitchenGroup>>{};
+
+    for (final rKey in sortedKeys) {
+      final groups = grouped[rKey]!.entries.map((entry) {
+        final first = entry.value.first;
+        final anchored = entry.value
+            .where((p) => anchorLookup(p.school)?.hasCoordinates ?? false)
+            .length;
+        return SppgKitchenGroup(
+          provinceNo: provinceNo,
+          province: province,
+          regencyCity: first.regencyCity,
+          sppg: entry.key,
+          pairs: List.unmodifiable(entry.value),
+          anchoredCount: anchored,
+        );
+      }).toList()
+        ..sort((a, b) {
+          final byAnchor = b.anchoredCount.compareTo(a.anchoredCount);
+          if (byAnchor != 0) return byAnchor;
+          final byCount = b.schoolCount.compareTo(a.schoolCount);
+          if (byCount != 0) return byCount;
+          return a.sppg.compareTo(b.sppg);
+        });
+      kitchensByRegencyKey[rKey] = List.unmodifiable(groups);
+    }
+
+    return SppgProvinceIndex._(
+      provinceNo: provinceNo,
+      province: province,
+      pairs: List.unmodifiable(pairs),
+      regencies: List.unmodifiable(sortedKeys.map((k) => regencyDisplay[k]!)),
+      kitchensByRegencyKey: kitchensByRegencyKey,
+    );
+  }
+}
+
+/// Low-RAM, lazy-loading catalog for the 38-province SPPG dataset.
+///
+/// Designed for 2–3 GB RAM Android devices:
+/// - [loadIndex] loads only the `12 KB` province summary and `35 KB` anchor file.
+/// - [loadProvince] loads one minified per-province shard at a time and caches
+///   at most [maxCachedProvinces] (default `1`), evicting the oldest entry.
 class SppgCatalog {
   SppgCatalog({
     required this.generatedAtUtc,
-    required this.sourceBranch,
     required this.totalProvinces,
     required this.totalPairs,
-    required this.uniqueSourceUrls,
     required this.provincesMet100,
-    required List<SppgPair> pairs,
     required List<SppgProvinceSummary> provinceSummaries,
     required List<GeocodedAnchor> appAnchors,
     required List<GeocodedAnchor> provinceAnchors,
-  }) : pairs = List.unmodifiable(pairs),
-       provinceSummaries = List.unmodifiable(provinceSummaries),
+    this.maxCachedProvinces = 1,
+  }) : provinceSummaries = List.unmodifiable(provinceSummaries),
        appAnchors = List.unmodifiable(appAnchors),
        provinceAnchors = List.unmodifiable(provinceAnchors) {
+    for (final s in this.provinceSummaries) {
+      _summaryByNo[s.provinceNo] = s;
+    }
     for (final anchor in [...this.appAnchors, ...this.provinceAnchors]) {
       _anchorsByNormalizedName.putIfAbsent(
         _normalize(anchor.name),
@@ -255,34 +358,42 @@ class SppgCatalog {
   }
 
   final String generatedAtUtc;
-  final String sourceBranch;
   final int totalProvinces;
   final int totalPairs;
-  final int uniqueSourceUrls;
   final int provincesMet100;
-  final List<SppgPair> pairs;
   final List<SppgProvinceSummary> provinceSummaries;
   final List<GeocodedAnchor> appAnchors;
   final List<GeocodedAnchor> provinceAnchors;
+  final int maxCachedProvinces;
+
+  final Map<int, SppgProvinceSummary> _summaryByNo = {};
   final Map<String, GeocodedAnchor> _anchorsByNormalizedName = {};
+  final LinkedHashMap<int, SppgProvinceIndex> _shardCache = LinkedHashMap();
+
+  /// Number of province shards currently retained in RAM.
+  int get cachedProvinceCount => _shardCache.length;
 
   /// All cross-checked anchors combined (7 app anchors + 38 province anchors).
   List<GeocodedAnchor> get allAnchors =>
       List.unmodifiable([...appAnchors, ...provinceAnchors]);
 
-  /// Parses the three raw JSON asset strings into a typed [SppgCatalog].
-  factory SppgCatalog.fromRawJson({
-    required String pairsJson,
+  /// `O(1)` lookup of a province summary by number (`1..38`).
+  SppgProvinceSummary? summaryFor(int provinceNo) => _summaryByNo[provinceNo];
+
+  /// `O(1)` lookup of a cross-checked anchor for [schoolName], or `null`.
+  GeocodedAnchor? anchorForSchool(String schoolName) {
+    return _anchorsByNormalizedName[_normalize(schoolName)];
+  }
+
+  /// Parses the lightweight summary + anchor files (zero province shards loaded).
+  factory SppgCatalog.fromIndexJson({
     required String summaryJson,
     required String crosscheckJson,
+    int maxCachedProvinces = 1,
   }) {
-    final pairsRoot = jsonDecode(pairsJson) as Map<String, dynamic>;
     final summaryRoot = jsonDecode(summaryJson) as Map<String, dynamic>;
     final crossRoot = jsonDecode(crosscheckJson) as Map<String, dynamic>;
 
-    final pairsList = (pairsRoot['pairs'] as List<dynamic>)
-        .map((e) => SppgPair.fromJson(e as Map<String, dynamic>))
-        .toList();
     final summaries = (summaryRoot['provinces'] as List<dynamic>)
         .map((e) => SppgProvinceSummary.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -295,136 +406,69 @@ class SppgCatalog {
             .toList();
 
     return SppgCatalog(
-      generatedAtUtc: (pairsRoot['generated_at_utc'] as String?) ?? '',
-      sourceBranch: (pairsRoot['source_branch'] as String?) ?? '',
+      generatedAtUtc: (summaryRoot['generated_at_utc'] as String?) ?? '',
       totalProvinces:
-          (pairsRoot['total_provinces'] as int?) ?? summaries.length,
-      totalPairs: (pairsRoot['total_pairs'] as int?) ?? pairsList.length,
-      uniqueSourceUrls: (pairsRoot['unique_source_urls'] as int?) ?? 0,
+          (summaryRoot['total_provinces'] as int?) ?? summaries.length,
+      totalPairs: (summaryRoot['total_pairs'] as int?) ?? 0,
       provincesMet100: (summaryRoot['provinces_met_100'] as int?) ?? 0,
-      pairs: pairsList,
       provinceSummaries: summaries,
       appAnchors: appAnchors,
       provinceAnchors: provinceAnchors,
+      maxCachedProvinces: maxCachedProvinces,
     );
   }
 
-  /// Loads the bundled 38-province catalog from `assets/data/`.
-  static Future<SppgCatalog> load({AssetBundle? bundle}) async {
+  /// Loads only the `12 KB` summary and `35 KB` anchor file at startup.
+  static Future<SppgCatalog> loadIndex({
+    AssetBundle? bundle,
+    int maxCachedProvinces = 1,
+  }) async {
     final source = bundle ?? rootBundle;
     final results = await Future.wait([
-      source.loadString(kSppgPairsAssetPath),
       source.loadString(kSppgSummaryAssetPath),
       source.loadString(kGeocodedCrosscheckAssetPath),
     ]);
-    return SppgCatalog.fromRawJson(
-      pairsJson: results[0],
-      summaryJson: results[1],
-      crosscheckJson: results[2],
+    return SppgCatalog.fromIndexJson(
+      summaryJson: results[0],
+      crosscheckJson: results[1],
+      maxCachedProvinces: maxCachedProvinces,
     );
   }
 
-  /// Distinct sorted regency/city names for a given province number.
-  List<String> regenciesInProvince(int provinceNo) {
-    final set = <String>{
-      for (final p in pairs)
-        if (p.provinceNo == provinceNo && p.regencyCity.isNotEmpty)
-          p.regencyCity,
-    };
-    final list = set.toList()..sort();
-    return list;
-  }
-
-  /// Returns all pairs for [provinceNo], optionally filtered by [regencyCity].
-  List<SppgPair> pairsInProvince(int provinceNo, {String? regencyCity}) {
-    final targetRegency = regencyCity?.trim().toLowerCase();
-    return pairs.where((p) {
-      if (p.provinceNo != provinceNo) return false;
-      if (targetRegency != null && targetRegency.isNotEmpty) {
-        return p.regencyCity.toLowerCase() == targetRegency;
-      }
-      return true;
-    }).toList();
-  }
-
-  /// Groups pairs by `(provinceNo, regencyCity, sppg)` kitchen label.
-  List<SppgKitchenGroup> kitchens({
-    int? provinceNo,
-    String? regencyCity,
-    String? query,
-  }) {
-    final normalizedQuery = query?.trim().toLowerCase();
-    final filtered = pairs.where((p) {
-      if (provinceNo != null && p.provinceNo != provinceNo) return false;
-      if (regencyCity != null &&
-          regencyCity.trim().isNotEmpty &&
-          p.regencyCity.toLowerCase() != regencyCity.trim().toLowerCase()) {
-        return false;
-      }
-      if (normalizedQuery != null && normalizedQuery.isNotEmpty) {
-        return p.province.toLowerCase().contains(normalizedQuery) ||
-            p.regencyCity.toLowerCase().contains(normalizedQuery) ||
-            p.sppg.toLowerCase().contains(normalizedQuery) ||
-            p.school.toLowerCase().contains(normalizedQuery);
-      }
-      return true;
-    });
-
-    final grouped = <String, List<SppgPair>>{};
-    for (final p in filtered) {
-      final key = '${p.provinceNo}|${p.regencyCity}|${p.sppg}';
-      grouped.putIfAbsent(key, () => []).add(p);
+  /// Parses and caches a single province shard JSON string, evicting older shards
+  /// so RAM stays bounded to [maxCachedProvinces].
+  SppgProvinceIndex cacheProvinceFromJson(String shardJson) {
+    final index = SppgProvinceIndex.fromRawJson(
+      shardJson: shardJson,
+      anchorLookup: anchorForSchool,
+    );
+    _shardCache.remove(index.provinceNo);
+    while (maxCachedProvinces > 0 && _shardCache.length >= maxCachedProvinces) {
+      _shardCache.remove(_shardCache.keys.first);
     }
-
-    final result = grouped.values.map((groupPairs) {
-      final first = groupPairs.first;
-      final anchored = groupPairs
-          .where((p) => anchorForSchool(p.school)?.hasCoordinates ?? false)
-          .length;
-      return SppgKitchenGroup(
-        provinceNo: first.provinceNo,
-        province: first.province,
-        regencyCity: first.regencyCity,
-        sppg: first.sppg,
-        pairs: List.unmodifiable(groupPairs),
-        anchoredCount: anchored,
-      );
-    }).toList();
-
-    result.sort((a, b) {
-      final byAnchor = b.anchoredCount.compareTo(a.anchoredCount);
-      if (byAnchor != 0) return byAnchor;
-      final byCount = b.schoolCount.compareTo(a.schoolCount);
-      if (byCount != 0) return byCount;
-      return a.sppg.compareTo(b.sppg);
-    });
-    return result;
-  }
-
-  /// Case-insensitive substring search across province, regency, SPPG, and school.
-  List<SppgPair> search(String query, {int? limit}) {
-    final q = query.trim().toLowerCase();
-    if (q.isEmpty) {
-      return limit == null ? pairs : pairs.take(limit).toList();
+    if (maxCachedProvinces > 0) {
+      _shardCache[index.provinceNo] = index;
     }
-    final hits = <SppgPair>[];
-    for (final p in pairs) {
-      if (p.province.toLowerCase().contains(q) ||
-          p.regencyCity.toLowerCase().contains(q) ||
-          p.sppg.toLowerCase().contains(q) ||
-          p.school.toLowerCase().contains(q)) {
-        hits.add(p);
-        if (limit != null && hits.length >= limit) break;
-      }
-    }
-    return hits;
+    return index;
   }
 
-  /// Looks up a cross-checked [GeocodedAnchor] for [schoolName], returning `null`
-  /// if no verified coordinate anchor exists yet.
-  GeocodedAnchor? anchorForSchool(String schoolName) {
-    return _anchorsByNormalizedName[_normalize(schoolName)];
+  /// Lazily loads only one province shard from `assets/data/sppg_by_province/`.
+  Future<SppgProvinceIndex> loadProvince(
+    int provinceNo, {
+    AssetBundle? bundle,
+  }) async {
+    final cached = _shardCache.remove(provinceNo);
+    if (cached != null) {
+      _shardCache[provinceNo] = cached;
+      return cached;
+    }
+    final source = bundle ?? rootBundle;
+    final raw = await source.loadString(sppgProvinceShardPath(provinceNo));
+    return cacheProvinceFromJson(raw);
   }
+
+  /// Releases cached province shards immediately to free RAM.
+  void clearCache() => _shardCache.clear();
 
   static String _normalize(String raw) {
     return raw.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();

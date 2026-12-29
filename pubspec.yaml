@@ -64,7 +64,7 @@ flutter:
   assets:
     - assets/data/schools.json
     - assets/data/travel_matrix.json
-    - assets/data/sppg_pairs_all.json
+    - assets/data/sppg_by_province/
     - assets/data/sppg_summary_by_province.json
     - assets/data/geocoded_crosscheck.json
 
