@@ -1,0 +1,39 @@
+province_no,province,pairs,distinct_kitchen_labels,regencies_with_named_pairs,unique_source_urls,flag_dagger,flag_ddagger,flag_section,target_100_met
+1,Aceh,386,62,23,56,0,0,0,True
+2,Sumatera Utara,145,24,16,24,0,0,0,True
+3,Sumatera Barat,154,48,18,51,0,0,0,True
+4,Riau,285,59,12,70,0,0,0,True
+5,Kepulauan Riau,164,44,7,45,0,0,0,True
+6,Jambi,152,64,11,70,3,0,0,True
+7,Sumatera Selatan,216,58,17,63,0,8,0,True
+8,Kepulauan Bangka Belitung,132,33,7,39,23,16,10,True
+9,Bengkulu,128,32,10,35,1,17,0,True
+10,Lampung,113,35,12,31,5,21,0,True
+11,DKI Jakarta,236,29,6,24,12,3,0,True
+12,Jawa Barat,244,53,26,50,3,29,0,True
+13,Banten,214,76,8,81,0,22,0,True
+14,Jawa Tengah,2512,318,35,334,0,39,0,True
+15,DI Yogyakarta,180,69,5,67,16,19,0,True
+16,Jawa Timur,263,73,38,75,27,17,0,True
+17,Bali,208,50,9,50,1,10,0,True
+18,Nusa Tenggara Barat,150,36,10,38,5,34,0,True
+19,Nusa Tenggara Timur,291,48,22,42,9,9,0,True
+20,Kalimantan Barat,134,47,14,42,9,74,2,True
+21,Kalimantan Tengah,138,31,14,41,23,98,0,True
+22,Kalimantan Selatan,158,32,13,35,28,53,0,True
+23,Kalimantan Timur,106,18,9,18,0,12,0,True
+24,Kalimantan Utara,102,33,5,40,0,32,0,True
+25,Sulawesi Utara,107,23,11,23,0,21,0,True
+26,Gorontalo,75,19,5,20,0,55,0,False
+27,Sulawesi Tengah,130,24,10,29,0,15,0,True
+28,Sulawesi Barat,108,30,6,37,0,0,0,True
+29,Sulawesi Selatan,100,24,14,27,0,1,0,True
+30,Sulawesi Tenggara,194,170,16,16,0,8,0,True
+31,Maluku,75,18,8,17,0,4,0,False
+32,Maluku Utara,100,21,8,22,0,35,0,True
+33,Papua,71,14,4,17,0,1,0,False
+34,Papua Barat,48,9,4,10,0,26,0,False
+35,Papua Barat Daya,22,9,4,10,0,5,0,False
+36,Papua Tengah,21,8,2,9,0,1,0,False
+37,Papua Selatan,75,14,4,16,0,4,0,False
+38,Papua Pegunungan,34,5,2,4,0,8,0,False
